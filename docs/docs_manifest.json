@@ -556,8 +556,8 @@
     "desktop.md": {
       "original_url": "https://code.claude.com/docs/en/desktop",
       "original_md_url": "https://code.claude.com/docs/en/desktop.md",
-      "hash": "b80237d0edd34df26764c6785a53be772388e2b4a9087b0d6ab37218d1ce62d9",
-      "last_updated": "2026-11-29T01:44:53.823651"
+      "hash": "f6d4e8c74628f6c465af402431a7a56a6a09daaf0ed0c1a5ab055208d2ef1fb0",
+      "last_updated": "2026-11-29T19:39:57.431041"
     },
     "desktop-ios-simulator.md": {
       "original_url": "https://code.claude.com/docs/en/desktop-ios-simulator",
@@ -604,8 +604,8 @@
     "errors.md": {
       "original_url": "https://code.claude.com/docs/en/errors",
       "original_md_url": "https://code.claude.com/docs/en/errors.md",
-      "hash": "dda0a1a5b94580cbc3a23725b51459998ba6cde815b968033ccf218f284cf881",
-      "last_updated": "2026-11-29T01:44:58.151263"
+      "hash": "e7c6d7ce8474cb97dacfed91ec701b58503ffc6c0bc9c4196526fed3bf60551d",
+      "last_updated": "2026-11-29T19:40:01.765728"
     },
     "fast-mode.md": {
       "original_url": "https://code.claude.com/docs/en/fast-mode",
@@ -1323,8 +1323,8 @@
     }
   },
   "fetch_metadata": {
-    "last_fetch_completed": "2026-11-29T11:12:08.751405",
-    "fetch_duration_seconds": 115.941871,
+    "last_fetch_completed": "2026-11-29T19:41:05.161868",
+    "fetch_duration_seconds": 116.971606,
     "total_pages_discovered": 220,
     "pages_fetched_successfully": 221,
     "pages_failed": 0,
@@ -1334,7 +1334,7 @@
     "total_files": 220,
     "fetch_tool_version": "3.0"
   },
-  "last_updated": "2026-11-29T11:12:08.751432",
+  "last_updated": "2026-11-29T19:41:05.161899",
   "base_url": "https://raw.githubusercontent.com/ericbuess/claude-code-docs/main/docs/",
   "github_repository": "ericbuess/claude-code-docs",
   "github_ref": "main",
