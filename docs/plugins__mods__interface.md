@@ -1168,7 +1168,7 @@ To try the pane:
 
 Each change follows the same render cycle as `hello-tabs`: the callback changes `notes`, calls `redraw`, and saves the list to `$.store`. If your hook draws the pane again while the user is typing a note, the field keeps their text as long as the hook passes the same `value` each time. To replace their text with your own, pass a different `value`.
 
-The example saves the notes and doesn't load them. To bring them back in the next session, read them in a `session.start` hook, the way `hello-tabs` reads `count`.
+The example saves the notes and doesn't load them. To bring them back in the next local session, read them in a `session.start` hook, the way `hello-tabs` reads `count`.
 
 These props make up the field's line, `Note: Type a note and press Enter ⏎ add`:
 
@@ -1250,9 +1250,16 @@ Where a mod keeps a value decides how long the value lasts: until the module rel
 | :- | :- | :- |
 | A module-level variable | The module reloads, which happens every time you save a file during development | Values you can lose, as `tab` is in `hello-tabs` |
 | `$.state` | The session ends, or the user runs `/clear`, `/resume`, or `/branch` | Values a drawing depends on that should survive a reload |
-| `$.store` | Your mod deletes it, or no session reads or writes the store for [`cleanupPeriodDays`](https://code.claude.com/docs/en/settings-reference#cleanupperioddays). The store is a key-value store, saved as a JSON file of your plugin's own under `~/.claude/plugins/store/`. | Settings, history, anything the user expects to find next time |
+| `$.store` | Your mod deletes it, or no session reads or writes the store for [`cleanupPeriodDays`](https://code.claude.com/docs/en/settings-reference#cleanupperioddays). In an Anthropic-hosted cloud session, [values can be missing sooner](#store-in-cloud-sessions). | Settings, history, anything the user expects to find next time |
 
-`$.store.get(key)` resolves to the value or `undefined`, and `$.store.set(key, value)` takes any JSON value. Each new session a user starts in an Anthropic-hosted [cloud environment](https://code.claude.com/docs/en/cloud-environments.md) begins without the `$.store` values that earlier sessions saved, so give each value a default.
+`$.store` is a key-value store, saved as a JSON file of your plugin's own under `~/.claude/plugins/store/`. `$.store.get(key)` resolves to the value or `undefined`, and `$.store.set(key, value)` takes any JSON value.
+
+### Handle missing `$.store` values in cloud sessions
+
+In an Anthropic-hosted [cloud environment](https://code.claude.com/docs/en/cloud-environments.md), Claude Code saves `$.store` on the session's VM, so `$.store.get` resolves to `undefined` for a key your mod saved only on another machine or VM. Give each value a default, as in `(await $.store.get('count')) ?? 0`, to cover cases such as these:
+
+* **A user starts a new cloud session**: it begins without the values that earlier local or cloud sessions saved
+* **A user reopens a session after its VM was [reclaimed](https://code.claude.com/docs/en/claude-code-on-the-web.md#environment-expired)**: it runs on a fresh VM, without the values it saved itself
 
 ### Keep a value in `$.state`
 
@@ -1360,7 +1367,7 @@ To check the reload without a session, [test the drawing after `/clear`](https:/
 
 ### Save from more than one session
 
-Every session on your machine that runs your mod shares one `$.store`. A `get` followed by a `set` isn't atomic. When two sessions each read a value, change it, and write it back, they race, and the second write replaces the first.
+Local sessions on your machine that run your mod share one `$.store`. A `get` followed by a `set` isn't atomic. When two sessions each read a value, change it, and write it back, they race, and the second write replaces the first.
 
 To make that less likely:
 

@@ -228,7 +228,7 @@ When the startup model checks find a model your project can't invoke, Claude Cod
 
 ### When your organization enforces a model allowlist
 
-If you set [`enforceAvailableModels`](https://code.claude.com/docs/en/model-config#enforce-the-allowlist-for-the-default-model) in managed settings, the startup model checks use only models your `availableModels` list permits. This requires Claude Code v2.1.287 or later. A list without `enforceAvailableModels` doesn't restrict these checks.
+To limit the startup model checks and their [fallback](#startup-model-checks) to models your `availableModels` list permits, set [`enforceAvailableModels`](https://code.claude.com/docs/en/model-config#enforce-the-allowlist-for-the-default-model) in managed settings. This requires Claude Code v2.1.287 or later.
 
 The checks compare each entry with the model ID they would send to Agent Platform, so write the list in those IDs.
 

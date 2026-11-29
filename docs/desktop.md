@@ -524,7 +524,7 @@ A side chat lets you ask Claude a question about your session. Claude's answers 
 
 Press **Cmd+;** on macOS or **Ctrl+;** on Windows to open a side chat, or type `/btw` in the prompt box. The side chat can read everything in the main thread up to that point. When you're done, close the side chat and return to the main session.
 
-Side chats are available in local, SSH, and WSL sessions.
+Side chats work in local, SSH, WSL, and cloud sessions.
 
 ### Watch background tasks
 

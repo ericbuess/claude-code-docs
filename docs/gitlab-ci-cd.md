@@ -36,8 +36,6 @@ Claude Code uses GitLab CI/CD to run AI tasks in isolated jobs and commit result
    * Amazon Bedrock (IAM-based access, cross-region options)
    * Google Cloud's Agent Platform (GCP-native, Workload Identity Federation)
 
-3. **Sandboxed execution**: Each interaction runs in a container with strict network and filesystem rules. Claude Code enforces workspace-scoped permissions to constrain writes. Every change flows through an MR so reviewers see the diff and approvals still apply.
-
 Pick regional endpoints to reduce latency and meet data-sovereignty requirements while using existing cloud agreements.
 
 ## What can Claude do?

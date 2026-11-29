@@ -113,7 +113,7 @@ The extra time requires TypeScript Agent SDK v0.3.304 or later.
 
 #### Returns
 
-Returns a `Promise<`[`WarmQuery`](#warmquery)`>` that resolves once the subprocess has spawned and completed its initialize handshake.
+Returns a `Promise<`[`WarmQuery`](#warmquery)`>` that resolves once the subprocess has spawned and completed its initialize handshake. If the promise rejects, check the error for an untyped `startupFailureReason` property holding a [`startup_failure_reason`](#startup_failure_reason) value. `startupFailureReason` requires Agent SDK v0.3.312 or later.
 
 Of the [`hook_progress`](#sdkhookprogressmessage) messages a `SessionStart` or `Setup` hook emits before the handshake completes, you get only the newest, which carries all of the hook's output so far. `startup()` holds that message, the hook's [`hook_started`](#sdkhookstartedmessage) message, and anything else the subprocess emits before the handshake completes. The held messages reach you once you call `.query()` on the `WarmQuery` and iterate the result.
 
@@ -1129,10 +1129,13 @@ type SDKControlReadFileResponse = {
   absPath: string;
   truncated?: boolean;
   encoding?: 'base64';
+  lossy?: boolean;
 };
 ```
 
 `contents` holds the file text, or base64 data when you requested `encoding: 'base64'`; the response's `encoding` field is set to `'base64'` in that case. `absPath` is the resolved absolute path. `truncated` is set when the file was longer than the `maxBytes` cap and the contents were cut at that limit.
+
+When `lossy` is `true`, the bytes read weren't all valid UTF-8, so read the file again with `encoding: 'base64'`. `lossy` requires Claude Code v2.1.317 or later.
 
 #### What `readFile()` can read
 
@@ -1704,6 +1707,7 @@ type SDKMessage =
   | SDKModelRefusalNoFallbackMessage
   | SDKMirrorErrorMessage
   | SDKInformationalMessage
+  | SDKSessionWritesLostMessage
   | SDKConversationResetMessage;
 ```
 
@@ -2085,6 +2089,7 @@ type SDKStartupFailureReason =
   | "worktree_unverified"
   | "cli_version_too_old"
   | "bypass_root"
+  | "initialize_not_first"
   | "org_config_required_unavailable"
   | "org_config_refused"
   | "sandbox_required_unavailable"
@@ -2113,6 +2118,7 @@ Each value names one refusal:
 | `worktree_unverified` | The session's worktree couldn't be verified right now, and retrying may succeed |
 | `cli_version_too_old` | This Claude Code version is below the minimum Anthropic requires |
 | `bypass_root` | Bypass permissions mode was requested while running as root |
+| `initialize_not_first` | The first line on Claude Code's stdin wasn't the expected [`initialize`](#sdkcontrolinitializeresponse) control request. In a wrapper script that starts Claude Code, pass stdin through unchanged. Requires Claude Code v2.1.317 or later |
 | `org_config_required_unavailable` | The session needs the organization's policies and managed settings before it can start, and they couldn't be loaded, for example because of a network failure or an Anthropic server error. Requires Agent SDK v0.3.293 or later |
 | `org_config_refused` | Anthropic refused to provide the organization's policies and managed settings for this sign-in, for example because the sign-in expired or was revoked, or the organization doesn't allow Claude Code for this account. Requires Agent SDK v0.3.293 or later |
 | `sandbox_required_unavailable` | [`failIfUnavailable`](#sandboxsettings) is on and the sandbox can't start. The text in `errors` ends with `Set sandbox.failIfUnavailable=false to allow unsandboxed execution.` Requires Agent SDK v0.3.314 or later |
@@ -2262,6 +2268,22 @@ type SDKWorkerShuttingDownMessage = {
   type: "system";
   subtype: "worker_shutting_down";
   reason: string;
+  uuid: UUID;
+  session_id: string;
+};
+```
+
+### `SDKSessionWritesLostMessage`
+
+Claude Code couldn't save changes to `~/.claude.json` or part of a session transcript because the disk or disk quota was full. Check `lost` for what wasn't saved. The value `global_config` means `~/.claude.json`. [Free up space](https://code.claude.com/docs/en/errors.md#could-not-save-because-the-disk-is-full) before the next run. Requires Claude Code v2.1.317 or later.
+
+```typescript theme={null}
+type SDKSessionWritesLostMessage = {
+  type: "system";
+  subtype: "session_writes_lost";
+  error_code: "ENOSPC" | "EDQUOT";
+  lost: ("transcript" | "global_config")[];
+  transcript_session_ids?: string[]; // the sessions whose transcripts lost lines
   uuid: UUID;
   session_id: string;
 };
@@ -5396,6 +5418,8 @@ type ModelUsage = {
   thinkingTokens?: number;
   cacheReadInputTokens: number;
   cacheCreationInputTokens: number;
+  cacheCreationEphemeral5mInputTokens?: number;
+  cacheCreationEphemeral1hInputTokens?: number;
   webSearchRequests: number;
   costUSD: number;
   contextWindow: number;
@@ -5413,6 +5437,10 @@ The `canonicalModel` and `provider` fields require Claude Code v2.1.218 or later
 `provider` names the API backend that served the model, such as `firstParty`, `bedrock`, `vertex`, `foundry`, `anthropicAws`, `mantle`, or `gateway`.
 
 `costBasis` names the price table that priced the model's latest request: `list` for list price, `managed` for a [`modelPricing`](https://code.claude.com/docs/en/settings-reference#modelpricing) table, or `unknown` when neither matched the model ID. The field requires Claude Code v2.1.246 or later.
+
+#### Cache-write token fields
+
+`cacheCreationEphemeral5mInputTokens` and `cacheCreationEphemeral1hInputTokens` count cache-write tokens with 5-minute and 1-hour lifetimes. For the cache-write total, use `cacheCreationInputTokens`, which already includes the 5-minute and 1-hour counts and can exceed their sum. The 5-minute and 1-hour fields require Agent SDK v0.3.311 or later.
 
 ### `ConfigScope`
 

@@ -177,7 +177,7 @@ Each scheduled task has an 8-character ID you can pass to `CronDelete`. A sessio
 
 The scheduler checks every second for due tasks and enqueues them at low priority. A scheduled prompt fires between your turns, not while Claude is mid-response. If Claude is busy when a task comes due, the prompt waits until the current turn ends.
 
-All times are interpreted in your local timezone. A cron expression like `0 9 * * *` means 9am wherever you're running Claude Code, not UTC.
+All times are interpreted in your local timezone. A cron expression like `0 9 * * *` means 9am wherever you're running Claude Code.
 
 ### Jitter
 

@@ -50,7 +50,7 @@ Find `computer-use` in the server list. It shows as disabled.
 
 **2. Enable the server**
 
-Select `computer-use` and choose **Enable**. The setting persists per project, so you only do this once for each project where you want computer use.
+Select `computer-use` and choose **Enable**. The setting persists per project.
 
 **3. Grant macOS permissions**
 

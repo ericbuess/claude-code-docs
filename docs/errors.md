@@ -406,7 +406,7 @@ Match the message you see to a section below.
 | `installed mods are off for now` | [Check whether mods can load](https://code.claude.com/docs/en/plugins/mods/troubleshoot.md#check-whether-mods-can-load) |
 | `the hooks worker was lost with <mod>'s <event> hook in flight` | Fix the named mod. For one cause, see [`it crashed the hooks worker`](https://code.claude.com/docs/en/plugins/mods/troubleshoot#it-crashed-the-hooks-worker). |
 | `dispatches in a row for fills by <mods>` | Change the named mods so they fill the prompt box at most eight times in a row. |
-| `changed a slash command's typed line` | [Rewrite or add to a prompt](https://code.claude.com/docs/en/plugins/mods/events.md#rewrite-or-add-to-a-prompt) |
+| `changed a slash command's typed line` | [Change command arguments](https://code.claude.com/docs/en/plugins/mods/events.md#change-command-arguments) |
 | `no prompt.submit in flight carries an attachment under that id` | Call `$.prompt.media` inside the `prompt.submit` hook whose `e.attachments` lists the `id` you pass. Look up `$.prompt.media` in [the types for your build](https://code.claude.com/docs/en/plugins/mods/create.md#get-the-types-for-your-build). |
 | `Error: No such tool available: <tool name>` | [Tool errors](#no-such-tool-available) |
 | `MCP server "<name>" connection closed before the tool call was answered` | [Tool errors](#connection-closed-before-the-tool-call-was-answered) |

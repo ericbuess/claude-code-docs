@@ -367,7 +367,7 @@ Setting `CLAUDE_CODE_SUBAGENT_MODEL` by itself doesn't change the model the buil
 
 By default, a [nested subagent](#let-subagents-spawn-their-own-subagents) you define runs on the model of its parent, the subagent that spawned it. To run the nested subagent on another model, set its `model` field to that model.
 
-For example, suppose your main conversation runs on Opus and starts a reviewer subagent on Haiku. By default, these subagents run on Haiku, not Opus, when the reviewer spawns them:
+For example, suppose your main conversation runs on Opus and starts a reviewer subagent on Haiku. By default, these subagents run on Haiku when the reviewer spawns them:
 
 * A subagent with `model: inherit` or no `model` field
 * The built-in Explore, Plan, and general-purpose subagents
@@ -1005,7 +1005,7 @@ In an interactive session with [agent teams](https://code.claude.com/docs/en/age
 A subagent whose run ends on an API error, such as a usage limit or a repeated server error, reports that failure back to Claude. What Claude receives depends on where the subagent ran:
 
 * **Foreground**: if a rate limit, overload, or server error cuts off a subagent that already produced text output, the Agent tool returns that partial output with a note that the subagent was cut off and didn't finish its task. A subagent that produced nothing, or whose only output was tool calls, fails with [`Agent terminated early due to an API error`](https://code.claude.com/docs/en/errors#agent-terminated-early-due-to-an-api-error), followed by the error detail.
-* **Background**: the subagent is marked failed, and the message Claude receives when it ends names the API error and includes the subagent's last output, so partial work isn't lost.
+* **Background**: the subagent is marked failed, and the message Claude receives when it ends names the API error and includes the subagent's last output.
 
 If a subagent's report opens with the following line, the subagent finished on a fallback model:
 

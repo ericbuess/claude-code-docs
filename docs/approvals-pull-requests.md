@@ -38,6 +38,8 @@ With these titles, Approvals is waiting for a person. Outside observe mode, GitH
 | **Changes requested** | Have the reviewer who requested changes approve, or have a person dismiss their review |
 | **Claude's approval still stands; dismiss it** | [Dismiss Claude's review](https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/reviewing-changes-in-pull-requests/dismissing-a-pull-request-review), or ask someone who may dismiss reviews on the branch. GitHub didn't let Approvals dismiss it |
 
+To see **Claude's approval still stands; dismiss it** less often, ask a repository admin to turn on [**Dismiss stale pull request approvals when new commits are pushed**](https://code.claude.com/docs/en/approvals-github-rules.md#required-reviews-and-codeowners). GitHub then dismisses everyone's earlier approvals on most pushes, so people may have to [approve again](https://code.claude.com/docs/en/approvals-policy.md#earlier-approvals-after-a-new-push).
+
 ### Approvals waits for Code Review or a classifier
 
 With these titles, Approvals needs an answer from [Code Review](https://code.claude.com/docs/en/code-review-pull-requests.md) or a [classifier](https://code.claude.com/docs/en/approvals-classifiers.md):

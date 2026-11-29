@@ -319,7 +319,7 @@ Under an enforced policy, these cases end another way:
 | Case | What happens |
 | :- | :- |
 | No rule covers a changed file | Nobody is asked to review that file. A [protected file](#protected-files) can still need a person. Claude doesn't approve the pull request |
-| No rule covers any changed file | Normally no check appears. Where GitHub requires the check on the default branch, it normally ends neutral, with the title **Nothing ran, not blocking: no file is covered**. GitHub counts that as passing. With no root policy file, a pull request that changes no file under a directory's policy file can get no check, so a required check waits |
+| No rule covers any changed file | Normally no check appears. If GitHub requires the check on the default branch, it normally ends neutral, with the title **Nothing ran, not blocking: no file is covered**. GitHub counts that as passing |
 | Rules cover a changed file, and none applies | The check fails, with a title that starts **No rule applies to** |
 | A file moves between a path that rules cover and one that they don't | No check appears, and Claude comments that Approvals did not run. Where GitHub requires the check, the pull request waits |
 

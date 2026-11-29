@@ -166,7 +166,7 @@ The `type: "ws"` entry accepts the same `url`, `headers`, `headersHelper`, `time
 
 ### Add a server from setup instructions written for another client
 
-MCP servers aren't specific to Claude Code, so a server's setup instructions may be written for Claude Desktop, Cursor, or another MCP client and give no `claude mcp add` command. To add the server anyway, look in those instructions for a URL, a launch command, or a JSON block:
+MCP servers aren't specific to Claude Code, so a server's setup instructions may be written for Claude Desktop, Cursor, or another MCP client and give no `claude mcp add` command. To add the server, look in those instructions for a URL, a launch command, or a JSON block:
 
 * **A URL** such as `https://mcp.example.com/mcp`: the server is remote.
 * **A launch command** such as `npx -y <MCP_SERVER_PACKAGE>`: the server runs on your machine.
@@ -1204,7 +1204,7 @@ Run `/mcp` in Claude Code and follow the browser login flow.
 > * You can set the client secret only when you add the server. When you authenticate with `claude mcp login` or from `/mcp`, Claude Code uses the stored secret and doesn't prompt for one or read `MCP_CLIENT_SECRET`
 > * To add or change the secret later, remove the server with `claude mcp remove <name>`, then add it again with `--client-secret` and the same `--scope`
 > * If the server uses a public OAuth client with no secret, use only `--client-id` without `--client-secret`
-> * These flags only apply to HTTP and SSE transports. They have no effect on stdio servers
+> * These flags only apply to HTTP and SSE transports
 > * Use `claude mcp get <name>` to verify that OAuth credentials are configured for a server
 
 ### Override OAuth metadata discovery

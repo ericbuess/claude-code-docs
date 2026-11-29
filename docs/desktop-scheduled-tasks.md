@@ -157,7 +157,7 @@ The sidebar's session list can show a **Scheduled** group as well, with one row 
 * **Current layout**: open the [**Group and sort** menu](https://code.claude.com/docs/en/desktop.md#organize-and-find-sessions), select **Show**, then select **Scheduled**. The group starts collapsed, so click its heading to expand it.
 * **Earlier layout**: the group is in the session list with nothing to turn on
 
-In a run's session, whichever way you reached it, you can see what Claude did, review changes, and respond to permission prompts. Claude can edit files, run commands, create commits, and open pull requests, the same as in a session you start yourself.
+In a run's session, you can see what Claude did, review changes, and respond to permission prompts.
 
 ## Missed runs
 
@@ -178,7 +178,7 @@ MCP tools marked [`requiresUserInteraction`](https://code.claude.com/docs/en/mcp
 In the **Code** tab, click **Scheduled** in the sidebar, then click a task in the list to open its detail page. From here you can:
 
 * **Run now**: start the task immediately without waiting for the next scheduled time
-* **Status**: toggle between Active and Paused to pause or resume scheduled runs without deleting the task
+* **Status**: toggle between Active and Paused to pause or resume scheduled runs
 * **Edit**: change the instructions, schedule, folder, or other settings
 * **Review history**: see every past run, including skipped runs. Hover a skipped entry to see why: your computer was asleep, the previous run was still in progress, or other scheduled tasks were already running. Click **Show more** to load older entries.
 * **Review allowed permissions**: see and revoke saved tool approvals for this task from the **Always allowed** panel
