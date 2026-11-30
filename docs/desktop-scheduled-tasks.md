@@ -86,13 +86,15 @@ Back in the **Trigger** card, select a [schedule preset](#schedule-options).
 In the instructions box's toolbar, select a [permission mode](#permissions-for-scheduled-tasks) and model.
 
 * **Permission mode**: if you leave it unchanged, runs use your Claude Code settings.
-* **Model**: if the model menu reads **Default · Set by admin** and you don't pick another model, runs use the model your organization set in [managed settings](https://code.claude.com/docs/en/managed-settings.md). A [catch-up run](#missed-runs) that starts as the app opens can use the [runtime default for your account](https://code.claude.com/docs/en/model-config.md#default-model-setting) instead.
+* **Model**: when **Only on this computer** is on and your account can use a model your organization set in [managed settings](https://code.claude.com/docs/en/managed-settings.md), the menu button shows **Default** and that model's name. For example, if your organization set Sonnet 4.6, you see **Default · Sonnet 4.6**. Where Desktop can't name the model, the button reads **Default · Set by admin** instead.
+
+  If you then keep **Default**, Desktop starts runs with your organization's model. A [catch-up run](#missed-runs) that starts as the app opens can use the [runtime default for your account](https://code.claude.com/docs/en/model-config.md#default-model-setting) instead.
 
 **9. Create the task**
 
 Click **Create**. If you haven't trusted the folder yet, Desktop asks you to trust it at this point. The task's detail page opens.
 
-To see which model **Default · Set by admin** stands for, click **Run now** on the detail page to run the task at once. Then [open the run's session](#find-a-runs-session), where the row under the prompt box shows the model's name.
+If the model menu read **Default · Set by admin** and you want the model's name, click **Run now** on the detail page to run the task at once. Then [open the run's session](#find-a-runs-session), where the row under the prompt box shows the model's name.
 
 On the detail page, click the pencil icon to open the [**Edit** form](#manage-scheduled-tasks). There you can change the **Description** that Desktop filled in from your instructions, select **Worktree**, or switch the schedule to **Manual** or **Custom**.
 
