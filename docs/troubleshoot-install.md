@@ -357,19 +357,25 @@ On macOS and Linux the install writes to these locations:
 
 If you set `XDG_DATA_HOME`, `XDG_STATE_HOME`, or `XDG_CACHE_HOME`, the install uses those in place of `~/.local/share`, `~/.local/state`, and `~/.cache`. If you set [`CLAUDE_CONFIG_DIR`](https://code.claude.com/docs/en/env-vars), the global config file lives under that directory instead of your home directory.
 
-Check whether the directories are writable:
+In Bash or Zsh, create missing directories and check whether each one is writable:
 
 ```bash theme={null}
-test -w ~/.local/bin && echo "writable" || echo "not writable"
-test -w ~/.claude && echo "writable" || echo "not writable"
+for dir in ~/.claude/downloads ~/.local/bin ~/.local/share/claude ~/.local/state/claude ~/.cache/claude; do
+  mkdir -p "$dir" && test -w "$dir" && echo "writable: $dir" || echo "not writable: $dir"
+done
 ```
 
-If either directory isn't writable, create the install directory and set your user as the owner:
+If a directory isn't writable, or the install error names a path inside one, take ownership of all these directories.
+
+The first `chown` is for `~/.local/bin` and the parent directories, and the second is for the install directories and their contents:
 
 ```bash theme={null}
-sudo mkdir -p ~/.local/bin
-sudo chown -R $(whoami) ~/.local
+sudo mkdir -p ~/.claude/downloads ~/.local/bin ~/.local/share/claude ~/.local/state/claude ~/.cache/claude
+sudo chown -h $(whoami) ~/.claude ~/.local ~/.local/bin ~/.local/share ~/.local/state ~/.cache
+sudo chown -R $(whoami) ~/.claude/downloads ~/.local/share/claude ~/.local/state/claude ~/.cache/claude
 ```
+
+Then run the [install command](https://code.claude.com/docs/en/setup.md#install-claude-code) again.
 
 ### Verify the binary works
 

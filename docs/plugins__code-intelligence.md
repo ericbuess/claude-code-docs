@@ -84,12 +84,11 @@ If a language server binary is already on your `PATH` and the plugin that uses i
 
 ### When the recommendation dialog appears
 
-The **LSP plugin recommendation** dialog can appear after Claude edits a file. These conditions decide whether it appears and which plugin it offers:
+The **LSP plugin recommendation** dialog can appear after Claude edits a file. These conditions affect whether it appears and which plugin it offers:
 
 * **A plugin matches the file**: one of the marketplaces you've added, or the official marketplace Claude Code registered for you, lists a code intelligence plugin for that file's extension, and the plugin's binary is installed.
 * **Official first**: when more than one marketplace offers a plugin for the extension, the dialog offers the official marketplace's plugin.
 * **Once per session**: the dialog appears at most once in a session, for the first matching file Claude edits.
-* **Not for cloud sessions**: the dialog never appears when your terminal is attached to a cloud session, such as one you started with [`claude --cloud`](https://code.claude.com/docs/en/claude-code-on-the-web#from-terminal-to-cloud).
 
 ### Respond to the recommendation dialog
 

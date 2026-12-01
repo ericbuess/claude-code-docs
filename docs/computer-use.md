@@ -8,7 +8,7 @@
 
 > [!NOTE]
 >
-> Computer use is a research preview on macOS that requires a Pro, Max, or Ultra plan. It is not available on Team or Enterprise plans. It requires an interactive session, so it is not available in non-interactive mode with the `-p` flag.
+> Computer use is a research preview on macOS for Pro, Max, and Ultra plans. It's rolling out to eligible Team and Enterprise organizations, where you need Claude Code v2.1.332 or later and an Owner must turn it on. It requires an interactive session.
 
 Computer use lets Claude open apps, control your screen, and work on your machine the way you would. From the CLI, Claude can compile a Swift app, launch it, click through every button, and screenshot the result, all in the same conversation where it wrote the code.
 
@@ -86,7 +86,7 @@ Apps with broad reach show an extra warning in the prompt so you know what appro
 | Can open, change, or delete any file, and run apps and scripts | Finder |
 | Can change system settings | System Settings |
 
-These apps aren't blocked. The warning lets you decide whether the task warrants that level of access. Approve Finder to let Claude click the desktop, the Dock, or a Finder window.
+Approve Finder to let Claude click the desktop, the Dock, or a Finder window.
 
 Claude's level of control also varies by app category: view only for browsers and trading platforms, click only for terminals and IDEs, and full access for most other apps. See [app permissions in Desktop](https://code.claude.com/docs/en/desktop.md#app-permissions) for what each level lets Claude do.
 
@@ -177,7 +177,7 @@ The CLI and Desktop surfaces share the same computer use engine, with a few diff
 | :- | :- | :- |
 | Platforms | macOS and Windows | macOS only |
 | Enable | Toggle in [Settings](https://code.claude.com/docs/en/desktop.md#enable-computer-use) | Enable `computer-use` in `/mcp` |
-| Denied apps list | Configurable in Settings | Not yet available |
+| Personal denied apps list | Configurable in Settings | Not available |
 | Auto-unhide toggle | Optional | Always on |
 | Dispatch integration | Dispatch-spawned sessions can use computer use | Not applicable |
 
@@ -196,7 +196,7 @@ macOS sometimes requires a restart of the requesting process after you grant Scr
 The server only appears on eligible setups. Check that:
 
 * You're on macOS. Computer use in the CLI is not available on Linux or Windows. On Windows, use [computer use in Desktop](https://code.claude.com/docs/en/desktop.md#let-claude-use-your-computer) instead.
-* You're on a Pro, Max, or Ultra plan. Run `/status` to confirm your subscription.
+* Your plan [includes computer use](https://code.claude.com/docs/en/feature-availability.md#availability-by-subscription-plan). Run `/status` to confirm your subscription. On Team or Enterprise, you need v2.1.332 or later. If it's still missing, ask an Owner whether your organization and role have it.
 * You're authenticated through claude.ai. Computer use is not available with third-party providers like Amazon Bedrock, Google Cloud's Agent Platform, or Microsoft Foundry. If you access Claude exclusively through a third-party provider, you need a separate claude.ai account to use this feature.
 * You're in an interactive session. Computer use is not available in non-interactive mode with the `-p` flag.
 

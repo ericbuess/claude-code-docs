@@ -491,4 +491,4 @@ The handler passes every mod outside the `user` tier to `next(e)`, so a failed c
 * [Plugin security](https://code.claude.com/docs/en/plugins/security.md): what any plugin can do on a user's machine, and how to review one before it's installed
 * [Mods overview](https://code.claude.com/docs/en/plugins/mods/overview.md): what a mod is and how it compares to hooks, skills, and MCP servers
 * [The order mods run in](https://code.claude.com/docs/en/plugins/mods/events.md#the-order-mods-run-in): how `prependPlugins` and `appendPlugins` fit with users' mods
-* [Settings and environment variables](https://code.claude.com/docs/en/plugins/mods/reference.md#settings-and-environment-variables): every setting named on this page in one table
+* [Settings reference](https://code.claude.com/docs/en/settings-reference.md): scope, type, and default for each settings key

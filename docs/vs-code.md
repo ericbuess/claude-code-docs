@@ -875,7 +875,6 @@ Claude Code is available as both a VS Code extension (graphical panel) and a CLI
 | MCP server config | Yes | Yes: [add and manage servers](#connect-to-external-tools-with-mcp) with `/mcp` in the chat panel |
 | Checkpoints | Yes | Yes |
 | `!` Bash shortcut | Yes | No |
-| Tab completion | Yes | No |
 
 ### Run CLI in VS Code
 

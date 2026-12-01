@@ -145,9 +145,15 @@ Under **Check effective settings** at the bottom of the page, search for a membe
 
 Click **Switch to group-based configurations** in the banner at the top of the page and confirm. Members receive their configurations within about an hour, apart from the [keys that apply only at the next launch](#fetch-and-caching-behavior). To go back, switch to organization-wide mode from the same banner: the organization-wide configuration applies again, if you have one, and your group configurations are kept.
 
-A group's model limits hold only in local sessions. Cloud and remote Cowork sessions use the [`availableModels`](https://code.claude.com/docs/en/model-config#restrict-model-selection) list in the catch-all. If you set no catch-all, it comes from your organization-wide configuration, even after you switch to group-based mode. If you leave the key out of the catch-all, members aren't limited by this list in those sessions.
+A group's model limits hold in local Claude Code sessions. Cloud sessions are held to the [`availableModels`](https://code.claude.com/docs/en/model-config#restrict-model-selection) list in the catch-all. claude.ai applies it to Cowork and unified conversations until Anthropic [turns that off](https://code.claude.com/docs/en/model-config.md#when-the-allowlist-limits-cowork).
+
+Without a catch-all, that list comes from your organization-wide configuration, even after you switch to group-based mode. If you omit `availableModels` from the catch-all, members aren't limited by that list in cloud sessions, Cowork, or unified conversations.
 
 If you use a group's configuration to set where API requests go, that applies only to Claude Code, not to other tools that call the API.
+
+#### Copy a setting into group configurations from a script
+
+To copy a setting into every group configuration and the catch-all from a script, use the [Claude Code Managed Settings API](https://platform.claude.com/docs/en/api/beta/organization/claude_code/managed_settings), which is in beta. Only the Primary Owner can create the [Admin API key](https://platform.claude.com/docs/en/manage-claude/admin-api-keys#create-a-key-for-a-claude-enterprise-organization) it requires. Send each configuration's full settings in its own request, including the copied setting, because the API replaces the stored settings.
 
 ### Access control
 

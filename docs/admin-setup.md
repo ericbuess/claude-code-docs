@@ -126,6 +126,7 @@ None of these controls reach sessions on Amazon Bedrock, Google Cloud's Agent Pl
 * **Cloud environments page**: Owners create [organization-shared environments](https://code.claude.com/docs/en/cloud-environments.md#organization-shared-environments) that set the [network access level](https://code.claude.com/docs/en/cloud-environments.md#network-access), environment variables, and setup script for members' cloud sessions.
 * **Default environment**: Owners choose the organization's default environment separately, at [claude.ai/admin-settings/claude-code](https://claude.ai/admin-settings/claude-code).
 * **Git providers page**: see [Connected GitHub accounts](#connected-github-accounts) for the GitHub accounts linked to your organization.
+* **Projects page**: Owners [turn Projects on or off](https://code.claude.com/docs/en/claude-projects.md#turn-projects-on-for-your-organization) for the organization.
 
 Permission rules and sandboxing cover different layers. Denying WebFetch blocks Claude's fetch tool, but if Bash is allowed, `curl` and `wget` can still reach any URL. Sandboxing closes that gap with a network domain allowlist enforced at the OS level.
 

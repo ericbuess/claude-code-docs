@@ -197,7 +197,7 @@ As you add plugins, run `claude plugin validate ./my-marketplace` in your shell 
 * Unknown fields at the top level or in a plugin entry, as warnings
 * Problems in the `plugin.json` of each relative-path plugin, as `plugins[N] plugin.json → <field>: <message>`
 
-For every message `validate` can print, see [Validation messages](https://code.claude.com/docs/en/plugins/marketplace-reference.md#validation-messages). For its flags and exit codes, see [`plugin validate`](https://code.claude.com/docs/en/plugins/cli-reference#plugin-validate).
+To look up a message, see [Validation messages](https://code.claude.com/docs/en/plugins/marketplace-reference.md#validation-messages). For flags and exit codes, see [`plugin validate`](https://code.claude.com/docs/en/plugins/cli-reference#plugin-validate).
 
 ### Problems that surface when you add or install
 
