@@ -241,6 +241,7 @@ Match the message you see to a section below.
 | `API Error: 400 orphaned tool_result in conversation history` | [Request errors](#tool-use-or-thinking-block-mismatch) |
 | `API Error: 400 duplicate tool_use ID in conversation history` | [Request errors](#tool-use-or-thinking-block-mismatch) |
 | `Invalid data in redacted_thinking block` | [Request errors](#invalid-data-in-redacted-thinking-block) |
+| `If other sessions work and this one keeps failing, start a new session` | [Retry unchanged, then without earlier thinking](https://code.claude.com/docs/en/llm-gateway-protocol.md#retry-unchanged-then-without-earlier-thinking), on the LLM gateway protocol page |
 | `[Unsupported tool content removed]` | [Request errors](#unsupported-tool-content-removed) |
 | `role 'system' must precede an 'assistant' message` | [Request errors](#role-system-must-precede-an-assistant-message) |
 | `Invalid encrypted_content in search_result block` / `Invalid encrypted_index in text block` / `Failed to decrypt web search result content` | [Request errors](#invalid-encrypted-content-in-search-result-block) |
@@ -815,7 +816,9 @@ In four cases, Claude Code handles the failure without showing this notice right
 
 * Earlier in the response, Claude Code either retries the failure or ends the turn with a different error. See [Automatic retries](#automatic-retries).
 * When a server error, dropped connection, or stall happens after Claude has finished the response, Claude Code keeps the complete response and ends the turn normally. Before v2.1.222, Claude Code showed this notice when the connection dropped or stalled after the response finished, and reported the turn as an error.
-* In a [non-interactive session](https://code.claude.com/docs/en/headless.md), such as a `-p` run, an [Agent SDK](https://code.claude.com/docs/en/agent-sdk/overview.md) run, or a [cloud session](https://code.claude.com/docs/en/claude-code-on-the-web.md), you don't have to send `continue` yourself when the cut-off response is in the main conversation and contains text but no tool calls: Claude Code keeps the partial output and prompts Claude to continue from where it stopped, up to three times in a row. You see this notice for such a response only once Claude Code has used up those continuations. Before v2.1.246, Claude Code ended a non-interactive turn with this notice on the first cut-off.
+* In a [non-interactive session](https://code.claude.com/docs/en/headless.md), when a cut-off response in the main conversation contains text but no tool calls, the turn continues from the partial output. You see this notice for such a response only once Claude Code has used up those continuations.
+
+  Non-interactive sessions include `-p` runs, [Agent SDK](https://code.claude.com/docs/en/agent-sdk/overview.md) runs, and [cloud sessions](https://code.claude.com/docs/en/claude-code-on-the-web.md). Before v2.1.246, Claude Code ended a non-interactive turn with this notice on the first cut-off.
 * In a [subagent](https://code.claude.com/docs/en/sub-agents.md#api-errors-in-subagents), whether the session is interactive or not: when its cut-off response contains text but no tool calls, Claude Code prompts the subagent to continue. The notice becomes the subagent's last message only once those continuations are used up. Before v2.1.257, a subagent showed this notice on the first cut-off.
 
 **What to do:**
@@ -3668,7 +3671,6 @@ Claude Code also refuses to start for a global flag it doesn't yet recognize as 
 **What to do:**
 
 * Remove the flag from before the verb and pass [Remote Control's own options](https://code.claude.com/docs/en/remote-control.md#start-a-remote-control-session) after it; `claude remote-control --help` lists them
-* When the refused flag is `--permission-mode`, run `claude remote-control --permission-mode <mode>` to set the permission mode for the sessions Remote Control starts
 
 Before v2.1.248, `claude remote-control` didn't accept its own flags when a global flag came first, and the command failed with an `unknown option` error.
 

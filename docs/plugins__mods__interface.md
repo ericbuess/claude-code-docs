@@ -1252,7 +1252,7 @@ Where a mod keeps a value decides how long the value lasts: until the module rel
 
 | Keep it in | It lasts until | Use it for |
 | :- | :- | :- |
-| A module-level variable | The module reloads, such as when you edit the module during development | Values you can lose, such as `tab` in `hello-tabs` |
+| A module-level variable | The module reloads, such as when you edit the module during development | Values you can lose, such as the `tab` variable in the `hello-tabs` mod |
 | `$.state` | The session ends, or the user runs `/clear`, `/resume`, or `/branch` | Values a drawing depends on that should survive a reload |
 | `$.store` | Your mod deletes it, or no session reads or writes the store for [`cleanupPeriodDays`](https://code.claude.com/docs/en/settings-reference#cleanupperioddays). In an Anthropic-hosted cloud session, [values can be missing sooner](#store-in-cloud-sessions). | Settings, history, anything the user expects to find next time |
 

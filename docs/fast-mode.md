@@ -12,7 +12,7 @@
 
 Fast mode is a high-speed configuration for supported models, making the model up to 2.5x faster at a higher cost per token. Toggle it on with `/fast` when you need speed for interactive work such as rapid iteration or live debugging, and toggle it off when cost matters more than latency.
 
-Fast mode uses the same model with a different API configuration that prioritizes speed over cost efficiency, so quality and capabilities stay the same. On the Anthropic API, fast mode is supported on Fable 5.2, Opus 5.5, and Opus 5, but not on Sonnet, Haiku, or other models. For the models on Google Cloud's Agent Platform, see [Use fast mode on Agent Platform](#use-fast-mode-on-agent-platform).
+Fast mode uses the same model with a different API configuration that prioritizes speed over cost efficiency, so quality and capabilities stay the same. On the Anthropic API, fast mode is supported on Fable 5.2, Opus 5.5, and Opus 5. For the models on Google Cloud's Agent Platform, see [Use fast mode on Agent Platform](#use-fast-mode-on-agent-platform).
 
 > [!WARNING]
 >
@@ -67,7 +67,7 @@ Fast mode follows your model switches:
 
 * **Switch away**: when you switch to an unsupported model other than Opus 4.8, such as Opus 4.7, Claude Code turns fast mode off. Before v2.1.221, fast mode stayed on after a switch to Opus 4.7 and the API rejected the requests.
 * **Switch back**: fast mode comes back on a supported Opus model when your saved preference is on. With [per-session opt-in](#require-per-session-opt-in), run `/fast` instead.
-* **Switch to Opus 4.8**: on the Anthropic API, fast mode stays on or comes back as it does on a supported Opus model, but the API rejects fast mode requests. To use Opus 4.8 at standard speed, run `/fast off`.
+* **Switch to Opus 4.8 on the Anthropic API**: requests fail while fast mode is on. Fast mode stays on through the switch, or comes back when your saved preference is on and [per-session opt-in](#require-per-session-opt-in) isn't set. To use Opus 4.8 at standard speed, run `/fast off`.
 * **Switch to Fable 5.2**: fast mode turns off unless you turned it on while using Fable 5.2. To turn it on, run `/fast` on Fable 5.2. Unless you've set [per-session opt-in](#require-per-session-opt-in), that choice lasts across sessions on the Anthropic API until you turn fast mode off or turn it on with another model.
 
 Whenever a model switch turns fast mode on or off, Claude Code shows a `Fast mode ON` or `Fast mode OFF` confirmation, and the `↯` icon appears while fast mode is on. This holds whether you switch with `/model`, with [`/config model=<model>`](https://code.claude.com/docs/en/settings), or from a device connected through [Remote Control](https://code.claude.com/docs/en/remote-control.md).

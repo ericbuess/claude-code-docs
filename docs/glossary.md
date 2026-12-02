@@ -123,7 +123,7 @@ Learn more: [Commands](https://code.claude.com/docs/en/commands.md) · [Skills](
 
 ### Compaction
 
-Automatic summarization of your conversation when the [context window](#context-window) approaches its limit. Project-root CLAUDE.md and auto memory survive compaction, but instructions given only in conversation may not. Run `/compact` to trigger manually, optionally with a focus like `/compact focus on the API changes`.
+Automatic summarization of your conversation when it approaches the [auto-compact window](https://code.claude.com/docs/en/model-config.md#context-window-and-auto-compaction). Project-root CLAUDE.md and auto memory survive compaction, but instructions given only in conversation may not. Run `/compact` to trigger manually, optionally with a focus like `/compact focus on the API changes`.
 
 Learn more: [What survives compaction](https://code.claude.com/docs/en/context-window.md#what-survives-compaction) · [When context fills up](https://code.claude.com/docs/en/how-claude-code-works.md#when-context-fills-up) · [When Claude Code compacts a conversation you leave idle](https://code.claude.com/docs/en/settings-reference.md#idlecompaction)
 

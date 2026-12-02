@@ -94,6 +94,8 @@ After the second tap, Claude Code inserts the transcript and submits the prompt 
 
 The three-word threshold counts words for languages written without spaces. Japanese, Chinese, and Thai transcripts count individual words, so they auto-submit in tap mode and in hold mode with `autoSubmit`.
 
+In [shell mode](https://code.claude.com/docs/en/interactive-mode.md#shell-mode-with-prefix), Claude Code inserts the transcript and waits for you to press `Enter`, both in tap mode and with the `autoSubmit` setting on. Requires Claude Code v2.1.333 or later.
+
 You tap once to start or resume a recording, and it can stop without a second tap:
 
 * **Start**: the first tap starts recording when the prompt input is empty, so you can still type spaces normally while composing a message. To add to a recording that stopped by itself, [resume it](#resume-a-recording-that-stopped-by-itself).

@@ -204,7 +204,9 @@ Set `icon` to the path of an image file inside the plugin, such as `./logo.png`,
 
 ### `defaultEnabled`
 
-Whether the plugin starts enabled when the user hasn't set it in [`enabledPlugins`](https://code.claude.com/docs/en/settings-reference#enabledplugins). Defaults to `true`. A plugin that an enabled plugin depends on starts enabled regardless. The same field in the marketplace entry overrides this one.
+Whether the plugin starts enabled when the user hasn't set it in [`enabledPlugins`](https://code.claude.com/docs/en/settings-reference#enabledplugins). Defaults to `true`. The same field in the marketplace entry overrides this one. For a plugin synced from the user's claude.ai account, see [Control which synced plugins load](https://code.claude.com/docs/en/plugins/loading.md#control-which-synced-plugins-load).
+
+When a user installs a marketplace plugin and it starts enabled, the marketplace plugins it depends on also start enabled, even when those plugins set this field to `false`.
 
 Once a user's `enabledPlugins` entry is written, it persists across plugin updates, so changing `defaultEnabled` in a later release doesn't change the setting for an existing user.
 

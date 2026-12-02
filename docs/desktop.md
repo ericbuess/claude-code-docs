@@ -462,6 +462,29 @@ You can also open a second session next to the current session or in a window of
 
 In the split view, the pane you opened or clicked last has focus, and the other pane is dimmed. To change which session a pane shows, click in that pane to give it focus, then click a session in the sidebar. To take the focused session out of the split view, press **Cmd+Ctrl+W** on macOS or **Ctrl+Alt+W** on Windows.
 
+#### Ask Claude to open another session
+
+From a local session, ask Claude to show another local or SSH session in split view. For example, type "Open auth-fix in split view." Requires Claude Desktop v8.23656.0 or later.
+
+You see an approval card first, except for sessions started from this one or when this session is in certain [permission modes](#choose-a-permission-mode):
+
+* **Sessions started from this one**, such as [suggested tasks](#start-a-task-that-claude-suggests): usually no card appears, unless this session is in Plan.
+* **Other sessions**: when this session is in Auto or Bypass permissions, Claude usually opens the session without a card. You still see a card in some cases, such as Auto with the other session in Bypass permissions.
+
+Work that resumes when you open a session yourself also resumes when Claude opens it, in that session's permission mode. One example is a turn interrupted by quitting Desktop.
+
+To stop Claude in local sessions from opening sessions on screen, add this [deny rule](https://code.claude.com/docs/en/permissions.md#manage-permissions) to `~/.claude/settings.json` or your organization's [managed settings](#managed-settings):
+
+```json theme={null}
+{
+  "permissions": {
+    "deny": ["mcp__ccd_window__open_session_in"]
+  }
+}
+```
+
+If your organization sets [`allowManagedPermissionRulesOnly`](https://code.claude.com/docs/en/settings-reference#allowmanagedpermissionrulesonly), ask your administrator to add the rule to managed settings.
+
 #### Run a session in its own worktree
 
 In a project that's a Git repository, turn on **Worktree** before you start a session to run it in its own [Git worktree](https://code.claude.com/docs/en/worktrees.md), an isolated copy of the project. By default, **Worktree** is off and Claude works in the project folder itself. On the [current layout](#check-which-layout-you-have), turn on **Worktree** in the [row under the prompt box](#start-a-session).
@@ -2668,6 +2691,56 @@ If you see "Git LFS is required by this repository but is not installed," instal
 ### MCP servers not working on Windows
 
 If MCP server toggles don't respond or servers fail to connect on Windows, check that the server is properly configured in your settings, restart the app, verify the server process is running in Task Manager, and review server logs for connection errors.
+
+### Sign in to an MCP server on an SSH host
+
+When an MCP server waits for a browser sign-in on a Linux remote machine, open its sign-in link on your computer, then pass the result back to the remote machine.
+
+If a line in the SSH session says that a server `didn’t start in time on` the remote machine, check for this cause. Enter `/mcp` in the prompt box, select the server in the **MCP servers** dialog, and select **View details**. A line such as `Authentication required. Waiting for authorization...` or `Another instance is running the sign-in for this server` in the server's output confirms it.
+
+#### Finish an `mcp-remote` sign-in from a terminal
+
+Use these steps if the remote machine runs Linux and the server's entry in `claude_desktop_config.json` on your computer runs [`mcp-remote`](https://www.npmjs.com/package/mcp-remote) with no `env` block, for example `npx mcp-remote https://mcp.example.com/mcp`:
+
+**1. Stop processes that wait for the same sign-in**
+
+In a terminal on the remote machine, list your `mcp-remote` processes:
+
+```bash theme={null}
+pgrep -u "$(id -un)" -af '^[^ ]*node [^ ]*/mcp-remote '
+```
+
+If the command prints nothing, go to the next step. For each line that has your server's URL, run `kill <pid>`, where `<pid>` is the process ID at the start of the line. If another session under your user account on that machine uses the same server, the server stops there until [Claude Code starts it again](https://code.claude.com/docs/en/mcp.md#stdio-servers-that-exit-or-fail-to-start).
+
+If you leave one of these processes running, the command in the next step can print `Another instance is running the sign-in for this server` without the sign-in link.
+
+**2. Run the server's command**
+
+In the same terminal, run the command and arguments from the server's entry, and leave the command running:
+
+```bash theme={null}
+npx mcp-remote https://mcp.example.com/mcp
+```
+
+The command prints a sign-in link under `Please authorize this client by visiting:`.
+
+**3. Approve the sign-in on your computer**
+
+Open the link in a browser on your computer and approve the sign-in. The browser then goes to an address that starts with `http://localhost:`, where the page can fail to load. Copy the whole address from the address bar.
+
+**4. Send the address to the remote machine**
+
+In a second terminal on the remote machine, run this command, paste the address that you copied, and press **Enter**:
+
+```bash theme={null}
+read -r url && printf 'url = "%s"\n' "$url" | curl --noproxy localhost -K -
+```
+
+The output includes `Authorization successful!`, and the first terminal prints `Connected to remote server`.
+
+**5. Reconnect the server in Desktop**
+
+Press `Ctrl+C` in the first terminal to stop `mcp-remote`, which has saved the sign-in under `~/.mcp-auth` on the remote machine. Then enter `/mcp` in the prompt box again and select **Reconnect** in the server's row. When the server connects, a check mark takes the button's place.
 
 ### SSH host key verification failed
 
