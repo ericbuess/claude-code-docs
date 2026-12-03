@@ -73,7 +73,8 @@ To recover:
 1. Ask Claude to read the oversized file in smaller chunks, such as a specific line range or function, instead of the whole file
 2. Run `/compact` with a focus that drops the large output, for example `/compact keep only the plan and the diff`
 3. Move the large-file work to a [subagent](https://code.claude.com/docs/en/sub-agents.md) so it runs in a separate context window
-4. Run `/clear` if the earlier conversation is no longer needed
+4. Run `/autocompact` at the Claude Code prompt. If you see `auto (400k tokens)`, run `/autocompact 1M` to [raise the auto-compact window to 1M](https://code.claude.com/docs/en/model-config.md#compaction-near-400k-on-a-1m-model), then resend your prompt
+5. Run `/clear` if the earlier conversation is no longer needed
 
 If the error comes back after a `/clear`, run [`/context`](https://code.claude.com/docs/en/debug-your-config) and compare the `Messages` row with the rows above it:
 

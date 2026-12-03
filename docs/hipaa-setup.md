@@ -163,7 +163,7 @@ To find out whether your BAA covers a session that runs without the HIPAA config
 
 ### Restrict Claude Desktop sign-in
 
-If developers use the Code tab of Claude Desktop, also set `forceLoginOrgUUID` in the Claude Desktop policy, as [Restrict sign-in to your organization](https://code.claude.com/docs/en/desktop.md#restrict-sign-in-to-your-organization) describes. Deploying `forceLoginMethod` and `forceLoginOrgUUID` in managed settings doesn't change the Claude Desktop sign-in screen.
+If developers use the Code tab of Claude Desktop, also set `forceLoginOrgUUID` in the Claude Desktop policy, as [Restrict sign-in to your organization](https://code.claude.com/docs/en/desktop.md#restrict-sign-in-to-your-organization) describes. If you set it only in Claude Code's managed settings, a developer who already uses a Claude API key or Claude Console account in Claude Desktop can keep running Code tab sessions with it.
 
 ## Confirm the configuration on a computer
 

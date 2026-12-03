@@ -321,7 +321,7 @@ A `cd` into a path inside your working directory or an [additional directory](#w
 
 #### Redirections
 
-When a command redirects output or input, Claude Code checks the redirect target against your file rules as if Claude wrote or read that file directly:
+When a command that Claude Code [can analyze](#read-only-commands) redirects output or input, Claude Code checks the redirect target:
 
 * **Output redirects**: for `> file`, `>> file`, or `2> file`, the check covers your `Edit` allow and deny rules, [protected paths](https://code.claude.com/docs/en/permission-modes.md#protected-paths), and the [working directories](#working-directories). A rule such as `Bash(git commit *)` allows the command, not the target. A target that starts with `~` or contains a glob character needs your approval.
 * **Input redirects**: for `< file`, the check covers your `Read` allow and deny rules and the working directories. A target outside the working directories needs your approval unless an allow rule covers it. A target that contains a glob pattern, or a relative path that follows a `cd` in the same command, needs your approval even when an allow rule covers it. Claude Code checks input targets in v2.1.257 and later.
@@ -371,9 +371,14 @@ A `Read` deny rule also blocks the [Edit and Write tools](https://code.claude.co
 
 > [!WARNING]
 >
-> Read and Edit deny rules apply to Claude's built-in file tools. In a Bash command Claude Code [can analyze](#read-only-commands), they also apply to [redirection](#redirections) targets and to file commands it recognizes, such as `cat`, `head`, `tail`, `sed`, and `tee`.
+> Read and Edit deny rules apply to Claude's built-in file tools. In a Bash command Claude Code [can analyze](#read-only-commands), they also apply to [redirection](#redirections) targets and file commands it recognizes, such as `cat`, `head`, `tail`, `sed`, and `tee`.
 >
-> They don't apply to a command that reads files without naming them, such as `grep -r pattern .` run from the directory that holds the file. They also don't apply to arbitrary subprocesses that read or write files indirectly, like a Python or Node script that opens files itself. For OS-level enforcement on sandboxed shell commands, [enable the sandbox](https://code.claude.com/docs/en/sandboxing.md) and [turn off the unsandboxed retry](https://code.claude.com/docs/en/sandboxing.md#turn-off-the-retry-with-strict-sandbox-mode).
+> In Bash, some commands can still read or change a denied file. For example:
+>
+> * A command that reads files without naming them, such as `grep -r pattern .` run from the directory that holds the file
+> * A subprocess that reads or writes files indirectly, like a Python or Node script that opens files itself
+>
+> To add operating system limits on sandboxed shell commands, [enable the sandbox](https://code.claude.com/docs/en/sandboxing.md) and [turn off the unsandboxed retry](https://code.claude.com/docs/en/sandboxing.md#turn-off-the-retry-with-strict-sandbox-mode).
 
 #### `Write(path)`, `Glob(path)`, and `Grep(path)` rules don't match
 
@@ -503,7 +508,7 @@ A `Read` deny rule also covers these attachments, matching each one on either th
 * **`@`-mentions**: a file or directory you mention in your prompt. A refused file leaves nothing in the conversation, and a [directory's listing](#read-and-edit) leaves out the names a rule covers.
 * **Pasted images**: an image whose path you paste or drag into the prompt in the terminal
 * **Changed files**: a file Claude Code re-reads after it changes on disk
-* **IDE context**: the selection and open-file context a connected IDE shares
+* **IDE context**: the selection and open-file context a connected IDE shares with a terminal session
 
 With [`permissions.blockReadsOutsideWorkingDirectories`](https://code.claude.com/docs/en/settings-reference#permissions-blockreadsoutsideworkingdirectories) on, or in a [`--restricted`](https://code.claude.com/docs/en/cli-reference#cli-flags) session, these attachments are also left out when they come from a path where that setting or flag refuses Claude's file reads.
 
@@ -841,6 +846,8 @@ Each row is one kind of content a repository can supply. The columns are the two
 | Inline [`mcpServers`](https://code.claude.com/docs/en/sub-agents#scope-mcp-servers-to-a-subagent) in the frontmatter of a subagent from the repository or an `--add-dir` directory | Not used, and no dialog is offered | Not used |
 | Servers in `.mcp.json`, including ones the repository [approves in its own settings](https://code.claude.com/docs/en/mcp.md#project-server-approvals-and-workspace-trust) | Claude Code asks you before connecting them. The repository's own approvals don't count | Connected without asking, approved or not. The SDK loads them only when `settingSources` includes project settings. `claude mcp list` in the same folder still reports such a server as pending |
 | A [`headersHelper`](https://code.claude.com/docs/en/mcp#trust-a-folder-before-its-headershelper-runs) on a server in `.mcp.json` | Not run until you accept the trust dialog, which appears again naming where the helper is declared. Claude Code connects the server with its static `headers` alone until then | Not run. Claude Code connects the server with its static `headers` alone and prints a [`headersHelper not run`](https://code.claude.com/docs/en/errors#headershelper-not-run) line per server to stderr |
+
+If you start a [Remote Control](https://code.claude.com/docs/en/remote-control.md) session in a subfolder of the directory `claude remote-control` serves, the `claude -p` column applies unless you trusted that subfolder or its repository.
 
 For the rows that need this exact folder trusted, trust it by hand: set `projects["<path>"].hasTrustDialogAccepted` to `true` in `~/.claude.json`, where `<path>` is the repository root, or the folder itself outside a repository. Claude Code prints the exact key in the debug log line for a skipped subagent hook or inline MCP server, in the stderr warning for skipped allow rules, and in the `headersHelper not run` line for a skipped helper.
 

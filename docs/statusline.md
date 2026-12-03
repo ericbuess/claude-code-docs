@@ -167,7 +167,7 @@ To fit your status line to the terminal, read the size that Claude Code passes t
 
 To keep a line from being cut off with `…`, make it at least four columns narrower than the terminal. Those four columns leave room for the spacing Claude Code adds on each side.
 
-This Bash example calculates the widest your output can be:
+This Bash example subtracts those four columns from the terminal width:
 
 ```bash theme={null}
 max_width=$((COLUMNS - 4))

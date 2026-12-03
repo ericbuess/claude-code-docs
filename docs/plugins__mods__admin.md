@@ -100,7 +100,7 @@ Your existing controls cover mods within these limits:
 * **Plugin controls cover mods.** A mod is a plugin, so the [settings that restrict what users can install](https://code.claude.com/docs/en/plugins/org.md#restrict-what-users-can-install), such as `strictKnownMarketplaces`, decide whether it can be installed at all.
 * **The permission prompt appears as Claude Code draws it.** For what a mod can redraw, see [Change what Claude Code already draws](https://code.claude.com/docs/en/plugins/mods/interface.md#change-what-claude-code-already-draws).
 * **Trust prompts come first.** In an interactive session in a directory the user hasn't trusted yet, no mod loads until they answer the trust prompt.
-* **`--safe-mode` turns installed mods off, yours included.** Start a session with `claude --safe-mode` to check whether a mod caused a problem.
+* **[Your organization's mods](#install-your-organizations-mods) stay on in safe mode from v2.1.326.** Users' mods are off, so start a session with `claude --safe-mode` to check whether one caused a problem.
 
 None of these controls sandboxes a mod. A mod you allow runs as the user, with the user's access to files, processes, and the network.
 
@@ -449,7 +449,9 @@ To block a call without refusing the whole mod, return `{ deny: 'your reason' }`
 
 To send the audit lines somewhere other than the debug log, call `$.http.fetch` from the same hooks.
 
-A session can run without your mod. If the worker thread that runs installed mods [crashes three times](https://code.claude.com/docs/en/plugins/mods/troubleshoot.md#mods-that-run-in-the-hooks-worker-are-off-for-this-session), Claude Code unloads every mod that isn't built in, including yours, until the user runs `/reload-plugins` or starts a new session. And a user who starts Claude Code with `--safe-mode` runs without installed mods, yours included.
+> [!WARNING]
+>
+> A session can run without your mod. If the worker thread that runs installed mods [crashes three times](https://code.claude.com/docs/en/plugins/mods/troubleshoot.md#mods-that-run-in-the-hooks-worker-are-off-for-this-session), Claude Code can unload every mod that isn't built in, including yours. Those mods stay off until the user runs `/reload-plugins` or starts a new session. For safe mode, see [Know which controls still apply](#know-which-controls-still-apply).
 
 [Create a mod](https://code.claude.com/docs/en/plugins/mods/create.md) covers the files a mod needs. [Test a policy mod](https://code.claude.com/docs/en/plugins/mods/test.md#test-a-mod-that-judges-other-mods) has a test file for this policy mod.
 

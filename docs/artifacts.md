@@ -142,7 +142,7 @@ Each link is the artifact's link with an anchor on the end, such as `#overview`.
 
 ### Let someone edit with you
 
-People you share with are viewers by default: they see each version you publish but can't change the page. On Team and Enterprise plans, you can also make someone an editor. In the share dialog, add a person and switch their role from **viewer** to **editor**.
+By default, people you give access in an artifact's [share dialog](#share-an-artifact) see each version you publish but can't change the page. On Team and Enterprise plans, you can also make someone an editor. In the share dialog, add a person and select **Editor** as their role.
 
 An editor publishes new versions the same way you [update the artifact from another session](#update-an-artifact): they give Claude the artifact's URL, or attach it from [`/artifacts`](#find-an-artifact-again), and Claude pulls the current content and republishes with their changes. Everyone with the page open sees each update live.
 
@@ -165,12 +165,12 @@ When Claude reads the artifact with WebFetch, WebFetch's own [prompting rules](h
 
 ## Collect comments on an artifact
 
-When you share an artifact within your organization, the people you share it with can leave comments on the page, and you can have Claude read those comments and reply to them. You need Claude Code v2.1.221 or later. Claude reads the comments in two cases:
+To let people in your organization comment on an artifact, open the [share dialog](#share-an-artifact) and give them the **Commenter** role. You can have Claude read their comments and reply to them. You need Claude Code v2.1.221 or later. To have Claude read the comments, do one of these:
 
-* **You ask Claude to read them**: give Claude the artifact's URL and ask for the comments.
-* **Someone who can edit the artifact sends a comment to Claude**: in a thread on the page, they send a comment with **Send to Claude**, or mention `@claude` in one. Either way, they activate the thread.
+* **Ask Claude to read them**: give Claude the artifact's URL and ask for the comments.
+* **Send a comment to Claude**: in a thread on the page, send a comment with the **Send to Claude** checkbox selected, or mention `@claude` in one. Either way, you activate the thread. Only people who can edit the artifact can send a comment to Claude.
 
-Claude can reply to or resolve only an activated thread. Other threads stay open until a person resolves them on the page. Viewers see each reply attributed to Claude, via you.
+Claude can reply to or resolve only a thread you activated. Threads nobody activated stay open until a person resolves them on the page. People reading a thread see your name on the replies from your session, as `Claude · via <your name>`.
 
 If you share an artifact publicly, people whose only access is the public link don't see its comments and can't add any. Existing comment threads stay on the artifact, and you and its editors can still read and reply to them.
 
@@ -184,17 +184,19 @@ Before v2.1.326, Claude needs [feature-flag fetching](https://code.claude.com/do
 
 ### Let Claude reply to comments on its own
 
-After your session publishes an artifact, Claude Code watches that artifact for comments. When someone who can edit the artifact sends a comment to Claude, it reaches your session right away, and Claude can read the thread and reply without you asking.
+After your session publishes an artifact, Claude Code watches that artifact for comments. When you send Claude a comment on the artifact, the comment reaches your session right away, and Claude can read the thread and reply without you asking.
 
 You need Claude Code v2.1.228 or later.
 
-Your [permission mode](https://code.claude.com/docs/en/permission-modes.md) decides what Claude does when a sent comment arrives:
+Your [permission mode](https://code.claude.com/docs/en/permission-modes.md) decides what Claude does when you send Claude a comment:
 
-* **Claude replies on its own**: if you're in a permission mode that lets Claude post the reply without asking you, Claude reads the thread and replies. You see a notice such as `Auto-replied to comment thread on Artifact: <name>`.
-* **Claude waits for you**: outside plan mode, when posting the reply [would need your approval](#when-claude-code-asks-before-publishing), you see `Comments are waiting on Artifact: <name>`. Claude then asks you for approval to read the thread, and again to post the reply.
-* **Claude pauses in plan mode**: you see `Comments are waiting on Artifact: <name>`, and Claude doesn't reply until you leave plan mode and ask it to read and reply.
+* **Claude replies on its own**: if you're in a permission mode that lets Claude post the reply without asking you, Claude reads the thread and replies.
+* **Claude waits for you**: outside plan mode, when posting the reply [would need your approval](#when-claude-code-asks-before-publishing), you see `Comments are waiting on Artifact: <name>`. Claude then asks you for approval to read the thread, and again to post the reply. If you don't see a notice for a later comment, ask Claude to read and reply.
+* **Claude pauses in plan mode**: you see `Comments are waiting on Artifact: <name>`, and Claude doesn't reply until you leave plan mode and ask it to read and reply. You may not see the notice for every comment.
 
-Claude also stops replying on its own to an artifact after it handles 60 sent comments or thread activations on that artifact within an hour. You see `Comments are waiting on Artifact: <name>` once, and Claude picks up again as that hour's comments age out.
+When another editor sends Claude a comment, the comment can also reach a session on your computer, and Claude can read the thread without you asking. Claude can answer in that thread once you've sent your own comment to Claude there.
+
+After 60 comments or thread activations from other editors on an artifact within an hour, Claude skips their new comments there until that hour's comments age out.
 
 Run `/tasks` to see the artifacts your session is watching. `/tasks` groups the watches Claude Code started on its own under the **System tasks** row. Press `Enter` on that row to list them.
 
@@ -363,7 +365,7 @@ Run `/design-sync` at the Claude Code prompt in the repository, optionally with 
 /design-sync Acme DS
 ```
 
-If the repository has no earlier sync, Claude asks you to confirm a name, creates a new artifact, and gives you its link. A first-time sync verifies every component and can take a few hours on a large repository. The new artifact is private to you until you [share it](#share-an-artifact). To keep syncing to the same artifact:
+If the repository has no earlier sync, Claude asks you to confirm a name, creates a new artifact, and gives you its link. A first-time sync verifies every component and can take a few hours on a large repository. The new artifact is private to you until you [share it](#share-an-artifact). To keep syncing to the same artifact, do the following:
 
 * **Change the design system in the code**: the artifact's page is read-only after a sync, so edit the code and run `/design-sync` again.
 * **Commit `.design-sync/artifact.json`**: Claude records the artifact's link in this file, so you and your teammates update the same artifact on later syncs.
@@ -394,16 +396,16 @@ You can't undo this sync's changes to the artifact. When Claude shows the artifa
 
 ### Check why `/design-sync` didn't publish an artifact
 
-If `/design-sync` says it can't publish, offers only to build locally, or uploads to standalone Claude Design when you didn't choose that, check each of these requirements:
+If `/design-sync` says it can't publish, offers only to build locally, or uploads to standalone Claude Design when you didn't choose that, find the requirement you're missing in this table. Fix it, start a new session, and run `/design-sync` again.
 
-* Claude Code v2.1.329 or later, with [feature-flag fetching](https://code.claude.com/docs/en/env-vars.md#features-that-need-feature-flag-fetching) on
-* A local session where [artifacts are available](#availability) for your plan and sign-in. [Cloud sessions](https://code.claude.com/docs/en/claude-code-on-the-web.md) and sessions served by [`claude remote-control`](https://code.claude.com/docs/en/remote-control) can't sync to an artifact.
-* On Team and Enterprise plans, **Design systems** turned on under [**Organization settings > Artifacts**](https://claude.ai/admin-settings/artifacts). It's on by default on Team plans and off on Enterprise plans. If your organization uses custom roles, your role also needs the [**Design systems** capability](https://support.claude.com/en/articles/16994751-artifacts-admin-guide-for-team-and-enterprise-plans#h_d830917488). If either is missing, ask an Owner to turn on the setting or add the capability to your role.
-* If the design system already has an artifact, permission to edit that artifact as the owner or an [editor](#let-someone-edit-with-you), and no [public link](#share-an-artifact) to it. Ask the owner to make you an editor or remove the public link.
-
-If the design system has no artifact yet and your version or session misses one of the first two requirements, `/design-sync` uploads to standalone Claude Design at claude.ai/design. That site closes by December 14, 2026.
-
-After you fix what's missing, start a new session and run `/design-sync` again.
+| Check | What you need |
+| :- | :- |
+| Version | Claude Code v2.1.334 or later, or v2.1.329 or later with [feature-flag fetching](https://code.claude.com/docs/en/env-vars.md#features-that-need-feature-flag-fetching) on |
+| Telemetry or feature flags off | You can keep `DISABLE_TELEMETRY`, `DO_NOT_TRACK`, or `CLAUDE_CODE_DISABLE_FEATURE_FLAGS` set on v2.1.334 or later, so update if your version is earlier. To publish with one set, also leave `ANTHROPIC_BASE_URL` unset or pointing at `api.anthropic.com`. |
+| Session | A local session where [artifacts are available](#availability) for your plan and sign-in. [Cloud sessions](https://code.claude.com/docs/en/claude-code-on-the-web.md) and [`claude remote-control`](https://code.claude.com/docs/en/remote-control) sessions can't sync to an artifact. |
+| First artifact on Team or Enterprise | **Design systems** turned on under [**Organization settings > Artifacts**](https://claude.ai/admin-settings/artifacts), plus the [**Design systems** capability](https://support.claude.com/en/articles/16994751-artifacts-admin-guide-for-team-and-enterprise-plans#h_d830917488) if your organization uses custom roles. The setting is off by default on Enterprise. Ask an Owner for either. |
+| Existing artifact | You own the artifact or are an [editor](#let-someone-edit-with-you), and it has no [public link](#share-an-artifact). The owner can make you an editor or remove the public link. |
+| Size | At most 4,080 published files and 256 MiB in total. Count up to two files per component, plus the moved files on your first sync after a [move from standalone](#move-a-design-system-from-standalone-claude-design). To fit, tell Claude which components to exclude, and commit the `.design-sync/config.json` change. Before v2.1.334, a sync can stop at about 1,000 files, so update Claude Code. |
 
 ## Page constraints
 
@@ -453,7 +455,7 @@ To turn artifacts off for your own sessions regardless of your organization's se
 
 Once you turn artifacts off in a [`--settings`](https://code.claude.com/docs/en/cli-reference#cli-flags) file or with `CLAUDE_CODE_DISABLE_ARTIFACT`, or your administrator turns them off in [managed settings](https://code.claude.com/docs/en/server-managed-settings.md), no settings file turns them back on.
 
-You can also set `"enableArtifact": false` in a project's `.claude/settings.json` or `.claude/settings.local.json` to turn artifacts off for sessions in that project. An `"enableArtifact": true` in either file doesn't turn them back on. Honoring the key in project and local settings requires Claude Code v2.1.242 or later.
+You can also set `"enableArtifact": false` in a project's [`.claude/settings.json` or `.claude/settings.local.json`](https://code.claude.com/docs/en/settings#where-claude-code-looks-for-each-file) to turn artifacts off for sessions that load that file. An `"enableArtifact": true` in either file doesn't turn them back on. Honoring the key in project and local settings requires Claude Code v2.1.242 or later.
 
 If you add a `WebFetch` deny or ask rule with no `domain:` part, it doesn't turn artifacts off or block artifact reads. A [`WebFetch(domain:claude.ai)` rule in `deny` or `ask` does apply to artifact reads](https://code.claude.com/docs/en/permissions#allow-or-deny-every-fetch).
 

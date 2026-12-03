@@ -43,7 +43,7 @@ See [which version to use and how to check yours](https://code.claude.com/docs/e
 
 Nothing the mod adds appears, and the [`mods active` line](https://code.claude.com/docs/en/plugins/mods/overview#see-which-mods-a-session-loaded) in `/plugin` doesn't name it. The hooks module didn't load. When Claude Code refused it, the debug log has a line that starts with `hooks module`, the mod's name, and `not loaded:`, as in `hooks module first-mod@inline not loaded: disableAllHooks in managed settings` for a mod loaded with `--plugin-dir`.
 
-Read the reason after the colon. The [refusal messages](#refusal-messages) section lists each one. If the log has no such line, work through the other entries in this group.
+In the debug log, find the text that follows `not loaded:` and look it up in [Refusal messages](#refusal-messages). If the debug log has no `not loaded:` line for your mod, work through the other entries under [The mod doesn't load](#the-mod-doesn’t-load).
 
 Some settings stop a mod and leave the rest of its plugin working. [Turn mods on or off](https://code.claude.com/docs/en/plugins/mods/overview.md#turn-mods-on-or-off) names them.
 
@@ -51,7 +51,7 @@ Some settings stop a mod and leave the rest of its plugin working. [Turn mods on
 
 The line starts with the mod's name and goes to stderr. The hooks module was refused. A non-interactive run has no transcript, so the message goes to stderr.
 
-Read the reason after the colon. The [refusal messages](#refusal-messages) section lists each one.
+Find the text that follows `not loaded:` in the message and look it up in [Refusal messages](#refusal-messages).
 
 ### Refusal messages
 
@@ -74,7 +74,7 @@ Where the [built-in guard](https://code.claude.com/docs/en/plugins/mods/admin.md
 | Message contains | What it means | Where it appears |
 | :- | :- | :- |
 | `mods are limited to your organization's by policy (allowManagedModsOnly)` | Your organization allows only [its own mods](https://code.claude.com/docs/en/plugins/mods/admin.md#install-your-organizations-mods), so yours was refused | The debug log, and the transcript in a [session that hot-reloads a plugin directory](#find-out-why-a-mod-does-nothing) |
-| `tried to lift` or `tried to reword`, such as `tried to lift a deny rule in your settings` | A hook in your mod, such as [`tool.check`](https://code.claude.com/docs/en/plugins/mods/events#approve-or-refuse-a-tool-call-before-the-user-is-asked), tried to loosen or reword the decision the message names. That decision stands. Return what `await next(e)` gives you, or a stricter decision. | The transcript and the debug log. In a `claude -p` run, the debug log. |
+| `(allowModsToOverrideDenyRules)` | A hook in your mod, such as [`tool.check`](https://code.claude.com/docs/en/plugins/mods/events#approve-or-refuse-a-tool-call-before-the-user-is-asked), tried to loosen or reword the decision the message names. That decision stands. Return what `await next(e)` gives you, or a stricter decision. | The transcript and the debug log. In a `claude -p` run, the debug log. |
 | `the rules and hooks in your settings could not be checked for this call, so it is refused` | The guard failed while checking a call that a mod approved, so it refused the call | The reason Claude reads for the denied call |
 | `is not for plugins outside policy to change` | Your mod tried to change an environment variable the guard refuses. Remove that `$.env.set` call. | The error `$.env.set` throws |
 | `would be named as a tool of one of the organization's servers` | One cause is a plugin name that matches one of your organization's MCP server or plugin names. Rename the plugin and update hooks that match the tool's old [full name](https://code.claude.com/docs/en/plugins/mods/api.md#add-a-tool). If the error stays, ask an administrator whether [`managed-mcp.json`](https://code.claude.com/docs/en/managed-mcp#deploy-managed-mcp-json) is readable and valid. | The error `$.tool.register` throws |
@@ -224,12 +224,6 @@ The message tells Claude to issue the call once more as recorded. If that's deni
 >
 > In [some interactive terminal sessions and VS Code sessions](https://code.claude.com/docs/en/hooks.md#pretooluse-updatedinput-in-auto-mode), the same denial gives the reason `a hook changed this call's input after auto mode reviewed it`. The repeated call there carries the mod's first change, and a `tool.call` hook still runs on it, but a further change is dropped. You don't need to change your mod unless Claude tells you in its reply that [auto mode couldn't check the call](https://code.claude.com/docs/en/errors.md#hook-changed-input-after-review).
 
-### A message about the deny rules in your settings
-
-`tried to lift a deny rule in your settings` and `the rules and hooks in your settings could not be checked for this call, so it is refused` both come from the built-in guard.
-
-Look them up in [Messages from the built-in guard](#messages-from-the-built-in-guard).
-
 ## A toast appears after a turn is stopped
 
 ### `stopped · type a message to continue`
@@ -283,7 +277,7 @@ Before v2.1.307, a `refused:` line for any site reported any tree that didn't va
 
 ### `needs a key`, `is drawn twice`, or `key each once`
 
-An element in the tree your `ui.render` hook returns has no valid [`key`](https://code.claude.com/docs/en/plugins/mods/interface#which-controls-need-a-key), or two elements share one. Find the message you got:
+An element in the tree your `ui.render` hook returns has no valid [`key`](https://code.claude.com/docs/en/plugins/mods/interface#which-controls-need-a-key), or two elements share one. The following messages each have a fix:
 
 * **`<Input> needs a key` or `<Select> needs a key`**: the element has no `key` prop, or its `key` is empty or isn't a string, as in `key: 3`. Give it a non-empty string as its `key`.
 * **`<Button> needs a key`**: give the button a non-empty string as its `key`
@@ -347,6 +341,16 @@ Either that app doesn't draw the site or element, or the session is one where th
 * **The site or element isn't drawn in that app**: look up your site in the [render sites](https://code.claude.com/docs/en/plugins/mods/reference.md#render-sites) table and your elements in the [elements](https://code.claude.com/docs/en/plugins/mods/interface.md#build-a-tree-from-elements) table. For an element the app lacks, check `e.surface` in the hook and return a tree the app can draw.
 * **The VS Code extension is older than 2.1.299**: the chat panel draws for mods from [extension version](https://code.claude.com/docs/en/vs-code.md#install-the-extension) 2.1.299. Check the version in VS Code's Extensions view and update the extension there.
 * **The extension is older than 2.1.304 and the session doesn't fetch feature flags**: update the extension, or run `claude` in VS Code's integrated terminal instead. Sessions on Amazon Bedrock, Google Cloud's Agent Platform, or Microsoft Foundry skip the fetch. For the others that skip it, such as a [Claude apps gateway](https://code.claude.com/docs/en/claude-apps-gateway) session, see [Features that need feature-flag fetching](https://code.claude.com/docs/en/env-vars.md#features-that-need-feature-flag-fetching).
+
+## An audio clip doesn't play
+
+If [`$.audio.play`](https://code.claude.com/docs/en/plugins/mods/reference#look-up) is silent in a [cloud session](https://code.claude.com/docs/en/claude-code-on-the-web.md) in the Desktop app's Code tab, check whether sound is off, whether the window has focus, and whether the call rejects:
+
+* **Sound is off**: once the app receives a clip, a speaker button appears in the session's title bar. If the button is crossed out, select it to turn on sound, then trigger the clip again.
+* **The window doesn't have focus, or a permission prompt or question is waiting**: a clip that starts then is skipped unless it loops. Click in the window or respond, then trigger the clip again.
+* **The call rejects**: catch the error and pass `error.message` to [`$.ui.log`](https://code.claude.com/docs/en/plugins/mods/api#show-something-without-starting-a-turn), then fix the cause it names. If the message includes `the app that shows this session can't play the clip`, convert the clip to a PCM WAV file of at most 1 MiB.
+
+If the clip stays silent after these checks, or the speaker button is missing, follow [Find out why a mod does nothing](#find-out-why-a-mod-does-nothing).
 
 ## An edit or a value is lost
 

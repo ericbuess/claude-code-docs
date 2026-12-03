@@ -135,7 +135,7 @@ To act after a tool has run, `await next(e)`, do your work, and return what `nex
 on('tool.call', { tool: ['Edit', 'Write'] }, async ($, e, next) => {
   // Wait for the permission check and the tool, and keep what they produced
   const result = await next(e)
-  // A refused call comes back as { deny }, and a failed one has isError set
+  // A refused or failed call has deny or isError set
   const changed = !result.deny && !result.isError
   if (changed && e.file_path.endsWith('.mdx')) $.ui.log('Claude changed ' + e.file_path)
   // Return the result as it came, so Claude reads what the tool returned

@@ -1151,12 +1151,12 @@ class AgentDefinition:
 | :- | :- | :- |
 | `description` | Yes | Natural language description of when to use this agent |
 | `prompt` | Yes | The agent's system prompt |
-| `tools` | No | Array of allowed tool names. If omitted, inherits every [tool available to subagents](https://code.claude.com/docs/en/sub-agents.md#available-tools) |
+| `tools` | No | Array of tool names available to this agent. If omitted, inherits every [tool available to subagents](https://code.claude.com/docs/en/sub-agents.md#available-tools) |
 | `disallowedTools` | No | Array of tool names to remove from the agent's tool set. MCP server-level patterns are also accepted: `mcp__server` or `mcp__server__*` removes every tool from that server, and `mcp__*` removes every MCP tool from any server |
 | `model` | No | Model override for this agent. Accepts an alias such as `"sonnet"`, `"opus"`, `"haiku"`, or `"inherit"`, or a full model ID. When you omit it, Claude Code picks the model in the [subagent model order](https://code.claude.com/docs/en/sub-agents.md#choose-a-model) |
 | `skills` | No | List of skill names to preload into the agent's context at startup. Unlisted skills remain invocable through the Skill tool |
 | `memory` | No | Memory source for this agent: `"user"`, `"project"`, or `"local"` |
-| `mcpServers` | No | MCP servers available to this agent. Each entry is a server name or an inline `{name: config}` dict |
+| `mcpServers` | No | MCP servers to add to any that this agent inherits. Each entry is a server name or an inline `{name: config}` dict |
 | `initialPrompt` | No | Auto-submitted as the first user turn when this agent runs as the main thread agent |
 | `maxTurns` | No | Maximum number of agentic turns before the agent stops |
 | `background` | No | Run this agent as a non-blocking background task when invoked |
@@ -1558,7 +1558,9 @@ class ContextUsageResponse(TypedDict):
     apiUsage: NotRequired[dict[str, Any] | None]
 ```
 
-Each `ContextUsageCategory` entry carries `name`, `tokens`, `color`, and an optional `isDeferred` flag. `totalTokens` is the session's current context usage, and `maxTokens` is the window that usage is measured against. That window is the model's context window, or the lower auto-compaction window when one applies, and `rawMaxTokens` carries the same value as `maxTokens`. `apiUsage` holds the usage from the latest API response, not a running total for the session. Claude Code leaves the optional `deferredBuiltinTools`, `systemTools`, and `systemPromptSections` keys unset, so expect them to be absent even though the type declares them.
+Each `ContextUsageCategory` entry carries `name`, `tokens`, `color`, and an optional `isDeferred` flag. `totalTokens` is the session's current context usage, and `maxTokens` is the window that usage is measured against. That window is the model's context window, or the lower auto-compaction window when one applies, and `rawMaxTokens` carries the same value as `maxTokens`.
+
+`apiUsage` holds the usage from the latest API response, not a running total for the session. The optional `deferredBuiltinTools`, `systemTools`, and `systemPromptSections` keys are absent from the response.
 
 ### `SdkPluginConfig`
 
@@ -1854,9 +1856,9 @@ class ConversationResetMessage:
 
 | Field | Type | Description |
 | :- | :- | :- |
-| `new_conversation_id` | `str` | Opaque identifier for the fresh conversation. Not the `session_id` of subsequent messages; read that from the next message |
+| `new_conversation_id` | `str` | Opaque identifier for the fresh conversation, separate from the new `session_id` |
 | `uuid` | `str` | Unique message identifier |
-| `session_id` | `str` | ID of the session that was reset. Messages after the reset carry a new `session_id` |
+| `session_id` | `str` | ID of the session that was reset. Read the new `session_id` from the `ResultMessage` of the `/clear` turn |
 
 ### `TaskStartedMessage`
 
@@ -2944,7 +2946,7 @@ The output takes one of the following shapes depending on what Claude read. Chec
         "filePath": str,  # The PDF that was read
         "originalSize": int,  # File size in bytes
         "count": int,  # Number of pages extracted as images
-        "outputDir": str,  # Directory containing the extracted page images
+        "outputDir": str,  # Extraction directory; read the page images from the ToolResultBlock content
     },
     "firstPage": int | None,  # Optional document page number of the first extracted page
 }
@@ -3656,7 +3658,7 @@ class SandboxNetworkConfig(TypedDict, total=False):
 
 | Property | Type | Default | Description |
 | :- | :- | :- | :- |
-| `allowedDomains` | `list[str]` | `[]` | Domain names that sandboxed processes can access |
+| `allowedDomains` | `list[str]` | `[]` | Domain names that sandboxed processes can access [without approval](https://code.claude.com/docs/en/sandboxing.md#hosts-outside-your-allowed-domains) |
 | `deniedDomains` | `list[str]` | `[]` | Domain names that sandboxed processes cannot access. Takes precedence over `allowedDomains` |
 | `allowManagedDomainsOnly` | `bool` | `False` | Managed-settings only: when set in managed settings, ignore `allowedDomains` and `WebFetch(domain:...)` allow rules from non-managed settings sources. Has no effect when set via SDK options |
 | `allowUnixSockets` | `list[str]` | `[]` | macOS only: Unix socket paths that processes can access, such as the Docker socket. Ignored on Linux |
@@ -3680,11 +3682,11 @@ SandboxIgnoreViolations = dict[str, list[str]]
 
 ### Permissions Fallback for Unsandboxed Commands
 
-When `allowUnsandboxedCommands` is enabled, the model can request to run commands outside the sandbox by setting `dangerouslyDisableSandbox: True` in the tool input. These requests fall back to the existing permissions system, meaning your `can_use_tool` handler is invoked, allowing you to implement custom authorization logic.
+When the `allowUnsandboxedCommands` option is enabled, the model can request to run commands outside the sandbox by setting `dangerouslyDisableSandbox: True` in the tool input. Claude Code [evaluates permissions](https://code.claude.com/docs/en/agent-sdk/permissions.md#how-permissions-are-evaluated) for these requests, and some skip your `can_use_tool` handler. For example, Claude Code skips the handler when an [allow rule like `Bash(curl *)`](https://code.claude.com/docs/en/sandboxing#the-unsandboxed-retry-escape-hatch) approves the command.
 
 Your `excludedCommands` entries instead take a call out of the sandbox with no model involvement; [`sandbox.excludedCommands`](https://code.claude.com/docs/en/settings-reference#sandbox-excludedcommands) covers when an entry applies.
 
-The following example logs each unsandboxed request and denies it unless your own authorization logic allows it:
+This example's handler denies the unsandboxed Bash requests it receives unless your `is_command_authorized` function approves them:
 
 ```python theme={null}
 import asyncio

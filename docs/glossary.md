@@ -255,7 +255,7 @@ Learn more: [Plugins](https://code.claude.com/docs/en/plugins/overview.md)
 
 ### Project trust
 
-A dialog accepting a directory before Claude Code loads its configuration. Acceptance is saved per project directory, except your home directory, where trust is held for the current session only and the prompt reappears on each launch. Until you trust a directory, Claude Code holds back some of the content its repository supplies, such as project allow rules and marketplaces from `.claude/settings.json`. [What runs before you trust a folder](https://code.claude.com/docs/en/permissions.md#what-runs-before-you-trust-a-folder) lists each kind of content, including what a `-p` session runs without a dialog.
+The approval you give a directory in the [workspace trust dialog](https://code.claude.com/docs/en/security.md#additional-safeguards). Until you trust a directory, Claude Code holds back some of the content its repository supplies, such as project allow rules and marketplaces from `.claude/settings.json`. To see what Claude Code holds back, and what a `-p` session runs without the dialog, read [What runs before you trust a folder](https://code.claude.com/docs/en/permissions.md#what-runs-before-you-trust-a-folder).
 
 Learn more: [The `.claude` directory](https://code.claude.com/docs/en/claude-directory)
 
@@ -309,7 +309,7 @@ Learn more: [Extend Claude with skills](https://code.claude.com/docs/en/skills.m
 
 ### Subagent
 
-A specialized AI assistant that runs in its own context window with a custom system prompt, specific tool access, and independent permissions. It works on a delegated task and returns a summary to the main conversation. Use subagents to keep large explorations out of your primary context or to run parallel research. A subagent stays inside the session that spawned it. To pass findings between separate sessions you run yourself, use [cross-session messaging](https://code.claude.com/docs/en/cross-session-messaging.md).
+A specialized AI assistant that runs in its own context window with a custom system prompt, specific tool access, and your permission rules. It works on a delegated task and returns a summary to the main conversation. Use subagents to keep large explorations out of your primary context or run parallel research. A subagent stays inside the session that spawned it. To pass findings between separate sessions, use [cross-session messaging](https://code.claude.com/docs/en/cross-session-messaging.md).
 
 Built-in subagents include Explore, Plan, and general-purpose.
 

@@ -17,7 +17,7 @@ This page is for administrators, and the settings here govern Claude Code.
 > * **Installing plugins for yourself**: start at [Install plugins](https://code.claude.com/docs/en/plugins/install.md)
 > * **Controlling which plugins members can use in claude.ai and Cowork**: see [Manage plugins for your organization](https://claude.com/docs/plugins/admin) on claude.com
 > * **Rolling one plugin out to claude.ai, Cowork, and Claude Code together**: see [Choose a rollout route](https://claude.com/docs/plugins/org-rollout#choose-a-rollout-route) on claude.com
-> * **The plugins page in claude.ai's admin settings**: [**Organization settings > Plugins & skills**](https://claude.ai/admin-settings/skills?tab=inventory) turns plugins on for members' claude.ai accounts, and those reach Claude Code as [synced plugins](https://code.claude.com/docs/en/plugins/loading.md#synced-plugins). It doesn't set any of the keys on this page
+> * **The plugins page in claude.ai's admin settings**: you turn plugins on for members' claude.ai accounts at [**Organization settings > Plugins & skills**](https://claude.ai/admin-settings/skills?tab=inventory), or the **Plugins** page in the newer layout. Those plugins reach Claude Code as [synced plugins](https://code.claude.com/docs/en/plugins/loading.md#synced-plugins)
 
 The sections follow the order most rollouts take: [require plugins](#pre-install-and-require-plugins) for everyone or per repository, [seed containers and CI](#seed-containers-and-ci), [restrict](#restrict-what-users-can-install) what users can add on their own, [set update policy](#set-update-policy), then [audit](#audit-and-review) what's installed. To review every policy key in one place, see the [control matrix](#control-matrix).
 
@@ -168,7 +168,7 @@ Both lists apply before anything downloads and again at session start:
 
 Where the two lists are enforced depends on where you set them:
 
-* **The claude.ai admin console**: Claude Code enforces both lists in the sessions that [read server-managed settings](https://code.claude.com/docs/en/managed-settings.md#where-and-when-a-policy-applies). claude.ai also checks them when anyone in your organization adds a marketplace from a git repository on claude.ai, or from **Customize** in the Desktop app outside its Code tab.
+* **The claude.ai admin console**: Claude Code enforces both lists in the sessions that [read server-managed settings](https://code.claude.com/docs/en/managed-settings.md#where-and-when-a-policy-applies). claude.ai checks them when anyone in your organization adds a marketplace from a git repository on claude.ai, or from the Desktop app's **Customize** or **Plugins** page outside the Code tab.
 
   That covers a marketplace a member adds for their own account and one added for the whole organization under [**Organization settings > Plugins & skills**](https://claude.ai/admin-settings/skills?tab=marketplaces). claude.ai refuses a repository that the allowlist doesn't admit or that the blocklist names. It doesn't re-check a marketplace that was added in either place before you set the lists, and it doesn't check uploaded plugins.
 * **A managed settings file, OS-level policy, or other managed source**: Claude Code enforces both lists where it reads that source. claude.ai doesn't read it.
@@ -393,7 +393,7 @@ These requests from security reviews have no dedicated key in the current settin
 * **Restricting entries inside an allowed marketplace**: the allowlist matches marketplace sources. To block one plugin from an allowed marketplace, set it to `false` in managed `enabledPlugins`.
 * **Hiding `/plugin`**: no key disables the command. The nearest equivalent combines an allowlist naming only your marketplace, managed `enabledPlugins` entries for the plugins you supply, and `disableSideloadFlags`.
 * **Gating `--plugin-dir` through the allowlist**: the allowlist doesn't cover `--plugin-dir`. `disableSideloadFlags` does.
-* **Enforcing the claude.ai plugin toggles through these keys**: [**Organization settings > Plugins & skills**](https://claude.ai/admin-settings/skills?tab=inventory) doesn't set the keys on this page. What members and your organization turn on there reaches the CLI as [synced plugins](https://code.claude.com/docs/en/plugins/loading.md#synced-plugins), which have their own controls.
+* **Enforcing the claude.ai plugin toggles through these keys**: you can't set the keys on this page from [**Organization settings > Plugins & skills**](https://claude.ai/admin-settings/skills?tab=inventory), or the **Plugins** page in the newer layout. What members and your organization turn on in claude.ai reaches the CLI as [synced plugins](https://code.claude.com/docs/en/plugins/loading.md#synced-plugins), which have their own controls.
 
 ## Troubleshoot policy
 

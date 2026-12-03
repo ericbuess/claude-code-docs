@@ -638,7 +638,7 @@ What a `403` from the Mantle endpoint means depends on whether the error names a
 
 A `400` that names the model ID means that model isn't served on Mantle. Mantle has its own model lineup separate from the standard Amazon Bedrock catalog, so inference profile IDs such as `us.anthropic.claude-sonnet-4-6` don't work.
 
-To clear the error:
+The fix depends on whether you connect through a gateway:
 
 * **Without a gateway**: use a [Mantle-format ID](#select-a-mantle-model) that Mantle serves, or [run Mantle alongside the Invoke API](#run-mantle-alongside-the-invoke-api) to send IDs in other formats to that API.
 * **Through a gateway**: ask its operator which model IDs to use.

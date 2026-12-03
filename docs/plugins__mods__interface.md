@@ -842,7 +842,7 @@ If the session's title bar shows no speaker button, check your version, whether 
 * **Old version**: if `/status` in the Code tab shows a version before v2.1.329, [update the Desktop app](https://code.claude.com/docs/en/desktop.md#claude-code-version-in-the-code-tab) and start a new local session. On those versions, the call fails with an error such as `theme.set does not know the attribute "sound"`.
 * **Mod not loaded**: follow [Find out why a mod does nothing](https://code.claude.com/docs/en/plugins/mods/troubleshoot.md#find-out-why-a-mod-does-nothing).
 * **Value out of range**: the call fails, so with the example's `catch` block the theme loads without sound. Find the error that the example logs in the transcript, and fix the field it names, as in `sound.cues.done.layers[0].gain is a number, 0 to 1`.
-* **Another `$.theme` call**: when any mod makes a later `$.theme.set` call without `sound`, or calls `$.theme.clear()`, the sound and the button disappear. In your own mod, pass `sound` in the same call as the rest of the theme. Turn off any other mod that sets a theme.
+* **Another `$.theme` call**: when any mod makes a later `$.theme.set` call without `sound`, or calls `$.theme.clear()`, the sound disappears. The button disappears too unless the app is showing it for a [`$.audio.play` clip](https://code.claude.com/docs/en/plugins/mods/troubleshoot#an-audio-clip-doesnt-play). In your own mod, pass `sound` in the same call as the rest of the theme. Turn off any other mod that sets a theme.
 
 ## Build a tree from elements
 
@@ -1165,7 +1165,7 @@ on('ui.render', { component: 'Pane' }, async ($, e, next) => {
 })
 ```
 
-To try the pane:
+In the pane, you can add and delete notes:
 
 * **Add a note**: type a line and press Enter. The line appears as a new row, and the field empties.
 * **Delete a note**: press Tab until the note's `x` button has the focus, then press Enter. The `x` is the button's label and not a hotkey, so typing the letter doesn't press it.
@@ -1373,7 +1373,7 @@ To check the reload without a session, [test the drawing after `/clear`](https:/
 
 Local sessions on your machine that run your mod share one `$.store`. A `get` followed by a `set` isn't atomic. When two sessions each read a value, change it, and write it back, they race, and the second write replaces the first.
 
-To make that less likely:
+To make a lost write less likely, do the following:
 
 * **Give each item its own key**: a `set` changes only its own key, so sessions that write different keys don't overwrite each other
 * **Read again right before you write**: for a value that several sessions change, `get` the key in the callback and build the new value from that, not from a copy you loaded at `session.start`. Another session's write is still lost if it lands between your `get` and your `set`.

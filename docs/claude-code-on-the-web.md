@@ -206,7 +206,7 @@ Pull a cloud session into your terminal using any of these:
 * **Using `--teleport`**: from the command line, run `claude --teleport` for an interactive session picker, or `claude --teleport <session-id>` to resume a specific session directly. [`--resume`](https://code.claude.com/docs/en/sessions#resume-a-session) reopens a conversation from this machine's local history and doesn't list cloud sessions.
 * **Using `/teleport`**: inside an existing CLI session, run `/teleport` or `/tp` to open the same session picker without restarting Claude Code.
 * **From `/tasks`**: run `/tasks` to see your background sessions, then press `t` to teleport into one.
-* **From claude.ai/code**: select **Open in > Terminal** from the session menu to copy a command you can paste into your terminal.
+* **From claude.ai/code**: select **Open in > Terminal (copy command)** from the session menu, then paste the command into your terminal.
 * **From inside the cloud session**: type `/teleport` and Claude Code replies with the exact `claude --teleport <session-id>` command for that session, ready to run from a checkout of the repository.
 
 When you teleport a session, Claude verifies you're in the correct repository and loads the conversation into your terminal. To get the session's branch too, check the [requirements](#teleport-requirements) and run `claude --teleport`.
@@ -250,6 +250,38 @@ Claude Code resumes a session in the permission mode it was in when you do eithe
 
 * Reopen a session whose Anthropic-hosted [environment expired](#environment-expired)
 * Send a message to a session that a self-hosted runner [released while it was idle](https://code.claude.com/docs/en/self-hosted-environments-reference.md#runner-cli-flags)
+
+### Use a folder on your computer from a cloud session
+
+Connect your Mac or Linux computer to a cloud session so Claude can use tools and files that are only on that computer. For example, the cloud machine doesn't have Xcode, but Claude can run an Xcode build on your Mac, read the result, and keep working in the cloud.
+
+The session runs in the cloud but reaches your computer through Claude Desktop. Keep the app open on your computer, or the cloud session can't access your tools and files.
+
+> [!NOTE]
+>
+> You can connect a computer on Pro, Max, and Ultra plans, in sessions you start yourself outside a [project](https://code.claude.com/docs/en/claude-projects.md). Requires [Claude Desktop](https://code.claude.com/docs/en/desktop.md) v5.11492.5 or later.
+>
+> To run sessions on your computer and access them from other devices, use [Remote Control](https://code.claude.com/docs/en/remote-control.md) instead.
+
+#### Set up Claude Desktop
+
+To let cloud sessions connect to your computer, open **Settings > Code** or **Settings > Claude Code** in Claude Desktop, scroll to the **Remote Control** group, and make these changes:
+
+* Turn on the **Let your phone and claude.ai start sessions here** toggle.
+* Turn on the **Let cloud sessions run commands here in auto mode** toggle, then select the **Allow** button. You need this toggle even outside auto mode.
+* If the folder you want Claude to work in, such as your Xcode project, isn't in the **Folders** list, select the **Add folder** button.
+
+![Claude Desktop's Settings window with Code selected in the sidebar, scrolled to the Remote Control group. The Let your phone and claude.ai start sessions here toggle and the Let cloud sessions run commands here in auto mode toggle are on. Below them, the Folders list shows one folder, MyApp, and the Add folder button.](https://mintcdn.com/claude-code/bsjxVT29fUQSmPTt/images/cloud-session-computer-settings-light.png?fit=max\&auto=format\&n=bsjxVT29fUQSmPTt\&q=85\&s=0f7d4e540c1e3aafbc9b9e0eebfd9bee)
+
+#### Connect a session to your computer
+
+Start a new cloud session and send a request such as "Run the Xcode build on my Mac". If Claude asks whether you trust the session's repositories, check the list and confirm. Claude then asks to use a folder on your computer. Before you select the **Allow** button, know what connecting changes:
+
+* **Which files Claude uses**: Claude uses the files in that folder, which are separate from the session's cloud copy of your repository. If the folder is a clone of a GitHub repository the session can push to, ask Claude to push its cloud changes and pull them into the folder.
+* **What Claude can reach**: commands start in the folder, but Claude can reach files outside it. In [auto mode](https://code.claude.com/docs/en/permission-modes.md#eliminate-prompts-with-auto-mode) it runs commands and edits files without asking first, and in [plan mode](https://code.claude.com/docs/en/permission-modes.md#analyze-before-you-edit-with-plan-mode) it can run commands without asking. To limit Claude, add [deny rules](https://code.claude.com/docs/en/permissions.md#manage-permissions) to `~/.claude/settings.json` on your computer and turn on the [sandbox](https://code.claude.com/docs/en/sandboxing.md) for shell commands.
+* **Sharing and sign-in**: you can't share the session, and it opens only on [trusted devices](https://code.claude.com/docs/en/remote-control.md#trusted-devices), so a browser or Desktop app that isn't trusted yet asks you to sign in again. Both limits stay on the session after you disconnect.
+
+To disconnect your computer on claude.ai or in Desktop, select its label at the top of the session, then the **Disconnect** button.
 
 ### Review changes
 
@@ -304,7 +336,7 @@ On other models, a cloud session compacts automatically before the conversation 
 
 #### Use subagents and agent teams
 
-[Subagents](https://code.claude.com/docs/en/sub-agents.md) work the same way they do locally. Claude can spawn them with the Agent tool to offload research or parallel work into a separate context window, keeping the main conversation lighter. Subagents defined in your repo's `.claude/agents/` load automatically. For a project, check [which threads load them](https://code.claude.com/docs/en/claude-projects.md#what-threads-pick-up-from-your-repositories).
+Claude can spawn [subagents](https://code.claude.com/docs/en/sub-agents.md) with the Agent tool to offload research or parallel work into a separate context window, keeping the main conversation lighter. Subagents defined in your repo's `.claude/agents/` directory load automatically. For a project, check [which threads load a repository's subagents](https://code.claude.com/docs/en/claude-projects.md#what-threads-pick-up-from-your-repositories).
 
 [Agent teams](https://code.claude.com/docs/en/agent-teams.md) are off by default but can be enabled by adding `CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS=1` to your [environment variables](https://code.claude.com/docs/en/cloud-environments.md#set-environment-variables).
 
@@ -482,7 +514,6 @@ Before relying on cloud sessions for a workflow, account for these constraints:
 
 * **Rate limits**: cloud sessions share rate limits with all other Claude and Claude Code usage within your account. Running multiple tasks in parallel consumes more rate limits proportionately.
 * **Time limits**: commands Claude runs and SessionStart hooks have default timeouts you can change, and a setup script is cached only when it finishes in roughly five minutes. See [Time limits](https://code.claude.com/docs/en/cloud-environments.md#time-limits)
-* **Repository authentication**: you can only pull a cloud session into your terminal when you are authenticated to the same account
 * **Platform restrictions**: repository cloning in Anthropic-hosted environments and pull request creation require GitHub. Self-hosted [GitHub Enterprise Server](https://code.claude.com/docs/en/github-enterprise-server.md) instances are supported for Team and Enterprise plans. You can send a GitLab, Bitbucket, or other non-GitHub repository to a cloud session as a [local bundle](#send-local-repositories-without-github) by setting `CCR_FORCE_BUNDLE=1`, but the session can't push results back to that remote
   * **Self-hosted environments**: for a repository on another git host, see the [requirements for starting a session with `--environment`](https://code.claude.com/docs/en/self-hosted-environments-deploy#start-a-session-on-a-repository-outside-github).
 

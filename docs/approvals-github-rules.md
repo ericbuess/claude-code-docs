@@ -4,20 +4,20 @@
 
 # Claude Approvals and your GitHub rules
 
-> See how the Claude Approvals check works with required reviews, CODEOWNERS, and merge queues, what can merge with no person, and who can change a policy
+> See how the Claude Approvals check works with required reviews, CODEOWNERS, and merge queues, what can merge without human review, and who can change a policy
 
 [Claude Approvals](https://code.claude.com/docs/en/approvals.md) adds a check to the GitHub pull requests that it evaluates. The check reports who has to approve a pull request, following a [policy](https://code.claude.com/docs/en/approvals-policy.md), a file in your repository. The check blocks a merge only where you make it a required check in GitHub, and your branch rules decide what merges.
 
 If you administer a repository or review its security, check how your policy and your GitHub settings work together before you [enforce the policy](https://code.claude.com/docs/en/approvals-setup.md#enforce-your-policy-and-require-claude-approvals):
 
-* **[Merges without human review](#merges-without-human-review)**: settings that let a pull request merge with no review but its author's, and a rule that asks for a person who isn't an author
+* **[Merges without human review](#merges-without-human-review)**: the settings that allow them, and how to require approval from a person other than the authors
 * **[Required reviews and CODEOWNERS](#required-reviews-and-codeowners)**: how GitHub's own review rules count Claude's approving review, and what to set
 * **[Auto-merge and merge queues](#auto-merge-and-merge-queues)**: what can merge without anyone acting
 * **[Who can change or loosen a policy](#who-can-change-or-loosen-a-policy)**: who can edit the policy file, stop requiring the check, or steer a classifier's answer
 
 ## Merges without human review
 
-With Approvals on, a pull request can merge with no person but its author looking at it, or with no person at all if a bot wrote it. That can happen if GitHub doesn't require the **Claude Approvals** check. It can also happen if the check passes with no person besides the author, for example with:
+A pull request can merge without human review if the **Claude Approvals** check is optional in GitHub or the policy is in [observe mode](https://code.claude.com/docs/en/approvals-pull-requests.md#approvals-in-observe-mode). After you require the check and enforce the policy, a pull request can still merge without human review. Causes include the following:
 
 * `seats: 0`
 * `seats: 1`, which the author can fill
@@ -25,7 +25,7 @@ With Approvals on, a pull request can merge with no person but its author lookin
 * A machine user, a user account that a script or an agent drives, which [can count as a person](https://code.claude.com/docs/en/approvals-policy.md#whether-a-pull-request’s-author-counts)
 * A [`reuse`](https://code.claude.com/docs/en/approvals-policy#reuse) that keeps seats after a push
 * Files that no rule covers, where GitHub counts the neutral result as passing
-* A condition that reads a [classifier's](https://code.claude.com/docs/en/approvals-classifiers.md) answer, in a rule's `if`, an override's `if`, or a `reuse`. That answer is one that [a pull request's text can steer](#classifier-answers-that-a-pull-request-can-steer)
+* A [classifier's](https://code.claude.com/docs/en/approvals-classifiers.md) answer that you use in the `if` condition of a rule or an override, or in a `reuse` condition, because [a pull request's text can steer](#classifier-answers-that-a-pull-request-can-steer) it. To limit what a steered answer can change, [add a rule that excludes authors](#ask-for-a-person-who-isn’t-an-author)
 
 A push directly to the default branch gets no check. Require pull requests there in GitHub.
 
@@ -33,7 +33,7 @@ Claude's [approving review](https://code.claude.com/docs/en/approvals.md#find-cl
 
 ### Ask for a person who isn't an author
 
-To have the **Claude Approvals** check ask for one person who isn't an author on every path, add this file's rule to a root [policy file](https://code.claude.com/docs/en/approvals-policy.md) that you [enforce](https://code.claude.com/docs/en/approvals-setup.md#enforce-your-policy-and-require-claude-approvals):
+To make the **Claude Approvals** check require approval on every path from one person other than the authors, add this file's rule to a root [policy file](https://code.claude.com/docs/en/approvals-policy.md) that you [enforce](https://code.claude.com/docs/en/approvals-setup.md#enforce-your-policy-and-require-claude-approvals):
 
 ```yaml theme={null}
 # .claude/approvals.yml

@@ -125,7 +125,7 @@ If it does and you see no status for a session, check for each of these causes:
 
 * **Claude Code version**: status reporting requires Claude Code v2.1.295 or later. Run `claude --version` in your shell to check.
 * **tmux**: inside tmux, Claude Code checks tmux for support instead of your terminal, and [`allow-passthrough`](#configure-tmux) has no effect on that. Start the session outside tmux.
-* **Background session**: a [background session](https://code.claude.com/docs/en/agent-view.md) doesn't report its status to your terminal, even while you're attached to it. Agent view shows its status instead.
+* **Background session**: [attach to the session](https://code.claude.com/docs/en/agent-view.md#attach-to-a-session) to see its status in your terminal, or check its row in [agent view](https://code.claude.com/docs/en/agent-view.md). Status reporting while you're attached requires Claude Code v2.1.326 or later. If the session still runs an earlier version after you update, run [`claude respawn <id>`](https://code.claude.com/docs/en/agent-view#manage-sessions-from-the-shell) in your shell to restart it.
 * **[`CLAUDE_CODE_DISABLE_TERMINAL_TITLE`](https://code.claude.com/docs/en/env-vars#variables)**: if you set this variable to `1`, Claude Code doesn't check for support or report status. Unset it.
 
 The tab title doesn't start with a status glyph in a terminal that reports support for the protocol. The terminal shows the session's state itself, so Claude Code leaves out the glyph it puts in front of the title in other terminals.
@@ -219,7 +219,7 @@ The reference below covers the tokens you can set in `overrides`. The interactiv
 > | `inactive` | Secondary text such as hints, timestamps, and disabled items |
 > | `subtle` | Faint borders, dividers, and symbols |
 > | `suggestion` | Autocomplete suggestions and selection highlight in pickers |
-> | `permission` | Dialog borders, including permission prompts and pickers |
+> | `permission` | Permission prompt borders |
 > | `remember` | Memory and `CLAUDE.md` indicators |
 >
 > #### Status colors
@@ -240,7 +240,7 @@ The reference below covers the tokens you can set in `overrides`. The interactiv
 > | Token | Controls |
 > | :- | :- |
 > | `promptBorder` | Input box border |
-> | `planMode` | Plan mode accent, plan messages, and plan-mode dialogs |
+> | `planMode` | Plan mode accent and plan messages |
 > | `autoAccept` | Accept-edits mode accent |
 > | `bashBorder` | Input box border when entering a `!` shell command |
 > | `ide` | IDE connection indicator |

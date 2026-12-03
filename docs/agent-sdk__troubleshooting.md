@@ -8,7 +8,9 @@
 
 This page covers Agent SDK errors in CLI startup, CLI process exit, large tool calls and results, streaming input, and structured outputs. Entries on this page are keyed to the error you see. Each entry names the cause and what to do.
 
-Symptoms tied to a feature, such as a hook not firing or a skill not being used, have a troubleshooting section on that feature's page. Look up your symptom in this table to find the section or page that covers it:
+Symptoms tied to a feature, such as a hook not firing or a skill not being used, have a troubleshooting section on that feature's page.
+
+The following table lists symptoms and the section or page that covers each:
 
 | Symptom | Go to |
 | :- | :- |
@@ -73,13 +75,15 @@ Before `claude-agent-sdk` 0.2.124, the Python SDK spawned batch scripts through 
 
 ### CLIConnectionError: Failed to start Claude Code
 
-The SDK found a file at the resolved path but couldn't launch it. Python raises these failures as a `CLIConnectionError`. TypeScript rejects the message iteration with an error carrying no SDK class. The table below maps each message to what it tells you. Match the message you see:
+The SDK found a file at the resolved path but couldn't launch it. Python raises these failures as a `CLIConnectionError`. TypeScript rejects the message iteration with an error carrying no SDK class.
+
+This table shows what each message means:
 
 | Message | SDK | What it tells you |
 | - | - | - |
 | `Failed to start Claude Code: <detail>` | Python | The rest of the message is the operating system's own error |
-| `Claude Code executable at <path> exists but failed to launch` | TypeScript | The script at the configured path can't run |
-| `Claude Code native binary at <path> exists but failed to launch` | TypeScript | The binary can't run, with a libc suggestion appended to the message |
+| `Claude Code executable at <path> exists but failed to launch` | TypeScript | The script at the configured path can't run, or the [`cwd`](https://code.claude.com/docs/en/agent-sdk/typescript#options) directory doesn't exist |
+| `Claude Code native binary at <path> exists but failed to launch` | TypeScript | The binary can't run, with a libc suggestion appended to the message, or the `cwd` directory doesn't exist |
 | `Failed to spawn Claude Code process: <detail>` | TypeScript | Any other launch failure |
 
 In both SDKs, the usual cause is a resolved path that points at something that can't run, such as a text file, a directory, or a file without execute permission. Read the native-binary message's libc suggestion as one possible cause.
@@ -87,6 +91,7 @@ In both SDKs, the usual cause is a resolved path that points at something that c
 To fix it in either SDK:
 
 * Confirm the configured path points at the `claude` executable itself and that the file has execute permission.
+* In TypeScript, check that the directory you set in the `cwd` option exists.
 * If you don't need a custom path, remove `cli_path` in Python or `pathToClaudeCodeExecutable` in TypeScript so the SDK finds a CLI on its own, preferring its bundled copy.
 * When the failing binary is the SDK's bundled copy in a container image, reinstall the SDK during the image build so the bundled binary matches the container's platform, or rebuild the image for the architecture it runs on. The usual cause is a binary that doesn't match the container's architecture or libc, or one that lost its execute permission in the image build.
 

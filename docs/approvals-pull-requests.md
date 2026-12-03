@@ -125,8 +125,8 @@ Then [rerun the check](#comment-commands-for-approvals) on an open pull request 
 On a fork's pull request, Approvals can wait for a maintainer, meaning someone with write access:
 
 * **Until a maintainer vouches for a commit**: no classifier's answer counts, Code Review's included. Where a rule depends on one, the **Claude Approvals** check's title can read **No classifier result counts on this commit**.
-* **To vouch for a commit**: outside observe mode, if you have write access, read the change. Then comment `@claude approvals rerun` followed by the latest commit's full SHA, as the comment's only text. Classifiers can then run for that commit. With no SHA, the command can cover the commit that was latest when you commented.
-* **A pass waits for a maintainer**: outside observe mode, where a rule covers a changed file, the check also needs approval from someone with write access who didn't open the pull request. That applies to a fork's pull request, and to one that a person without write access opened. Until then, Claude doesn't approve
+* **To vouch for a commit**: outside observe mode, if you have write access, read the change. Then comment `@claude approvals rerun` followed by the latest commit's full SHA, as the comment's only text. Classifiers can then run for that commit. If you omit the SHA, the command can cover the commit that was latest when you commented.
+* **A pass waits for a maintainer**: this applies outside observe mode, if a rule covers a changed file. On a fork's pull request, or one opened by a person without write access, the check can pass only after a maintainer other than the opener approves, separately from vouching
 * **A rule with `"!pr/authors"`**: no approval counts toward it on a fork's pull request, and once someone approves, the check's title can read **Cannot tell who wrote this change**. The check's summary says what whoever maintains the policy file can change
 
 ## Related resources

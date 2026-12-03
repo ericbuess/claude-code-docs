@@ -28,7 +28,7 @@ Start with the causes that you can check yourself:
 
 ### Claude left a comment and no Approvals check
 
-Find the words of Claude's comment, then take the step beside them:
+The following table gives the next step for comments Claude posts on your pull request when the **Claude Approvals** check is missing:
 
 | Comment says | What to do |
 | :- | :- |
@@ -75,7 +75,7 @@ After the fix merges, allow five minutes, then comment [`@claude approvals rerun
 
 ### Policy file refusal messages
 
-One refusal makes the whole policy file unusable, and a warning fails nothing.
+If you see a refusal, fix it, because one refusal makes the whole policy file unusable.
 
 Find the beginning of your message here:
 

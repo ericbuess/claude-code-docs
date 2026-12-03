@@ -84,10 +84,23 @@ Start with [`claude --safe-mode`](https://code.claude.com/docs/en/cli-reference#
 * Custom commands and agents
 * Custom output styles
 * Custom keybindings
+* Auto memory, workflows, custom themes, and LSP servers
+* Status line and file-suggestion commands
 
 Authentication, model selection, built-in tools, and permissions work normally. If the problem disappears in safe mode, you've narrowed the cause to one of the items you turned off. To find it, use the check for that item, such as [See what loaded into context](#see-what-loaded-into-context), [Check MCP servers](#check-mcp-servers), or [Check hooks](#check-hooks).
 
-Safe mode still applies managed hooks and settings policy from your organization. Managed plugins, skills, `CLAUDE.md`, and MCP servers are turned off.
+If your organization manages Claude Code, some managed configuration stays on in safe mode:
+
+* The policy in managed settings
+* Status line and file-suggestion commands set in managed settings
+* Command, HTTP, prompt, and agent hooks set in managed settings
+* Command, HTTP, prompt, and agent [hooks](https://code.claude.com/docs/en/plugins/components.md#hooks) in [force-enabled plugins](https://code.claude.com/docs/en/plugins/loading.md#find-where-a-plugin-is-enabled), in v2.1.326 or later
+* [Your organization's mods](https://code.claude.com/docs/en/plugins/mods/admin.md#install-your-organizations-mods), in v2.1.326 or later
+
+Safe mode turns off this managed configuration:
+
+* Managed skills, `CLAUDE.md` files, and MCP servers
+* Skills, agents, commands, and MCP servers in force-enabled plugins
 
 If the problem persists in safe mode, or your settings themselves are suspect, start a session with none of your own configuration and check whether the problem follows.
 

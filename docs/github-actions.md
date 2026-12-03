@@ -113,7 +113,7 @@ Copy [examples/claude.yml](https://github.com/anthropics/claude-code-action/blob
 
 ### Set up for an organization
 
-With quick setup or manual setup, you configure one repository at a time. To roll the Claude Code GitHub Action out across an organization:
+With quick setup or manual setup, you configure one repository at a time. To roll the Claude Code GitHub Action out across an organization, do the following:
 
 * Install the [Claude GitHub App](https://github.com/apps/claude) once at the organization level, choosing all repositories or a selected list
 * Store the authentication secret as an organization-level Actions secret so each repository doesn't need its own copy

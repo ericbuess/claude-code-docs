@@ -58,10 +58,7 @@ On the same page, enable the "GitHub analytics" toggle.
 
 Complete the GitHub authentication flow and select which GitHub organizations to include in the analysis.
 
-Data typically appears within 24 hours after enabling, with daily updates. If no data appears, you may see one of these messages:
-
-* **"GitHub app required"**: install the GitHub app to view contribution metrics
-* **"Data processing in progress"**: check back in a few days and confirm the GitHub app is installed if data doesn't appear
+Data typically appears within 24 hours after enabling, with daily updates. If you see a "Data processing in progress" message, check back in a few days. If data still doesn't appear, ask a GitHub admin to confirm that the Claude GitHub app is installed.
 
 Contribution metrics cover repositories hosted on github.com. For repositories on [GitHub Enterprise Server](https://code.claude.com/docs/en/github-enterprise-server.md), the analytics dashboard shows usage metrics only.
 

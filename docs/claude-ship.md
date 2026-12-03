@@ -32,7 +32,7 @@ This diagram shows each agent's part in a pull request, and the parts that stay 
 
 ### Code Review finds problems
 
-[Code Review](https://code.claude.com/docs/en/code-review.md) reads a change alongside the surrounding code. Findings arrive as inline comments on the lines concerned, ranked by severity.
+[Code Review](https://code.claude.com/docs/en/code-review.md) reads a change alongside the surrounding code. It posts findings as inline comments on the affected lines, ranked by severity.
 
 ### PR Steward pushes fixes
 
@@ -55,14 +55,14 @@ Go to [**Organization settings > Claude Ship**](https://claude.ai/admin-settings
 Turn on one agent at a time in one repository, in this order:
 
 1. [Set up Code Review](https://code.claude.com/docs/en/code-review-setup.md)
-2. [Set up PR Steward](https://code.claude.com/docs/en/pr-steward-setup.md). For the setting that chooses when PR Steward starts, begin with [**Manual (@claude steward)**](https://code.claude.com/docs/en/pr-steward-setup.md#choose-when-pr-steward-starts-in-each-repository). PR Steward has no spend limit of its own until you set one.
+2. [Set up PR Steward](https://code.claude.com/docs/en/pr-steward-setup.md). At first, set the repository to [**Manual (@claude steward)**](https://code.claude.com/docs/en/pr-steward-setup.md#choose-when-pr-steward-starts-in-each-repository). PR Steward has no spend limit of its own until you set one.
 3. [Set up Claude Approvals](https://code.claude.com/docs/en/approvals-setup.md). A policy file in the repository starts it, so see [who can turn it on](https://code.claude.com/docs/en/approvals.md#who-can-turn-approvals-on-or-off). Start in observe mode, where the **Claude Approvals** check reports what your policy would decide. Observe mode is billed. See [what Approvals costs](https://code.claude.com/docs/en/approvals-setup.md#what-approvals-costs).
 
 ### If you already use Code Review
 
 Code Review's settings moved to [**Organization settings > Claude Ship**](https://claude.ai/admin-settings/claude-ship).
 
-A Claude Approvals policy file, `.claude/approvals.yml`, changes which pull requests Code Review reviews automatically. Once the file is on the default branch, in observe mode or enforced, automatic reviews normally stop where no matching rule names `claude/code_review`. To keep them, [add `claude/code_review` to a rule](https://code.claude.com/docs/en/approvals-policy#advisory).
+Once `.claude/approvals.yml`, a Claude Approvals policy file, is on the default branch, automatic reviews normally stop on a pull request unless a matching rule names the `claude/code_review` [classifier](https://code.claude.com/docs/en/approvals-classifiers.md). That applies to enforced policies and in observe mode. To keep automatic reviews, [add the classifier to a rule](https://code.claude.com/docs/en/approvals-policy.md#advisory).
 
 ## Plans and billing
 
@@ -96,7 +96,7 @@ Turn off Approvals before Code Review, because a policy can start billed reviews
 2. [Turn off PR Steward](https://code.claude.com/docs/en/pr-steward-setup.md#turn-off-pr-steward)
 3. [Turn off Code Review](https://code.claude.com/docs/en/code-review-setup.md#turn-off-code-review-or-remove-a-repository)
 
-These steps leave the `/ship` and `/steward` commands on. See [how to turn them off](https://code.claude.com/docs/en/ship-command.md#turn-off-%2Fship-and-%2Fsteward-for-your-organization).
+After you turn off the agents, the `/ship` and `/steward` commands stay on. See [how to turn them off](https://code.claude.com/docs/en/ship-command.md#turn-off-%2Fship-and-%2Fsteward-for-your-organization).
 
 ## Related resources
 

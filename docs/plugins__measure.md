@@ -65,7 +65,7 @@ Each part of the output answers a different question:
 
 If you maintain the plugin, these changes reduce what it adds to every session. If you only use it, your options are to disable or uninstall it; see [Manage installed plugins](https://code.claude.com/docs/en/plugins/install.md#manage-installed-plugins).
 
-The always-on figure counts each component's name plus its `description` and `when_to_use` frontmatter. To lower it:
+The always-on figure counts each component's name plus its `description` and `when_to_use` frontmatter. You can lower it in the following ways:
 
 * Shorten skill and agent descriptions.
 * Split a large plugin so users install only the components they need.

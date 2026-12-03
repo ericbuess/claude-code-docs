@@ -6,7 +6,7 @@
 
 > Let a Claude Approvals rule depend on Code Review's answer or on a question you define. Add a classifier, read its answer, and limit what a run costs.
 
-In [Claude Approvals](https://code.claude.com/docs/en/approvals.md), the rules in your [policy file](https://code.claude.com/docs/en/approvals-policy.md) decide who has to approve a pull request. A classifier lets a rule depend on a judgment about the change, such as whether Code Review passed or how risky the change is. For example, a rule can ask for two people, and for only one when a classifier rates the change as low risk.
+In [Claude Approvals](https://code.claude.com/docs/en/approvals.md), you decide who has to approve a pull request by writing rules in your [policy file](https://code.claude.com/docs/en/approvals-policy.md). A classifier answers a question about the change, such as whether Code Review passed or how risky the change is, and you can make a rule depend on its answer. For example, you can require two people, or only one when a classifier rates the change as low risk.
 
 A rule can decide from paths, facts, and classifiers:
 
@@ -62,7 +62,7 @@ A definition can also set `inputs`, `tools`, and `budget`. See [Classifier defin
 
 A classifier takes its name from its folder. The example is saved at `.claude/classifiers/change_risk/def.yml`, so you write `repo/change_risk` in your policy file's rules.
 
-To use the rating, compare it with a value in a rule's condition. For example, `if: "repo/change_risk = low"` is true when the model answered `low`. For a rule that asks for fewer people under that condition, see [Read a classifier's answer from a rule](#read-a-classifier’s-answer-from-a-rule).
+To use the rating, compare it with a value in a rule's condition. For example, `if: "repo/change_risk = low"` is true when the model answered `low`. To require fewer people under that condition, see [Read a classifier's answer from a rule](#read-a-classifier’s-answer-from-a-rule).
 
 ## Classifiers Anthropic provides
 
@@ -102,7 +102,7 @@ With a custom classifier, you write a question about a pull request, and a Claud
 
 ### When a classifier's answer appears
 
-After you merge a classifier's definition and the rule that names it, wait five minutes. Then open a pull request that isn't a draft and that changes a file that rule's `paths` match. Look for the classifier's line in one of these places:
+After you merge a classifier's definition and the rule that names it, wait five minutes. Then open a non-draft pull request that changes a file matching the rule's `paths` patterns. Look for the classifier's line in one of these places:
 
 * **Claude's comment**: under **Classifier results**
 * **The Claude Approvals check's summary**: under **Advisory classifiers (not counted toward this verdict)**
@@ -120,7 +120,7 @@ To make a rule depend on a classifier's answer, write the classifier's name in a
 
 Keep the strict verdict on the rule itself, because the rule's verdict applies [when a run gives no answer](#what-a-rule-sees-when-a-classifier-run-gives-no-answer).
 
-This rule asks for two people, and for one while `repo/change_risk` answers `low`:
+To require two people, or one when the `repo/change_risk` classifier answers `low`, write a rule like this one:
 
 ```yaml theme={null}
 # .claude/approvals.yml
@@ -227,7 +227,7 @@ Approvals stops a run when its estimated spend reaches `cost`, and the bill can 
 
 ## How a classifier run behaves
 
-A rule's result can turn on when its classifier runs, what the run can read, and what happens when it gives no answer.
+Your rule's result can depend on when its classifier runs, what the run can read, and whether it answers.
 
 ### When a classifier runs
 
@@ -257,8 +257,8 @@ When a run ends with no answer, a condition normally reads one of these values:
 
 | A condition reads | When |
 | :- | :- |
-| `incomplete` | The run began and ended with no answer |
-| `error` | The run couldn't start, was broken off, or outlasted the check's wait |
+| `incomplete` | The run ended by itself without a usable answer, such as at its [time or cost limit](#budget) |
+| `error` | The run failed to start, was broken off, or ran longer than the check waits |
 
 In both cases, an override that needs the answer leaves the rule's own `verdict` in place. A rule's own `if` that needs the answer fails the **Claude Approvals** check, with the title **A classifier had no result**.
 

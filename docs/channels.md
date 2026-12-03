@@ -79,7 +79,7 @@ Each supported channel is a plugin that requires [Bun](https://bun.sh). For a ha
 > /telegram:access pair <code>
 > ```
 >
-> Then lock down access so only your account can send messages:
+> Then lock down access so only your account can send direct messages:
 >
 > ```
 > /telegram:access policy allowlist
@@ -158,7 +158,7 @@ Each supported channel is a plugin that requires [Bun](https://bun.sh). For a ha
 > /discord:access pair <code>
 > ```
 >
-> Then lock down access so only your account can send messages:
+> Then lock down access so only your account can send direct messages:
 >
 > ```
 > /discord:access policy allowlist

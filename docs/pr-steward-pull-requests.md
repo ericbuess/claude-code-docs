@@ -28,7 +28,7 @@ PR Steward adds each one at these times:
 | A progress comment | Before and after a piece of work |
 | Commits whose author and committer are `Claude <noreply@anthropic.com>` | When it pushes a fix |
 
-The progress comment after a push names the commits to revert if you want to [undo the push](#undo-a-fix-that-pr-steward-pushed).
+To [undo a push](#undo-a-fix-that-pr-steward-pushed), find the commits to revert in the progress comment after that push.
 
 ### Example of a fix for a failing check
 
@@ -116,7 +116,7 @@ PR Steward reads your settings when it starts on a pull request, so a change app
 
 ### Choose what PR Steward works on
 
-To tell PR Steward what to work on, for every pull request that you open, use the toggles in your settings. A repository's `.claude/skills/steward/SKILL.md` can say something else, so see [which instructions take priority](#which-pr-steward-instructions-take-priority).
+Use the toggles in your settings to choose what PR Steward works on. A repository's `.claude/skills/steward/SKILL.md` can say something else, so see [which instructions take priority](#which-pr-steward-instructions-take-priority).
 
 1. Go to [**PR Steward**](https://claude.ai/settings/claude-code#pr-steward) in **Settings > Code** on claude.ai
 2. For **How much should Steward do on its own?**, select [**Customize**](#turn-off-or-limit-pr-steward-on-all-your-pull-requests)
@@ -135,7 +135,7 @@ With **Customize** selected, the settings look like this:
 >
 > **Customize** also changes when PR Steward starts: it follows each repository's own setting. If you had **Off** or **Only when tagged** selected before, it can then start by itself.
 
-While **Include my draft PRs** is on, PR Steward works on your drafts in repositories that an Owner set to include drafts. PR Steward also works on your drafts in a repository that an Owner set to **Manual**, when someone asks for it on the draft. While it's off, PR Steward doesn't start on your drafts.
+To have PR Steward work on your drafts in repositories that an Owner set to include drafts, leave the **Include my draft PRs** toggle on. PR Steward also works on your drafts in a repository that an Owner set to **Manual**, when someone asks for it on the draft. To keep PR Steward from starting on your drafts in both cases, turn the toggle off.
 
 While **Failing CI and merge conflicts** is on, you can also say when PR Steward merges the base branch into yours. Set **Updating my branch from the base branch** to **Whenever my branch falls behind**, **Only when there is a conflict**, or **Never, I update it myself**.
 
@@ -143,7 +143,7 @@ While **Failing CI and merge conflicts** is on, you can also say when PR Steward
 
 To give PR Steward the same instructions on every pull request that you open, go to [**PR Steward**](https://claude.ai/settings/claude-code#pr-steward) in **Settings > Code** on claude.ai. Under **My instructions for Steward**, enter up to 1,000 characters.
 
-These instructions ask for small commits and no replies to reviewers:
+These instructions ask PR Steward to keep commits small and let you answer reviewers:
 
 ```text theme={null}
 Keep commits small.
@@ -208,16 +208,16 @@ To start or stop PR Steward with a comment, put one of these commands at the sta
 | `@claude steward` | Starts PR Steward |
 | `@claude babysit`, `@claude watch`, `@claude babysit stop`, `@claude watch stop` | Other spellings of the start and stop commands |
 
-After a stop command, PR Steward removes its labels and confirms in a comment. After you remove the label, it stops without a comment.
+After you post a stop command, PR Steward removes its labels and confirms in a comment.
 
 PR Steward stays stopped when you push or comment later. To restart it, comment `@claude steward` or add the label again. If it doesn't start, see [PR Steward didn't start on a pull request](https://code.claude.com/docs/en/pr-steward-troubleshooting.md#pr-steward-didn’t-start-on-a-pull-request).
 
 ### Undo a fix that PR Steward pushed
 
-After a revert, PR Steward can make the same fix again, so take these steps in order:
+After you revert a fix, PR Steward can make the same fix again, so take these steps in order:
 
 1. **Hold PR Steward back**: [stop it](#start-or-stop-pr-steward-on-one-pull-request).
-2. **Revert the commits**: revert the commits by `Claude <noreply@anthropic.com>` that you don't want.
+2. **Revert the commits**: revert the commits by `Claude <noreply@anthropic.com>` that you want to undo.
 
 ### Keep PR Steward off a pull request from the start
 
@@ -231,7 +231,7 @@ To start PR Steward on that pull request later, remove the marker first.
 
 ### Who can start and stop PR Steward
 
-Starting or stopping PR Steward takes this access to the repository:
+To start or stop PR Steward, you need this access to the repository:
 
 | Action | Who can do it |
 | :- | :- |

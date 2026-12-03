@@ -310,7 +310,7 @@ The example below blocks reading from the entire home directory while still allo
 }
 ```
 
-If you placed the same configuration in `~/.claude/settings.json`, `.` would resolve to `~/.claude` instead, and project files would remain blocked by the `denyRead` rule.
+If you put this configuration in `~/.claude/settings.json`, the `.` entry resolves to `~/.claude` instead of the project root.
 
 To deny sandboxed commands read access to home directories and mounted volumes while keeping the working directories readable, set [`permissions.blockReadsOutsideWorkingDirectories`](https://code.claude.com/docs/en/settings-reference#permissions-blockreadsoutsideworkingdirectories) instead of writing path rules.
 
@@ -368,7 +368,7 @@ Set `sandbox.filesystem.disabled` to `true` to skip filesystem isolation while k
 }
 ```
 
-The sandbox has two independent layers: [filesystem isolation](#filesystem-isolation) controls which paths sandboxed commands can read and write, and [network isolation](#network-isolation) controls which domains they can reach. With the filesystem layer off, sandboxed commands get unrestricted read and write access to the host filesystem, while their network egress stays confined to your allowed domains. Turn the layer off when you sandbox to control where commands connect rather than what they write.
+The sandbox has two independent layers: [filesystem isolation](#filesystem-isolation) controls which paths sandboxed commands can read and write, and [network isolation](#network-isolation) controls which domains they can reach. With the filesystem layer off, sandboxed commands get unrestricted read and write access to the host filesystem.
 
 `sandbox.filesystem.disabled` defaults to `false`.
 
@@ -694,7 +694,7 @@ Filesystem and network restrictions are configured through both sandbox settings
 | `Edit` allow rules | Grant write access to specific paths, the same way `sandbox.filesystem.allowWrite` does |
 | `Read` and `Edit` deny rules | Block access to specific files or directories |
 | `WebFetch(domain:...)` allow and deny rules | Control domain access |
-| Sandbox `allowedDomains` | Controls which domains Bash commands can reach |
+| Sandbox `allowedDomains` | Pre-allows domains for sandboxed commands |
 | Sandbox `deniedDomains` | Blocks specific domains even when a broader `allowedDomains` wildcard would otherwise permit them |
 
 Paths and domains from both sandbox settings and permission rules are merged into the final sandbox configuration.
@@ -763,7 +763,7 @@ Unless managed settings set them, a developer's user settings or `--settings` ca
 * [`allowAppleEvents`](https://code.claude.com/docs/en/settings-reference#sandbox-allowappleevents), which a repository can't turn on
 * [`allowNestedUserNamespaces`](https://code.claude.com/docs/en/settings-reference#sandbox-allownestedusernamespaces), which a repository can't turn on
 
-Set `allowManagedReadPathsOnly` to `true` in managed settings so that only `allowRead` entries from managed settings are honored. This prevents developers from widening read access beyond the organization-approved paths. To lock network domains to the managed values the same way, set [`allowManagedDomainsOnly`](https://code.claude.com/docs/en/settings-reference#sandbox-network-allowmanageddomainsonly). With `allowManagedDomainsOnly` on, only managed settings can set a [proxy port](#custom-proxy-configuration).
+Set `allowManagedReadPathsOnly` to `true` in managed settings so that only `allowRead` entries from managed settings are honored. To lock network domains to the managed values the same way, set [`allowManagedDomainsOnly`](https://code.claude.com/docs/en/settings-reference#sandbox-network-allowmanageddomainsonly). With `allowManagedDomainsOnly` on, only managed settings can set a [proxy port](#custom-proxy-configuration).
 
 When managed settings configure `sandbox.filesystem` or list any `sandbox.credentials.files` entry with `"mode": "deny"`, only managed settings can set [`filesystem.disabled`](#disable-filesystem-isolation), so developers can't turn filesystem isolation off with that key. A [valid](https://code.claude.com/docs/en/settings-reference.md#invalid-credential-entries-in-managed-settings) `mask` entry doesn't lock the key. See [Which settings can disable it](#which-settings-can-disable-it).
 
@@ -954,18 +954,18 @@ On Linux and WSL2, this error or `bwrap: loopback: Failed RTM_NEWADDR: Operation
 
 Before v2.1.310, Claude Code didn't check for this restriction at startup, so `/sandbox` didn't report it.
 
-### 0-byte read-only files appear at `.claude` settings paths, and "Yes, and don't ask again" doesn't save
+### 0-byte read-only files appear in your project
 
 On Linux and WSL2, the sandbox holds a write denial on a file that doesn't exist yet by creating a 0-byte read-only placeholder there while a sandboxed command runs. The sandbox removes the placeholder afterward.
 
 A placeholder can stay behind in cases such as these:
 
 * The session is killed before that cleanup runs, for example by SIGKILL
-* The session exits while a sandboxed command is still running
+* You [move the session to the background](https://code.claude.com/docs/en/agent-view.md#send-the-session-to-the-background) while a sandboxed background command is still running
 
-Later sessions bind the placeholders read-only again on every start, so a settings write such as saving a permission choice fails at a path where a placeholder remains.
+Until you delete a leftover placeholder, creating a file or folder with the same name can fail, even in a later session.
 
-Run `claude doctor` in your terminal to list the leftover placeholder files. The [`Sandbox mask files left behind at write-deny paths`](https://code.claude.com/docs/en/errors#stale-sandbox-mask-files-left-by-a-killed-session) warning names some of them and counts the rest. Delete each file with `rm` while no other Claude Code session is running in that project. Before v2.1.257, Claude Code left the same placeholders behind when a session was killed, without flagging them.
+To check for leftover placeholder files, run `claude doctor` in your terminal from the folder where you started the session. To delete them, follow the steps for the [`Sandbox mask files left behind at write-deny paths`](https://code.claude.com/docs/en/errors#stale-sandbox-mask-files-left-by-a-killed-session) warning. Before v2.1.257, Claude Code left the same placeholders behind when a session was killed, without flagging them.
 
 ### `git` over SSH fails with the sandbox on
 
