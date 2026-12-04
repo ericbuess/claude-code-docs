@@ -401,7 +401,7 @@ Claude has several ways to interact with an app or service, and computer use is 
 
 * If you have a [connector](#connect-external-tools) for a service, Claude uses the connector.
 * If the task is a shell command, Claude uses Bash.
-* If the task is browser work and you have [Claude in Chrome](https://code.claude.com/docs/en/chrome.md) set up, Claude uses that.
+* If the task is browser work and the [Browser pane](#browse-external-sites) or [Claude in Chrome](https://code.claude.com/docs/en/chrome.md) is available, Claude uses one of those browsers.
 * If the task is running or testing an iOS app, Claude uses the [iOS Simulator pane](https://code.claude.com/docs/en/desktop-ios-simulator.md), which doesn't use screen control.
 * If none of those apply, Claude uses computer use.
 
@@ -1326,7 +1326,7 @@ If your SSH configuration sets no `ConnectTimeout` for the host, Desktop gives `
 
 The second try of 90 seconds needs a connection [through the OpenSSH client](#use-your-ssh-configuration). It also needs Claude Desktop v4.4212.0 or later for a new session, and v4.23118.0 or later for a message or a retry. If Desktop runs on Windows, or the remote machine [sets `MaxSessions 1`](#remote-machine-requirements-for-ssh-sessions), it needs v6.6395.0 or later.
 
-If the remote machine itself waits for an approval on your phone, approve within 45 seconds, whatever `ConnectTimeout` you set. You can't raise this limit, because Desktop sets `ServerAliveInterval` and `ServerAliveCountMax` itself, and `ssh` then closes a login in which the remote machine sends nothing for that long.
+If the remote machine itself waits at login for an approval on your phone, you have at most 75 seconds to approve, however high you set `ConnectTimeout`. You can't raise this limit, because Desktop sets `ServerAliveInterval` and `ServerAliveCountMax` itself, and `ssh` then closes a login in which the remote machine sends nothing for that long.
 
 ##### Fix a `Match host` block that only Desktop applies
 
@@ -2561,15 +2561,23 @@ To run Code tab sessions on remote machines instead of on your virtual desktops,
 
 If you already use the Claude Code CLI, Desktop runs the same underlying engine with a graphical interface. You can run both simultaneously on the same machine, even on the same project. Each keeps its own session list, and you can bring a CLI session into Desktop. They share configuration and project memory via CLAUDE.md files.
 
-To move a CLI session into Desktop, run `/desktop` in the terminal. Claude saves your session and opens it in the desktop app, then exits the CLI. This command is available on macOS and x64 Windows when you are signed in with a Claude subscription. It is not available with API key authentication or on Amazon Bedrock, Google Cloud's Agent Platform, or Microsoft Foundry.
+To move a CLI session into Desktop, run `/desktop` in the terminal. Claude Code saves your session, opens it in the desktop app, and exits.
 
-From your shell, [`claude --desktop`](https://code.claude.com/docs/en/cli-reference#cli-flags) opens Desktop directly without starting a terminal session. It requires Claude Code v2.1.285 or later and has the same platform and sign-in requirements as `/desktop`. With no other arguments, it opens Desktop on the current directory. To open an existing CLI session in Desktop, add `--continue` for the most recent conversation in this directory, or `--resume` with the session ID that `/status` shows:
+The `/desktop` command works on macOS, Windows, and [Linux](https://code.claude.com/docs/en/desktop-linux.md) outside WSL when you sign in with a Claude subscription, with these limits:
+
+* **ARM64 Windows**: requires Claude Code v2.1.334 or later.
+* **Linux**: requires Claude Code v2.1.335 or later and a graphical desktop. On Linux, the command isn't available in Docker, over SSH, or in a [background session](https://code.claude.com/docs/en/agent-view.md).
+* **API keys and cloud providers**: the command isn't available with API key authentication or on Amazon Bedrock, Google Cloud's Agent Platform, or Microsoft Foundry.
+
+To open Desktop on the current directory without starting a terminal session, run [`claude --desktop`](https://code.claude.com/docs/en/cli-reference#cli-flags) in your shell. The `--desktop` flag requires Claude Code v2.1.285 or later and has the same requirements as the `/desktop` command.
+
+To open an existing CLI session in Desktop, add `--continue` for the most recent conversation in the current directory, or `--resume` with the session ID that `/status` shows:
 
 ```bash theme={null}
 claude --desktop --resume <session-id>
 ```
 
-Claude Code prints `Opening session <session-id> in Claude Desktop`, the session opens in the app, and the command exits. A session name doesn't work in place of the ID. Claude Code doesn't move a session that is open in another terminal or still running in the background. If Claude Desktop isn't installed, the command prints a download link and exits.
+Claude Code prints `Opening session <session-id> in Claude Desktop`, the session opens in the app, and the command exits. A session name or transcript path doesn't work in place of the ID. Claude Code doesn't move a session that is open in another terminal or still running in the background.
 
 You can also pick up a CLI session from inside Desktop with `/resume`. The command is available in local sessions, not in SSH, WSL, or cloud sessions.
 
@@ -2596,6 +2604,7 @@ This table shows the desktop app equivalent for common CLI flags. Flags not list
 | `--permission-mode` | Mode selector in the row under the prompt box |
 | `--dangerously-skip-permissions` | Bypass permissions mode. On Pro, Max, and Ultra plans, enable "Allow bypass permissions mode" in **Settings > Code** or **Settings > Claude Code**; on Team and Enterprise plans, organization policy controls it |
 | `--add-dir` | [Add folders to a session](#add-folders-to-a-session) in local and SSH sessions, or select [several repositories](#run-long-running-tasks-in-the-cloud) in a cloud session |
+| `--agent` | In a new local session, type `@` and select a [user-level subagent](https://code.claude.com/docs/en/sub-agents.md#choose-the-subagent-scope) to run the whole session with that subagent's system prompt and tool restrictions. The session runs on the model in the model picker. |
 | `--allowedTools`, `--disallowedTools` | No per-session equivalent. Permission rules in [settings files](https://code.claude.com/docs/en/settings.md) still apply. |
 | `--verbose` | [Verbose view mode](#switch-view-modes) |
 | `--print`, `--output-format` | Not available. Desktop is interactive only. |

@@ -35,8 +35,8 @@ Claude Code supports a range of restriction levels. Each pattern uses one or mor
 | **Approved catalog** | Publish a list of approved servers; users add the ones they want, anything else is blocked | `allowedMcpServers` + `allowManagedMcpServersOnly: true` |
 | **Plugin servers only** | Users can't add servers through `~/.claude.json` or `.mcp.json`; [skills-directory plugins](https://code.claude.com/docs/en/plugins/loading.md#skills-directory-plugins-blocked-by-managed-settings) stop loading as plugins, and servers from other plugins still load | [`strictPluginOnlyCustomization`](https://code.claude.com/docs/en/settings-reference#strictpluginonlycustomization) with `mcp` in the list |
 | **Soft allowlist** | Enforce an allowlist that users can broaden in their own settings | `allowedMcpServers` without `allowManagedMcpServersOnly` |
-| **Denylist only** | Block known-bad servers, allow everything else | `deniedMcpServers` |
-| **No restrictions** | Users add anything | Don't deploy any managed MCP configuration |
+| **Denylist only** | Block known-bad servers | `deniedMcpServers` |
+| **No restrictions** | Users add anything | Don't deploy any managed MCP configuration. If you use the [Enterprise Admin Console](https://claude.com/docs/third-party/claude-desktop/admin-console-claude-code), keep the **Allow local MCP servers** switch on |
 
 > [!NOTE]
 >
@@ -278,7 +278,7 @@ Leaving `allowedMcpServers` unset is different from setting it to an empty array
 
 | Setting | Unset (default) | Empty array `[]` | Populated |
 | :- | :- | :- | :- |
-| `allowedMcpServers` | All servers allowed | No servers allowed, apart from [those that skip the allowlist check](#servers-that-skip-the-allowlist-check) | Only matching servers allowed, apart from [those that skip the allowlist check](#servers-that-skip-the-allowlist-check) |
+| `allowedMcpServers` | No servers blocked | No servers allowed, apart from [those that skip the allowlist check](#servers-that-skip-the-allowlist-check) | Only matching servers allowed, apart from [those that skip the allowlist check](#servers-that-skip-the-allowlist-check) |
 | `deniedMcpServers` | No servers blocked | No servers blocked | Matching servers blocked |
 
 See [Invalid entries in managed settings](https://code.claude.com/docs/en/managed-settings.md#invalid-entries-in-managed-settings) for what happens when an entry fails schema validation.
@@ -360,7 +360,7 @@ Before loading a server, including one from `managed-mcp.json`, Claude Code runs
 
 1. **Merge the lists.** Allowlist and denylist entries from every settings scope combine into one allowlist and one denylist. When `allowManagedMcpServersOnly` is `true`, only the managed allowlist is kept; the denylist always merges from every scope. When more than one managed source is present, [Keys read from every admin source](https://code.claude.com/docs/en/managed-settings.md#keys-read-from-every-admin-source) says which of them supply the managed scope's lists.
 2. **Check the denylist.** A server that matches any denylist entry, by URL, command, or name, is blocked. Nothing overrides a denylist match.
-3. **Check the allowlist.** [Some servers skip this check](#servers-that-skip-the-allowlist-check). If `allowedMcpServers` isn't set anywhere, every server that passed the denylist loads. If it is set, what the server must match depends on its type, shown in the table below.
+3. **Check the allowlist.** [Some servers skip this check](#servers-that-skip-the-allowlist-check). If an `allowedMcpServers` list is set, what the server must match depends on its type, shown in the table below.
 
 | Server type | Allowed when it matches |
 | :- | :- |
@@ -517,7 +517,9 @@ When `allowManagedMcpServersOnly` is `true`, allowlists from user, project, and 
 
 ## How restrictions appear to users
 
-For what users see at startup when `managed-mcp.json` is deployed and the session also has `--mcp-config` servers, see [Exclusive control with managed-mcp.json](#exclusive-control-with-managed-mcp-json). Use this table to recognize the other reports and to tell users what to expect before you roll out a change:
+For what users see at startup when `managed-mcp.json` is deployed and the session also has `--mcp-config` servers, see [Exclusive control with managed-mcp.json](#exclusive-control-with-managed-mcp-json).
+
+The following table shows what users see in other cases:
 
 | Restriction | What the user sees |
 | :- | :- |
@@ -526,6 +528,7 @@ For what users see at startup when `managed-mcp.json` is deployed and the sessio
 | The server is on a denylist and the user runs `claude mcp add` | `Cannot add MCP server "<name>": server is explicitly blocked by enterprise policy` |
 | The server isn't on the allowlist and the user runs `claude mcp add` | `Cannot add MCP server "<name>": not allowed by enterprise policy` |
 | [`strictPluginOnlyCustomization`](https://code.claude.com/docs/en/settings-reference#strictpluginonlycustomization) is `true` or includes `mcp`, and the user runs `claude mcp add` | [`Cannot add MCP server: your organization's managed settings allow only MCP servers that plugins provide`](https://code.claude.com/docs/en/errors#cannot-add-mcp-server-when-managed-settings-allow-only-plugin-servers) |
+| The **Allow local MCP servers** switch is off in the [Enterprise Admin Console](https://claude.com/docs/third-party/claude-desktop/admin-console-claude-code) and the user runs `claude mcp list` on Claude Code v2.1.335 or later | `Your organization blocks MCP servers that run on this computer unless your admin allows them.` |
 | The user runs `claude mcp remove` on a server from `managedMcpServers` | `MCP server "<name>" is provided by your organization (managed settings) and cannot be removed locally.` |
 | `managed-mcp.json` takes effect while a terminal session is open | A notice that begins `Your organization now manages MCP servers on this computer` |
 | A previously configured server is now blocked by policy | The server disappears from `/mcp` and `claude mcp list` |

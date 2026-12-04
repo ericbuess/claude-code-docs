@@ -24,7 +24,7 @@ A code intelligence plugin tells Claude Code which command starts the language s
 
 **1. Install the language server binary**
 
-Find your language in the table below and install the binary in its row. If your language isn't listed, see [Add a language without an official plugin](#add-a-language-without-an-official-plugin).
+Install the binary for your language. The following table lists languages with their plugin and binary. If your language isn't listed, see [Add a language without an official plugin](#add-a-language-without-an-official-plugin).
 
 | Language | Plugin | Binary |
 | :- | :- | :- |

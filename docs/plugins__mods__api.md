@@ -42,6 +42,10 @@ Pick a name that no built-in command uses. Type `/` in a session to see them. `$
 
 To print a command's text without Claude reading it, return `{ text, isTextDisplayOnly: true }` from a hook that doesn't call [`next`](https://code.claude.com/docs/en/plugins/mods/reference#the-hook-function), and leave `immediate` off the registration. Otherwise, or before v2.1.326, Claude can read the text.
 
+#### Set the exit code of a non-interactive run
+
+To set the exit code when you run `claude -p "/standup"` in your shell, return an `exitCode` field from the `command.run` hook, as an integer from 0 to 255. Make the command the whole prompt, and return from the hook without calling [`next`](https://code.claude.com/docs/en/plugins/mods/reference#the-hook-function). If you pass [`--output-format stream-json`](https://code.claude.com/docs/en/cli-reference#cli-flags), Claude Code ignores the field.
+
 ### Add a tool
 
 A tool is for Claude. Register it with a name, a description Claude reads, and a JSON Schema for its input. Claude sees it under a longer name made of `mcp__`, your plugin's name, two underscores, and the name you registered. You handle its calls in a [`tool.call`](https://code.claude.com/docs/en/plugins/mods/events#guard-or-change-a-tool-call) hook filtered to that full name. This example, from a plugin named `my-mod`, registers `ticket`, so the full name is `mcp__my-mod__ticket`. It gives Claude a tool that looks up a ticket in an issue tracker:
@@ -428,7 +432,7 @@ A mod reaches the file system, processes, and the network through the mods API, 
 Files, processes, and requests have a few rules of their own:
 
 * **Paths**: in `$.fs` and `$.process`, a relative path resolves against the working directory of the session, or of the subagent whose event the hook is handling
-* **`$.fs.list`**: returns one directory's entries as `{ name, kind, size, isLink }` and isn't recursive
+* **`$.fs.list`**: returns one directory's entries as `{ name, kind, size, isLink, mtimeMs }` and isn't recursive. The `mtimeMs` field is a file's modification time in milliseconds since the epoch, or `0` for any other kind of entry.
 * **`$.process.run`**: takes an argument list and uses no shell. It resolves to `{ exitCode, stdout, stderr }` whatever the exit code. It rejects if the program can't start or is still running at the timeout, which is 30 seconds by default, so wrap it in `try` and `catch`.
 * **`$.http.fetch`**: follows up to five redirects. On a redirect to a different origin, it keeps only the `accept`, `accept-language`, `content-type`, and `user-agent` request headers you set and drops the rest, so a request that depends on another header, such as `Authorization`, can fail after that redirect. The [limits](https://code.claude.com/docs/en/plugins/mods/reference.md#limits) give its timeout and body sizes.
 

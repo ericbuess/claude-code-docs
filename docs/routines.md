@@ -522,7 +522,7 @@ If a task's model [requires usage credits](https://code.claude.com/docs/en/model
 
 ### Warnings under History
 
-When a warning under **History** begins with "The last run" or "This didn't run", find it in the first column and do what its row says. The warning clears once a later run starts.
+The following table gives the next step for warnings under **History** that begin with "The last run" or "This didn't run". The warning clears once a later run starts.
 
 | Warning | What to do |
 | :- | :- |

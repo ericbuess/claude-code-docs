@@ -50,11 +50,11 @@ If PR Steward started on many pull requests in your organization in a short time
 
 ## PR Steward posted a comment that says why
 
-Find the words of PR Steward's comment in one of these tables.
+The following tables list comments PR Steward posts when it can't start, stops, or pauses, and what to do about each.
 
 ### Comments when PR Steward can't start
 
-If PR Steward commented and didn't start, find the comment's words here:
+This table gives the next step for comments PR Steward posts when it doesn't start:
 
 | Comment says | What to do |
 | :- | :- |
@@ -70,7 +70,7 @@ If PR Steward commented and didn't start, find the comment's words here:
 
 ### Comments when PR Steward stops or pauses
 
-If PR Steward commented and then stopped or paused, find the comment's opening words here:
+Comments PR Steward posts when it stops or pauses are listed here by their opening words, with what they mean and what to do:
 
 | Comment says | What it means | What to do |
 | :- | :- | :- |

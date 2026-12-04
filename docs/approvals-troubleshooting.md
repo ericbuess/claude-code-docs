@@ -63,7 +63,7 @@ Read the rule that GitHub's merge box names. If it asks for a review, GitHub's b
 
 ## Fix a policy file that Approvals refuses
 
-Find the **Claude Approvals** check's title in this table:
+This table lists **Claude Approvals** check titles for a refused policy file, and which copy to fix:
 
 | Title | Copy at fault | Messages | What to do |
 | :- | :- | :- | :- |
@@ -77,7 +77,7 @@ After the fix merges, allow five minutes, then comment [`@claude approvals rerun
 
 If you see a refusal, fix it, because one refusal makes the whole policy file unusable.
 
-Find the beginning of your message here:
+Some messages have a fix listed here, by their opening words:
 
 | Message | Fix |
 | :- | :- |
@@ -95,7 +95,9 @@ To see each [classifier](https://code.claude.com/docs/en/approvals-classifiers.m
 * **A run reached its budget**: split the pull request, or raise a `time` or `cost` that is under its [maximum](https://code.claude.com/docs/en/approvals-classifiers.md#budget)
 * **A run had more to read than one run can handle**, for example a large diff: try a smaller pull request
 
-Then find the **Claude Approvals** check's title here:
+Then read the title of the **Claude Approvals** check.
+
+These next steps apply to titles about a classifier:
 
 | Title | What to do |
 | :- | :- |

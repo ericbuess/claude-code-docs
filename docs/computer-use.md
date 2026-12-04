@@ -76,7 +76,7 @@ Enabling the `computer-use` server doesn't grant Claude access to every app on y
 * Any extra permissions requested, such as clipboard access
 * How many other apps will be hidden while Claude works
 
-Choose **Allow for this session** or **Deny**. Approvals last for the current session. You can approve multiple apps at once when Claude requests them together.
+Choose **Allow for this session** or **Deny**.
 
 Apps with broad reach show an extra warning in the prompt so you know what approving them grants:
 

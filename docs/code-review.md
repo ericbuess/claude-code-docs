@@ -98,7 +98,7 @@ A review reaches your repository through the Claude GitHub App that an Owner [in
 
 ## Compare ways to get a review
 
-To find the options open to you, check the **Who can use it** column against your plan and code host:
+The following table compares the ways to get a review by what starts one, where it runs, and who can use it:
 
 | Option | What starts a review | Where it runs | Who can use it |
 | :- | :- | :- | :- |

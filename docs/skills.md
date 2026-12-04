@@ -93,6 +93,7 @@ To start one of the skill's workflows, type a subcommand after the skill name at
 | `managed-agents-onboard <quickstart-name>` | Build one of the Console's quickstart templates, such as `deep-researcher`. If you give one word that isn't a template name, Claude lists the valid names | v2.1.290 or later |
 | `managed-agents-secure [<agent-id>]` | Read the settings of one Managed Agent and report where they match the [Secure your Managed Agents deployment](https://platform.claude.com/docs/en/managed-agents/secure-deployment) guide or differ from it. Requires the [`ant` CLI](https://platform.claude.com/docs/en/cli-sdks-libraries/cli/quickstart) | v2.1.304 or later |
 | `prompt-audit` | Flag instructions written for older models in your prompts, skills, and tool descriptions and propose fixes as a diff | v2.1.221 or later |
+| `harness-audit` | Flag agent harness code written for older models, such as loop limits, subagents, or context management, and propose fixes as a diff | v2.1.335 or later |
 | `cost-optimize` | Profile where your project's Claude API spend goes and propose savings from options such as prompt caching, trimming unneeded input and output tokens, batch processing, effort, and model choice, one change at a time | v2.1.247 or later |
 | `latency-optimize` | Find where the time goes in your existing Claude API code and propose changes that reduce how long people wait | v2.1.319 or later |
 | `build-eval` | Build an eval set for your Claude-powered app | v2.1.259 or later |
@@ -313,14 +314,14 @@ Claude Code reserves the name `anthropic-skills`, and every name inside that nam
 
 Claude Code applies two rules to a synced skill's frontmatter:
 
-* The frontmatter applies in every kind of session, so an `allowed-tools` grant goes through the normal [permission flow](https://code.claude.com/docs/en/permissions.md). If your organization sets `allowManagedPermissionRulesOnly`, the grant [doesn't apply](#when-only-managed-permission-rules-apply).
+* The skill's [`allowed-tools` field](#pre-approve-tools-for-a-skill) applies in terminal, VS Code, and Agent SDK sessions on your machine. If your organization turns on the `allowManagedPermissionRulesOnly` setting, the field [doesn't apply](#when-only-managed-permission-rules-apply).
 * Claude Code sanitizes the display text the skill supplies, such as its description. It removes control characters, and in text that reaches Claude, such as the description, it also escapes angle brackets so the text can't imitate Claude Code's internal formatting. This sanitization requires Claude Code v2.1.228 or later.
 
 #### How Claude Code handles the body of a synced skill
 
 What Claude Code does with a synced skill's body depends on where the session runs:
 
-* In a cloud session, the body keeps the behavior a local skill has, because the session runs in an isolated container.
+* In a cloud session, [`!` commands](#inject-dynamic-context) can run under the usual [permission checks](#permission-checks-on-injected-commands).
 * In a Cowork session on your desktop, the body keeps the behavior a local skill has, except that Claude Code replaces every `!` command line with the [`disableSkillShellExecution` placeholder](#inject-dynamic-context), as it does for every skill you supply there.
 * In a terminal or VS Code session, [`!` commands](#inject-dynamic-context) can run under the usual [permission checks](#permission-checks-on-injected-commands). To stop them, turn on the [`disableSkillShellExecution`](https://code.claude.com/docs/en/settings-reference#disableskillshellexecution) setting, which also stops `!` commands in your own skills and in plugins.
 
@@ -668,7 +669,7 @@ When your organization's managed settings list `hooks` in `strictPluginOnlyCusto
 
 #### When only managed permission rules apply
 
-When your organization sets `allowManagedPermissionRulesOnly` in managed settings, Claude Code ignores `allowed-tools` in project and personal skills and in the [other sources the setting's entry lists](https://code.claude.com/docs/en/settings-reference.md#allowmanagedpermissionrulesonly). This requires Claude Code v2.1.282 or later.
+When your organization sets `allowManagedPermissionRulesOnly` in managed settings, Claude Code ignores `allowed-tools` in project and personal skills and in the [other sources the setting's entry lists](https://code.claude.com/docs/en/settings-reference.md#allowmanagedpermissionrulesonly). For project and personal skills, this requires Claude Code v2.1.282 or later.
 
 The tools an affected skill lists go through your organization's managed rules and the normal permission prompt instead. Run `/status` to list each skill whose `allowed-tools` Claude Code has ignored so far in the session. An injected command in the skill that no managed rule allows follows [Permission checks on injected commands](#permission-checks-on-injected-commands).
 

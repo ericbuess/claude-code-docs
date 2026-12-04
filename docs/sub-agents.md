@@ -81,8 +81,8 @@ Explore and Plan start without your CLAUDE.md files and the git status snapshot 
 
 Built-in subagents are registered by default in interactive sessions. You can restrict them with a deny rule or an environment variable:
 
-* To block a specific built-in type, add it to `permissions.deny` as shown in [Disable specific subagents](#disable-specific-subagents).
-* To prevent Claude from delegating to any subagent, deny the `Agent` tool itself with [`permissions.deny`](https://code.claude.com/docs/en/permissions#tool-specific-permission-rules).
+* To stop Claude from starting a specific built-in subagent with the [Agent tool](https://code.claude.com/docs/en/tools-reference.md#agent-tool-behavior), add a deny rule as shown in [Disable specific subagents](#disable-specific-subagents).
+* To stop Claude from starting any subagent with the Agent tool, add the tool name `Agent` to the [`permissions.deny`](https://code.claude.com/docs/en/permissions#tool-specific-permission-rules) array.
 * To remove only the built-in `Explore` and `Plan` subagents, set [`CLAUDE_CODE_DISABLE_EXPLORE_PLAN_AGENTS=1`](https://code.claude.com/docs/en/env-vars). Claude reads and explores files directly instead of delegating to them. Requires Claude Code v2.1.198 or later.
 * In [non-interactive mode](https://code.claude.com/docs/en/headless.md) and the [Agent SDK](https://code.claude.com/docs/en/agent-sdk/overview.md), set [`CLAUDE_AGENT_SDK_DISABLE_BUILTIN_AGENTS=1`](https://code.claude.com/docs/en/env-vars) to remove all built-in types and supply only your own.
 
@@ -273,7 +273,7 @@ A subagent with `isolation: worktree` runs its Bash and PowerShell commands insi
 
 This working-directory check covers the whole repository containing the directory you launched Claude Code from. When your session runs in a linked [worktree](https://code.claude.com/docs/en/worktrees.md) of its own, the check also covers the main checkout that worktree is linked from.
 
-For Bash commands, Claude Code also checks the command itself in two ways:
+For Bash commands, Claude Code also checks the command itself:
 
 * It blocks a command that redirects git into the main checkout.
 * It refuses a command when it can't verify from the command text that any git the command runs stays inside the worktree, for example when the command name is computed at runtime.
@@ -474,9 +474,9 @@ Teammates in [agent teams](https://code.claude.com/docs/en/agent-teams.md) addit
 
 #### Restrict which tools a subagent can use
 
-To restrict tools, use the `tools` field as an allowlist or the `disallowedTools` field as a denylist. If both are set, `disallowedTools` is applied first, then `tools` is resolved against the remaining pool. A tool listed in both is removed.
+To restrict a subagent's tools, use the `tools` or `disallowedTools` field. If both are set, `disallowedTools` is applied first, then `tools` is resolved against the remaining pool. A tool listed in both is removed.
 
-This example uses `tools` to allow only Read, Grep, Glob, and Bash. The subagent can still change files through Bash:
+This example sets `tools` to Read, Grep, Glob, and Bash. The subagent can still change files through Bash:
 
 ```yaml theme={null}
 ---
@@ -533,6 +533,8 @@ When an agent runs as the main thread with `claude --agent`, it can spawn subage
 >
 > In version 2.1.63, the Task tool was renamed to Agent. Existing `Task(...)` references in settings and agent definitions still work as aliases.
 
+This example names `worker` and `researcher` as the subagent types for the `coordinator` agent:
+
 ```yaml theme={null}
 ---
 name: coordinator
@@ -541,7 +543,7 @@ tools: Agent(worker, researcher), Read, Bash
 ---
 ```
 
-This is an allowlist: only the `worker` and `researcher` subagents can be spawned. If the agent tries to spawn any other type, the request fails and the agent sees only the allowed types in its prompt. To block specific agents while allowing all others, use [`permissions.deny`](#disable-specific-subagents) instead.
+To block specific agents while allowing all others, use [`permissions.deny`](#disable-specific-subagents) instead.
 
 To allow spawning any subagent without restrictions, use `Agent` without parentheses:
 
@@ -760,7 +762,7 @@ See [Hook input](https://code.claude.com/docs/en/hooks.md#pretooluse-input) for 
 
 #### Disable specific subagents
 
-You can prevent Claude from using specific subagents by adding them to the `deny` array in your [settings](https://code.claude.com/docs/en/settings-reference.md#permission-settings). Use the format `Agent(subagent-name)` where `subagent-name` matches the subagent's name field.
+To stop Claude from starting specific subagents with the [Agent tool](https://code.claude.com/docs/en/tools-reference.md#agent-tool-behavior), add a rule for each to the `deny` array in your [settings](https://code.claude.com/docs/en/settings-reference.md#permission-settings). Use the format `Agent(subagent-name)` where `subagent-name` matches the subagent's name field.
 
 ```json theme={null}
 {
@@ -900,6 +902,10 @@ Your full message still goes to Claude, which writes the subagent's task prompt 
 Subagents from an enabled [plugin](https://code.claude.com/docs/en/plugins/overview.md) appear in the typeahead under their scoped name, such as `my-plugin:code-reviewer` or `my-plugin:review:security` when the plugin [organizes agents into subfolders](#choose-the-subagent-scope).
 
 You can also type the mention manually without using the picker: `@agent-<name>` for local subagents, or `@agent-` followed by the scoped name for plugin subagents, for example `@agent-my-plugin:code-reviewer`. While you type this form the typeahead shows file matches rather than agents. The agent mention still resolves when you submit.
+
+> [!NOTE]
+>
+> In a local Desktop session, if you type `@` and select a user-level subagent before your first message, the [whole session runs](https://code.claude.com/docs/en/desktop.md#cli-flag-equivalents) with that subagent's system prompt and tool restrictions.
 
 **Run the whole session as a subagent.** Pass [`--agent <name>`](https://code.claude.com/docs/en/cli-reference) to start a session where the main thread itself takes on that subagent's tool restrictions and model:
 

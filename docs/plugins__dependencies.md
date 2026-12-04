@@ -86,7 +86,7 @@ To deploy a bundle to everyone in an organization, an administrator adds it to `
 
 By default, Claude Code doesn't install a dependency from a different marketplace than the declaring plugin's own, unless the user already has that dependency installed and enabled at the same scope. This default prevents one marketplace from silently installing plugins from a source the user hasn't reviewed.
 
-To allow the install, add the target marketplace's name to `allowCrossMarketplaceDependenciesOn` in the root marketplace's `marketplace.json`. The root marketplace is the one that hosts the plugin the user is installing. Only the root marketplace's allowlist applies.
+To allow the install, add the target marketplace's name to the `allowCrossMarketplaceDependenciesOn` allowlist in the root marketplace's `marketplace.json`. The root marketplace is the one that hosts the plugin the user is installing.
 
 The following `marketplace.json` allows `deploy-kit` to depend on a plugin from `your-shared-marketplace`:
 
@@ -107,7 +107,10 @@ The following `marketplace.json` allows `deploy-kit` to depend on a plugin from 
 }
 ```
 
-If `allowCrossMarketplaceDependenciesOn` is missing or doesn't include the target marketplace, Claude Code doesn't install the dependency. When the dependency is declared in the marketplace entry, the install itself is refused with a message that starts `Dependency "audit-logger@your-shared-marketplace" (required by deploy-kit@your-marketplace) is in marketplace "your-shared-marketplace", which is not in the allowlist` and names the field to set. When it's declared in `plugin.json`, the install completes without the dependency and your plugin then fails to load.
+If you leave `your-shared-marketplace` off this allowlist and a user installs `deploy-kit`, Claude Code doesn't install `audit-logger` for it:
+
+* **Dependency declared in the marketplace entry**: `claude plugin install` refuses the install with a message that contains `Dependency "audit-logger@your-shared-marketplace" (required by deploy-kit@your-marketplace) is in marketplace "your-shared-marketplace", which is not in the allowlist` and names the field to set
+* **Dependency declared in `plugin.json`**: the install completes without `audit-logger`, and `deploy-kit` then fails to load
 
 The allowlist check doesn't apply to a dependency that is already enabled. If a user installs `audit-logger` from `your-shared-marketplace` themselves first, at the same scope, `deploy-kit` then installs without any change to the allowlist.
 

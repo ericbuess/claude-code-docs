@@ -128,7 +128,7 @@ Add the server to your MCP config so Claude Code knows how to start it. For a pr
 
 Claude Code reads your MCP config at startup and spawns each server as a subprocess.
 
-**4. Test it**
+**4. Start a session with the channel**
 
 During the research preview, custom channels aren't on the allowlist, so start Claude Code with the development flag:
 
@@ -136,15 +136,19 @@ During the research preview, custom channels aren't on the allowlist, so start C
 claude --dangerously-load-development-channels server:webhook
 ```
 
-Claude Code first shows a full-screen warning dialog listing the development channels you're loading. Select **I am using this for local development** to continue, or **Exit** to quit.
+Before the session opens, answer these dialogs, which appear in this order:
 
-The first time you start a session in this project, Claude Code also asks for consent before using the new server from `.mcp.json`. The dialog reports "New MCP server found in this project: webhook". Select **Use this MCP server** to continue.
+* **Folder trust**: appears when you haven't [trusted this folder](https://code.claude.com/docs/en/permissions.md#project-allow-rules-and-workspace-trust) or one above it. Select the option that starts with **Yes, I trust this folder**.
+* **Project server consent**: appears the first time you start a session after adding the server to a project-level `.mcp.json` file. The dialog reports "New MCP server found in this project: webhook". Select **Use this MCP server**.
+* **Development channels warning**: lists the development channels you're loading. Select **I am using this for local development** to continue, or **Exit** to quit.
 
 After you accept, Claude Code spawns your `webhook.ts` as a subprocess, and the HTTP listener starts automatically on the port you configured, 8788 in this example. You don't need to run the server yourself.
 
-A dim notice below the startup banner confirms the channel is registered: `Channels (experimental) messages from server:webhook inject directly in this session · restart without --dangerously-load-development-channels to stop`.
+A dim notice below the startup banner lists the channels you passed: `Channels (experimental) messages from server:webhook inject directly in this session · restart without --dangerously-load-development-channels to stop`.
 
 If you see "blocked by org policy," your organization admin needs to [enable channels](https://code.claude.com/docs/en/channels.md#enterprise-controls) first.
+
+**5. Send a test event**
 
 In a separate terminal, simulate a webhook by sending an HTTP POST with a message to your server. This example sends a CI failure alert to port 8788 (or whichever port you configured):
 

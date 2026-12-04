@@ -26,7 +26,7 @@ As its GitHub App, a PR Steward session acts on GitHub with these repositories, 
 
 ### PR Steward's session environment
 
-Check where a PR Steward session runs, how it handles permission prompts, and which comments and instruction files it reads:
+The following table shows where a PR Steward session runs, how it handles permission prompts, and which comments and instruction files it reads:
 
 | Topic | How a session works |
 | :- | :- |

@@ -63,7 +63,7 @@ For paths that need more people, copy the rule, narrow `paths`, and raise `count
 
 ## Required reviews and CODEOWNERS
 
-Check how each GitHub setting works beside your policy, and what to set:
+The following table shows how GitHub's review settings work with your Approvals policy, and what to set:
 
 | GitHub setting | How it works with Approvals | What to do |
 | :- | :- | :- |

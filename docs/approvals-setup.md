@@ -185,7 +185,7 @@ To keep Approvals on and stop the check from blocking, first stop requiring it o
 
 ### Ways to turn off Approvals
 
-To turn off Approvals, find the scope that you want in this table:
+The following table shows how to turn off Approvals for a repository or an organization:
 
 | Scope | How to turn off Approvals |
 | :- | :- |

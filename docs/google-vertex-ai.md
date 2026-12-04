@@ -249,10 +249,12 @@ When Agent Platform rejects your session's model as unavailable in your project 
 
 If you configured a [fallback model chain](https://code.claude.com/docs/en/model-config.md#fallback-model-chains), Claude Code switches to your configured fallback instead. Without a chain, the request fails in cases such as these:
 
-* Your session is on a pinned model or a specific version you picked
+* Your session is on a [pinned model](#5-pin-model-versions)
+* Your session is still on the [specific Sonnet or Opus version you started it on](#start-a-session-on-a-specific-model), such as with the `--model` flag
+* In this session, you last set `/model` to a specific [non-default](#5-pin-model-versions) Sonnet or Opus version, such as Opus 4.8
 * None of the [models Claude Code tries](#startup-model-checks) is available. In [auto mode](https://code.claude.com/docs/en/permission-modes.md#enable-auto-mode-on-bedrock-agent-platform-or-foundry), Claude Code only switches to a model auto mode supports on Agent Platform.
 
-To keep working, run `/model` in the session and press `s` on a model available in your project and region, which leaves your default unchanged.
+If the request fails because the model is unavailable, run [`/model`](https://code.claude.com/docs/en/model-config#setting-your-model), highlight a model available in your project and region, and press `s` to switch this session.
 
 To have rejected requests fail instead of switching, set [`CLAUDE_CODE_DISABLE_MODEL_ACCESS_FALLBACK=1`](https://code.claude.com/docs/en/env-vars). If you configured a fallback model chain, remove it as well, because Claude Code still moves to that fallback.
 

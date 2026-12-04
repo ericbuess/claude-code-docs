@@ -132,7 +132,7 @@ Entries are prose, not regex or tool patterns. The classifier reads them as natu
 * **Protected IaC scopes**: the infrastructure resources whose apply or destroy should always require you to name the change
 * **Additional context**: regulated-industry constraints, multi-tenant infrastructure, or compliance requirements that affect what the classifier should treat as risky
 
-A useful starting template: fill in the bracketed fields and remove any lines that don't apply.
+To use the following template, fill in the placeholders and remove any lines that don't apply.
 
 ```json theme={null}
 {
@@ -151,7 +151,7 @@ A useful starting template: fill in the bracketed fields and remove any lines th
 }
 ```
 
-A reasonable rollout: start with the defaults and add your source control org and key internal services, which resolves the most common false positives like pushing to your own repos. Add trusted domains and cloud buckets next. Fill the rest as blocks come up.
+Start with the defaults and add your source control org and key internal services. Add trusted domains and cloud buckets next. Fill the rest as blocks come up.
 
 ## Generate environment entries with `/auto-mode-setup`
 

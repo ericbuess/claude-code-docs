@@ -252,7 +252,7 @@ use a workflow to audit every route handler under src/routes/ for missing authen
 Run a checker, fix what failed, and repeat until it passes or stops making progress.
 
 ```text wrap theme={null}
-use a workflow to run npx tsc --noEmit and keep fixing the reported errors until the type check passes or two rounds in a row make no progress
+use a workflow to run tsc --noEmit and keep fixing the reported errors until the type check passes or two rounds in a row make no progress
 ```
 
 ### Migrate many files in parallel

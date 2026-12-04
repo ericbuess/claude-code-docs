@@ -226,7 +226,7 @@ For a ruleset to count, set it to restrict updates or to require pull requests w
 
 #### What a review reads for each branch setup
 
-Find your repository's situation in the first column of the table below.
+The following table shows which copy of `REVIEW.md` and which files a review reads for each branch protection setup.
 
 | Branch protection | Copy read | Files read |
 | :- | :- | :- |

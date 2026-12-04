@@ -217,7 +217,9 @@ The explorer covers files you author and edit. A few related files live elsewher
 
 ## Choose the right file
 
-Different kinds of customization live in different files. Use this table to find where a change belongs.
+Different kinds of customization live in different files.
+
+The following table shows where common changes belong:
 
 | You want to | Edit | Scope | Reference |
 | :- | :- | :- | :- |
