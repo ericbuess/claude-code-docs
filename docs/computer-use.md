@@ -8,7 +8,7 @@
 
 > [!NOTE]
 >
-> Computer use is a research preview on macOS for Pro, Max, and Ultra plans. It is not available on Team or Enterprise plans. It requires an interactive session.
+> Computer use is available on macOS for Pro, Max, and Ultra plans, and in beta for Team and Enterprise plans. It requires an interactive session. On Team and Enterprise, you need Claude Code v2.1.336 or later, and an Owner must turn on computer use for your organization.
 
 Computer use lets Claude open apps, control your screen, and work on your machine the way you would. From the CLI, Claude can compile a Swift app, launch it, click through every button, and screenshot the result, all in the same conversation where it wrote the code.
 
@@ -38,6 +38,13 @@ Screen control is reserved for things nothing else can reach: native apps, simul
 
 Computer use is available as a built-in MCP server called `computer-use`. It's off by default until you enable it.
 
+If Claude Code asks **Turn on computer use?** during a task, choose **Turn on** to allow it in all your projects except any where you've disabled it in `/mcp`. Then grant the macOS permissions in the last step below. If you choose either of the other answers, computer use stays off:
+
+* **Not now**: Claude Code can ask again later
+* **Turn off**: Claude Code doesn't ask again in any project until you enable computer use in `/mcp`
+
+To turn it on yourself, follow these steps in any project where `/mcp` shows `computer-use` as disabled:
+
 **1. Open the MCP menu**
 
 In an interactive Claude Code session, run:
@@ -50,7 +57,7 @@ Find `computer-use` in the server list. It shows as disabled.
 
 **2. Enable the server**
 
-Select `computer-use` and choose **Enable**. The setting persists per project.
+Select `computer-use` and choose **Enable**. If Claude Code asks **Turn on computer use?**, choose **Turn on**.
 
 **3. Grant macOS permissions**
 
@@ -199,6 +206,8 @@ The server only appears on eligible setups. Check that:
 * Your plan [includes computer use](https://code.claude.com/docs/en/feature-availability.md#availability-by-subscription-plan). Run `/status` to confirm your subscription.
 * You're authenticated through claude.ai. Computer use is not available with third-party providers like Amazon Bedrock, Google Cloud's Agent Platform, or Microsoft Foundry. If you access Claude exclusively through a third-party provider, you need a separate claude.ai account to use this feature.
 * You're in an interactive session. Computer use is not available in non-interactive mode with the `-p` flag.
+* On Team or Enterprise, you've updated to Claude Code v2.1.336 or later. Run `claude --version` to check, and [update Claude Code](https://code.claude.com/docs/en/setup.md#update-claude-code) if it's older.
+* On Team or Enterprise, an Owner has turned on computer use for your organization. Ask an Owner to confirm that you have access, then start a new session. If `computer-use` is still missing, start another session.
 
 ## See also
 
