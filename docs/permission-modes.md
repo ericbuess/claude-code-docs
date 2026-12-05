@@ -68,7 +68,7 @@ When you start a new session in a terminal, Claude Code takes the permission mod
 
 2. `permissions.defaultMode` in a [settings file](https://code.claude.com/docs/en/settings.md#where-settings-live)
 
-   If you set `"auto"` in `.claude/settings.json` or `.claude/settings.local.json`, the value doesn't take effect, and Claude Code then uses the built-in default rather than a `defaultMode` from `~/.claude/settings.json`. If you set `"bypassPermissions"` in those two files, it doesn't take effect either, and the session starts in Manual mode. The other values apply from any settings file.
+   If you set `"auto"` or `"bypassPermissions"` in `.claude/settings.json` or `.claude/settings.local.json`, the value [doesn't take effect](https://code.claude.com/docs/en/settings-reference.md#permissions-defaultmode). If you set `"bypassPermissions"` in one of those files and no other settings file sets `defaultMode`, the session starts in Manual mode.
 
 3. The built-in default
 
@@ -352,8 +352,6 @@ Auto mode is available only when your account meets all of these requirements:
 If Claude Code reports auto mode as unavailable, first check these requirements and whether any settings file sets [`disableAutoMode`](https://code.claude.com/docs/en/settings-reference#disableautomode). Anthropic may also have turned auto mode off server-side, or the server may have rejected auto mode for your account. A session that received either answer keeps auto mode off until the session ends, so start a new session later.
 
 A separate message that names a model and says auto mode "cannot determine the safety" of an action means a classifier request failed. That failure is usually transient, but on Amazon Bedrock it can repeat until your account can invoke the named model. See the [error reference](https://code.claude.com/docs/en/errors.md#auto-mode-cannot-determine-the-safety-of-an-action) for the causes and what to do.
-
-If you set `defaultMode: "auto"` in [settings](https://code.claude.com/docs/en/settings-reference.md#all-settings) and a terminal session starts in Manual mode with no error, the setting is likely in `.claude/settings.json` or `.claude/settings.local.json`. `auto` doesn't take effect from those files. Move it to `~/.claude/settings.json`. For a conversation the VS Code extension started, check the extension's own list in [Switch permission modes](#switch-permission-modes) instead.
 
 ### Auto mode on Bedrock, Agent Platform, or Foundry
 
@@ -785,7 +783,7 @@ In the modes that route protected-path writes to the classifier, a write that th
 * For the project's `.claude/` folder: **Yes, and allow Claude to edit files in this project's .claude folder for this session**
 * For `~/.claude/`: **Yes, and allow Claude to edit files in its \~/.claude folder for this session**
 
-Protected directories:
+Protected directories include the following:
 
 * `.git`
 * `.config/git`
@@ -805,7 +803,7 @@ Protected directories:
 * A directory you loaded with [`--plugin-dir`](https://code.claude.com/docs/en/plugins/mods/create#change-a-mod-with-claude), because Claude Code reloads and runs a mod's code from it when a file changes
 * `~/.claude/dev-mods/`, or `dev-mods/` in the directory [`CLAUDE_CONFIG_DIR`](https://code.claude.com/docs/en/env-vars) points to, where Claude saves the [mods it writes for you](https://code.claude.com/docs/en/plugins/mods/create.md#ask-claude-for-a-mod)
 
-Protected files:
+Protected files include the following:
 
 * `.gitconfig`, `.gitmodules`
 * `.bashrc`, `.bash_profile`, `.bash_login`, `.bash_aliases`, `.bash_logout`, `.zshrc`, `.zprofile`, `.zshenv`, `.zlogin`, `.zlogout`, `.profile`, `.envrc`

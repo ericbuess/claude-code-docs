@@ -266,9 +266,9 @@ If you point the readiness probe at `/healthz` instead, replicas also keep passi
 
 Rotate the signing secret in stages so existing sessions stay valid:
 
-1. Generate a new secret. Prepend it to the `session.jwt_secret` array.
-2. Roll the deployment. New tokens sign with the new secret; old tokens still verify.
-3. After `ttl_hours` plus a margin, remove the old secret and roll again.
+1. Generate a new secret. Set the `session.jwt_secret` field to an array with the old secret first and the new secret last, then roll the deployment.
+2. After every replica has restarted, move the new secret to the front of the array and roll again. New tokens sign with the new secret; old tokens still verify.
+3. After every replica has restarted a second time, wait the `ttl_hours` lifetime plus a margin. Then remove the old secret and roll again.
 
 Rotation is also the only way to force sessions out before they expire: bearer tokens validate locally against the JWT secret, so there is no per-session revocation. Replacing the secret outright, without keeping the old one in the array, invalidates every outstanding session at once. For individual offboarding, deprovision the user in your IdP; their session ends within `ttl_hours`.
 

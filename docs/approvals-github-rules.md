@@ -25,6 +25,7 @@ A pull request can merge without human review if the **Claude Approvals** check 
 * A machine user, a user account that a script or an agent drives, which [can count as a person](https://code.claude.com/docs/en/approvals-policy.md#whether-a-pull-request’s-author-counts)
 * A [`reuse`](https://code.claude.com/docs/en/approvals-policy#reuse) that keeps seats after a push
 * Files that no rule covers, where GitHub counts the neutral result as passing
+* An open pull request that still has its neutral check from observe mode, which GitHub counts as passing. [Rerun the check](https://code.claude.com/docs/en/approvals-setup.md#switch-from-observe-mode-to-enforcement) on it before it merges or [enters a merge queue](#auto-merge-and-merge-queues)
 * A [classifier's](https://code.claude.com/docs/en/approvals-classifiers.md) answer that you use in the `if` condition of a rule or an override, or in a `reuse` condition, because [a pull request's text can steer](#classifier-answers-that-a-pull-request-can-steer) it. To limit what a steered answer can change, [add a rule that excludes authors](#ask-for-a-person-who-isn’t-an-author)
 
 A push directly to the default branch gets no check. Require pull requests there in GitHub.
@@ -77,9 +78,9 @@ If you use GitHub auto-merge or a merge queue with a policy that doesn't require
 
 Approvals doesn't evaluate the commits that a merge queue creates:
 
-* **The queue's commits**: Approvals normally marks them as passed, with the title **Stamped for merge queue**, except for a pull request that was evaluated only in [observe mode](https://code.claude.com/docs/en/approvals-pull-requests.md#approvals-in-observe-mode)
+* **The queue's commits**: Approvals normally marks them as passed, with the title **Stamped for merge queue**. If the pull request was last evaluated in [observe mode](https://code.claude.com/docs/en/approvals-pull-requests.md#approvals-in-observe-mode), the commit's check normally ends neutral, which GitHub counts as passing, and the title starts **(observe mode)**
 * **Entry to the queue**: GitHub's own rule decides it, normally after the pull request's required checks pass. A pull request can also enter while the check is still running. If the check doesn't pass after that, remove the pull request from the queue
-* **Pull requests that were only observed**: after you start enforcing the policy, [rerun the check](https://code.claude.com/docs/en/approvals-setup.md#enforce-your-policy-and-require-claude-approvals) on each open pull request before you queue it. Until its latest commit passes under the policy, its commit in the queue normally gets no check, and where the check is required, it can wait there
+* **Pull requests that were only observed**: after you start enforcing the policy, [rerun the check](https://code.claude.com/docs/en/approvals-setup.md#enforce-your-policy-and-require-claude-approvals) on each open pull request before you queue it. If you queue a pull request before you rerun the check, it can merge without meeting the policy
 * **The app's permission**: ask an owner of your GitHub organization to accept the Claude GitHub App's [**Merge queues** permission](https://code.claude.com/docs/en/github-actions.md#github-app-permissions). Without it, the queue's commits get no check, so where GitHub requires the check, entries wait
 
 ## Who can change or loosen a policy

@@ -70,7 +70,7 @@ With these titles, Approvals passed or didn't evaluate the pull request:
 | :- | :- |
 | **Passed; no approval from Claude** | If GitHub requires an approval, ask a person |
 | **Nothing ran, not blocking: no file is covered** | If someone should review the files that the pull request changes, ask whoever maintains the [policy file](https://code.claude.com/docs/en/approvals-policy.md) to cover them |
-| **Observe mode ended: not evaluated yet** | Push a commit or [rerun the Claude Approvals check](#comment-commands-for-approvals). If it passes, a pull request with auto-merge on or in a merge queue can merge at once |
+| **Observe mode ended: not evaluated yet** | Push a commit or [rerun the Claude Approvals check](#comment-commands-for-approvals). If it passes, a pull request with auto-merge on can merge at once |
 
 If you see **Passed; no approval from Claude**, check for causes such as these:
 
