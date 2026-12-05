@@ -226,7 +226,7 @@ Each is an array of prose descriptions, read as natural-language rules. For tool
 
 Inside the classifier, precedence works in four tiers:
 
-* `hard_deny` rules block unconditionally. User intent and `allow` exceptions don't apply.
+* `hard_deny` rules block first. User intent and `allow` exceptions don't apply.
 * `soft_deny` rules block next. User intent and `allow` exceptions can override these.
 * `allow` rules then override matching `soft_deny` rules as exceptions.
 * Explicit user intent overrides the remaining soft blocks: if the user's message directly and specifically describes the exact action Claude is about to take, the classifier allows it even when a `soft_deny` rule matches.

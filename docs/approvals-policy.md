@@ -228,7 +228,7 @@ Write `reuse` in one of these forms:
 | `seats: <condition>` | People's approvals |
 | `<classifier>: <condition>` | That classifier's earlier answer |
 | `reuse: <condition>` | Both: the seats and the classifiers that the rule reads |
-| `false` | Nothing. `unset`, in an override, removes the rule's value |
+| `false` | Nothing, once a push changes one of the rule's files. `unset`, in an override, removes the rule's value |
 
 Before you rely on `reuse`, check these cases:
 

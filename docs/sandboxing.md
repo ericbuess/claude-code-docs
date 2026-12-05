@@ -223,7 +223,7 @@ The unsandboxed retry is an escape hatch for commands that fail inside the sandb
 The retried command runs unsandboxed. In an interactive terminal session, who approves it depends on your permission mode:
 
 * **`bypassPermissions` mode**: the retry runs without a prompt
-* **Manual mode and `acceptEdits` mode**: you get a prompt titled "Bash command (unsandboxed)"
+* **Manual mode and `acceptEdits` mode**: you see a permission prompt with "unsandboxed" in its title
 * **[Auto mode](https://code.claude.com/docs/en/permission-modes.md#eliminate-prompts-with-auto-mode)**: a separate classifier model evaluates the underlying command
 * **`dontAsk` mode**: Claude Code denies the retry
 * **Plan mode**: see [how Claude Code gates commands while you plan](https://code.claude.com/docs/en/permission-modes.md#analyze-before-you-edit-with-plan-mode)
@@ -344,7 +344,7 @@ An excluded command goes through the regular permission flow:
 * In auto mode, the classifier reviews other excluded commands
 * In `bypassPermissions` mode, an excluded command runs without a prompt unless an ask rule matches it
 
-To confirm an entry matches, switch to Manual mode and ask Claude to run a matching command that changes something, such as `docker compose up -d`. The permission prompt is titled "Bash command (unsandboxed)".
+To confirm an entry matches, switch to Manual mode and ask Claude to run a matching command that changes something, such as `docker compose up -d`. If the entry matches, you see "unsandboxed" in the permission prompt's title.
 
 > [!WARNING]
 >
