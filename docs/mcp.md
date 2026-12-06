@@ -1609,6 +1609,34 @@ Your organization can set per-tool controls on [claude.ai connectors](https://cl
 
 The desktop app and claude.ai chat apply the same `blocked` setting, so Claude can't use a blocked tool there either, and you can't withhold a tool from the desktop app's sessions while keeping it available in chat. The desktop app skips a connector whose tools are all blocked.
 
+### Send files to a connector
+
+To send a file from your computer to a connector that supports file transfers, ask Claude and name the file:
+
+```text wrap theme={null}
+Attach ./reports/q3-summary.pdf to the ticket I opened today
+```
+
+Approve the [permission prompt](#approve-files-sent-to-a-connector) if one appears.
+
+#### File transfer requirements
+
+File transfers are in beta and have these requirements:
+
+* **Session**: an interactive local session you start in the terminal or [VS Code](https://code.claude.com/docs/en/vs-code.md)
+* **Version**: Claude Code v2.1.333 or later
+* **Settings**: [feature-flag fetching](https://code.claude.com/docs/en/env-vars.md#features-that-need-feature-flag-fetching) on, [Code Mode](https://code.claude.com/docs/en/code-mode.md) off, and no custom `ANTHROPIC_BASE_URL` value
+* **Connector**: one added in claude.ai from the [Anthropic Directory](https://claude.ai/directory). Google Drive, Gmail, and Microsoft 365 use their own file tools instead.
+* **File size**: up to 499 MiB
+
+On Team and Enterprise plans, also ask an [Owner](https://code.claude.com/docs/en/server-managed-settings.md#access-control) to turn on the **File uploads to connectors** setting at [**Organization settings > Connectors**](https://claude.ai/admin-settings/connectors). If the Owner can't turn the setting on, see [which organizations can't use file transfers](https://support.claude.com/en/articles/18534325-send-files-to-connected-apps-and-save-files-from-them#h_b21b85d4ad). An Owner can't block uploads to Google Drive, Gmail, or Microsoft 365 with this setting.
+
+#### Approve files sent to a connector
+
+You see a permission prompt before the first file transfer from your computer to each connector other than Google Drive, Gmail, and Microsoft 365, even in auto or `bypassPermissions` mode. In `dontAsk` mode, that transfer fails, so approve it in another permission mode.
+
+Any other file you send can go without a prompt, as your permission mode and [rules](https://code.claude.com/docs/en/permissions.md#manage-permissions) allow. That includes files sent in later sessions on the same computer, and every upload to Google Drive, Gmail, and Microsoft 365.
+
 ### Disable claude.ai connectors
 
 Claude Code applies [`disableClaudeAiConnectors`](https://code.claude.com/docs/en/settings-reference#disableclaudeaiconnectors) only to the connectors it [fetches itself](#how-connectors-reach-claude-code), not to the connectors a cloud host or the desktop app delivers. To turn off the connectors it fetches, set the setting to `true` in any settings scope:
