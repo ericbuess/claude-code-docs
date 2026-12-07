@@ -1076,7 +1076,7 @@ You ran `claude plugin validate <path>`, or `/plugin validate <path>` in a sessi
 
 The validator reads the manifest at the path you give it: `.claude-plugin/plugin.json` for a plugin directory, `.claude-plugin/marketplace.json` for a marketplace directory, or both for a directory that holds both. For a marketplace, it prefixes problems in an entry's own manifest with the entry index, as `plugins[1] plugin.json → json: ...`. Before v2.1.289, Claude Code validated a directory that holds both as a marketplace alone.
 
-The table covers the messages that stop validation and two warnings, `No frontmatter block found` and `Unknown field '<key>'`, which stop it only when you pass `--strict`. Other warnings, such as a missing description, aren't listed.
+This table lists some of the messages `claude plugin validate` prints, including `No frontmatter block found` and `Unknown field '<key>'`, two warnings that fail validation only with `--strict`:
 
 | Message | Cause | Fix |
 | :- | :- | :- |

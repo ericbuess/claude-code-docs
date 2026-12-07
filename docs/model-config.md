@@ -687,9 +687,15 @@ If you set a level the active model does not support, Claude Code falls back to 
 Claude Code resolves the session's effort level in this order, taking the first that applies:
 
 1. The [`CLAUDE_CODE_EFFORT_LEVEL`](https://code.claude.com/docs/en/env-vars#variables) environment variable
+
 2. A level you pick in the session, such as with `/effort`, the `/model` picker, or [`applyFlagSettings()`](https://code.claude.com/docs/en/agent-sdk/typescript#applyflagsettings)
+
 3. Launching with `--effort`
+
 4. Your settings: the level you saved for the model or an [`effortLevel`](https://code.claude.com/docs/en/settings-reference#effortlevel) key, with the precedence between them and across settings files stated at [`modelSettings`](https://code.claude.com/docs/en/settings-reference#modelsettings)
+
+   If an [Owner](https://code.claude.com/docs/en/server-managed-settings.md#access-control) turns on the [**Always start with the default model and effort level**](https://claude.ai/admin-settings/models) setting, any default level they set overrides the level in user, project, and local settings. That level applies to the [organization default model](#organization-default-model) only.
+
 5. The model's default effort: Fable 5.2, Opus 5.5, Sonnet 5.5, and Haiku 5.5 default to `medium`, and Opus 4.7 defaults to `xhigh`. Other models in the [effort levels table](#adjust-effort-level) default to `high`. If your organization sets a default effort level for its [organization default model](#organization-default-model), that level is the default when you run that model.
 
 After an automatic model fallback, see [Effort level after a fallback](#effort-level-after-a-fallback) for the level that applies. For subagents and teammates, see [Effort level of subagents and teammates](#effort-level-of-subagents-and-teammates).
@@ -698,7 +704,7 @@ To set a default effort level for every model, add a top-level `effortLevel` key
 
 When you set `low`, `medium`, `high`, or `xhigh` in an interactive session on your machine, you choose how long it lasts by how you confirm it:
 
-* `Enter` in the `/effort` slider or the `/model` picker, or a level typed after `/effort`: save the level as your default and apply it in later sessions
+* `Enter` in the `/effort` slider or the `/model` picker, or a level typed after `/effort`: save the level as your default
 * `s` in the `/effort` slider or the `/model` picker: apply the level to this session only. Requires Claude Code v2.1.257 or later
 
 Claude Code saves the level per model, under the [`modelSettings`](https://code.claude.com/docs/en/settings-reference#modelsettings) key in your user settings, so each model keeps its own saved level.

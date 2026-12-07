@@ -903,7 +903,7 @@ Logged when a tool completes execution. Not emitted if the tool call was rejecte
   * For MCP tools: includes `mcp_server_name`, `mcp_tool_name`
   * For Skill tool: includes `skill_name`
   * For Agent tool or legacy Task tool: includes `subagent_type`
-* `tool_input` (when `OTEL_LOG_TOOL_DETAILS=1`): JSON-serialized tool arguments. Individual values over 512 characters are truncated, and the full payload is bounded to \~4 K characters. Applies to all tools including MCP tools.
+* `tool_input` (when `OTEL_LOG_TOOL_DETAILS=1`): JSON-serialized tool arguments, including for MCP tools. Values over 512 characters, deep nesting, and large collections are truncated, and the full payload is bounded to \~4 K characters. On v2.1.332 or later, the `message` argument of `SendUserMessage` and Cowork's `mcp__cowork__send_user_message` shows as `<N chars; not recorded>` unless you [include response text](#assistant-response-event).
 
 #### API request event
 
@@ -1719,12 +1719,14 @@ export OTEL_RESOURCE_ATTRIBUTES="enduser.id=jdoe@example.com,enduser.directory_i
 
 ### Audit MCP activity
 
-To capture MCP server activity with full call detail, enable the logs exporter and set `OTEL_LOG_TOOL_DETAILS=1`. Each MCP operation then produces structured events that carry the server name, tool name, and call arguments alongside the standard identity attributes:
+To capture MCP server activity with call detail, enable the logs exporter and set `OTEL_LOG_TOOL_DETAILS=1`.
+
+MCP operations then produce structured events with details such as the server name, tool name, and call arguments alongside the standard identity attributes:
 
 | Event | What it records for MCP |
 | - | - |
 | `mcp_server_connection` | Server connect, disconnect, and connection failure with `server_name`, `transport_type`, `server_scope`, and error detail |
-| `tool_result` | Each MCP tool call with `tool_name` and `mcp_server_scope`, a `tool_parameters` payload containing `mcp_server_name` and `mcp_tool_name`, and a `tool_input` payload containing the call arguments |
+| `tool_result` | MCP tool calls that ran without being interrupted, with `tool_name` and `mcp_server_scope`, a `tool_parameters` payload containing `mcp_server_name` and `mcp_tool_name`, and a `tool_input` payload containing the call arguments |
 | `tool_decision` | Whether the call was allowed or denied, whether the decision came from config, a hook, or the user, and a `tool_parameters` payload containing `mcp_server_name` and `mcp_tool_name` |
 
 Without `OTEL_LOG_TOOL_DETAILS`, these events drop the identifying detail:

@@ -244,7 +244,7 @@ When you resume a conversation in Claude Desktop or an IDE extension that had Re
 
 ### Set the default spawn mode for a project
 
-If `claude remote-control` prints `Spawn mode: <mode> (saved for this folder; press w to change)` at startup, the server is starting in a spawn mode saved earlier for this project.
+If `claude remote-control` prints a `Spawn mode` line with `saved for this folder` at startup, the server is starting in a spawn mode saved earlier for this project.
 
 The saved mode comes from a choice you made in your own terminal. If `claude remote-control` asked `Spawn mode for this project:` there, Claude Code kept what you answered: `1` for `same-dir` or `2` for `worktree`. If you pressed `w` while it ran, Claude Code kept the mode you switched to, even on a run you started with `--spawn same-dir` or `--spawn worktree`.
 

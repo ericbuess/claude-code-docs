@@ -107,7 +107,7 @@ To set a style without the menu, edit the `outputStyle` field directly in a sett
 }
 ```
 
-The value is case-sensitive, so write the built-in names as `Proactive`, `Concise`, `Explanatory`, and `Learning`. A value that doesn't match a style name exactly, such as `explanatory`, gives you the Default style. The `/output-style` command ignores case.
+In the `outputStyle` field, match the letter case of the style's name, such as `Proactive`, `Concise`, `Explanatory`, or `Learning`. The `/output-style` command ignores case.
 
 To make a style your default across projects, set `outputStyle` in `~/.claude/settings.json`. A project's own settings files [take precedence](https://code.claude.com/docs/en/settings.md#settings-precedence) over that value.
 

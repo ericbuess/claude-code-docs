@@ -339,9 +339,9 @@ If you run [cloud sessions](https://code.claude.com/docs/en/claude-code-on-the-w
 
 Click the **Session history** button at the top of the Claude Code panel.
 
-**2. Select the Web tab**
+**2. Select the Cloud tab**
 
-The dialog shows two tabs: Local and Web. Click **Web** to see sessions from claude.ai.
+Click the **Cloud** tab to see sessions from claude.ai. Before v2.1.333, click the **Web** tab.
 
 **3. Select a session to resume**
 
@@ -349,11 +349,11 @@ Browse or search the sessions. Click one to continue the conversation locally.
 
 > [!NOTE]
 >
-> When the folder you have open is a GitHub repository, the Web tab shows only sessions from that repository.
+> When the folder you have open is a GitHub repository, the Cloud tab shows only sessions from that repository.
 >
 > When you resume a cloud session, the extension downloads a copy of the conversation history; changes don't sync back to claude.ai.
 
-The Web tab also lists your [Remote Control](https://code.claude.com/docs/en/remote-control.md) sessions. If you click one that ran in the folder you have open, the extension opens that local conversation instead of downloading a copy. The extension focuses the tab already showing it, if there is one. If the extension can't rule out that another Claude process has the conversation open, you get a downloaded copy instead.
+The Cloud tab also lists your [Remote Control](https://code.claude.com/docs/en/remote-control.md) sessions. If you click a Remote Control session that ran in the folder you have open, that local conversation opens, in its existing tab if it has one. If another Claude process might have the conversation open, you see a downloaded copy instead.
 
 If any part of a conversation fails to download, an error appears and no copy is saved. Select the session again to retry. If you select a session that has no conversation to download yet, an error tells you where to continue it instead.
 
@@ -510,9 +510,7 @@ The VS Code extension includes a graphical interface for installing and managing
 
 ### Install plugins
 
-The plugin dialog shows two tabs: **Plugins** and **Marketplaces**.
-
-In the Plugins tab:
+To install plugins or turn them on and off, use the **Plugins** tab:
 
 * **Installed plugins** appear at the top with toggle switches to enable or disable them.
   * If you turn off a plugin that your project's shared `.claude/settings.json` turns on, the extension asks first: **Disable for me** turns it off only for you, while **Disable for everyone** changes the shared file.
@@ -844,7 +842,7 @@ Follow the setup guide for your provider:
 
 Set provider variables such as `CLAUDE_CODE_USE_FOUNDRY` in the [`env`](https://code.claude.com/docs/en/settings-reference#env) block of `~/.claude/settings.json` so the VS Code extension and the CLI share them.
 
-On a third-party provider, the extension doesn't offer features that require a claude.ai account, such as plan usage bars, [voice dictation](https://code.claude.com/docs/en/voice-dictation.md), and the Web tab for [cloud sessions](#resume-cloud-sessions-from-claude-ai). For what the Account & usage dialog shows on these sign-ins, see [Check account and usage](#check-account-and-usage).
+On a third-party provider, the extension doesn't offer features that require a claude.ai account, such as plan usage bars, [voice dictation](https://code.claude.com/docs/en/voice-dictation.md), and the Cloud tab for [cloud sessions](#resume-cloud-sessions-from-claude-ai). For what the Account & usage dialog shows on these sign-ins, see [Check account and usage](#check-account-and-usage).
 
 A claude.ai sign-in left over from an earlier `/login` stays unused: the extension doesn't send it with any request.
 
@@ -1020,8 +1018,9 @@ The following table links messages and symptoms to their entries:
 | `Login is managed by your organization and must be completed in the terminal.` | [Sign in to a Claude apps gateway](#sign-in-to-a-claude-apps-gateway) |
 | Cloud provider credentials work in your terminal but not in the extension | [Bedrock, Agent Platform, or Foundry credentials not loading](https://code.claude.com/docs/en/troubleshoot-install.md#bedrock-agent-platform-or-foundry-credentials-not-loading) |
 | `SSL certificate verification failed` or `Self-signed certificate detected` | [SSL certificate errors](https://code.claude.com/docs/en/errors.md#ssl-certificate-errors) |
-| `Dictation error: Couldn’t connect to the speech service` behind a proxy | [Dictation or the Web tab fails behind a TLS-inspecting proxy](#dictation-or-the-web-tab-fails-behind-a-tls-inspecting-proxy) |
-| `Dictation error: WebSocket error:` followed by a certificate error such as `unable to get local issuer certificate`, or `Remote server is not connected` on the Web tab | [Dictation or the Web tab fails behind a TLS-inspecting proxy](#dictation-or-the-web-tab-fails-behind-a-tls-inspecting-proxy) |
+| `Dictation error: Couldn’t connect to the speech service` behind a proxy | [Dictation or the Cloud tab fails behind a TLS-inspecting proxy](#dictation-or-the-web-tab-fails-behind-a-tls-inspecting-proxy) |
+| `Dictation error: WebSocket error:` followed by a certificate error such as `unable to get local issuer certificate` | [Dictation or the Cloud tab fails behind a TLS-inspecting proxy](#dictation-or-the-web-tab-fails-behind-a-tls-inspecting-proxy) |
+| On the Cloud tab behind a proxy: `Cloud sessions could not be loaded` / `Cloud sessions could not be read right now` / `Your organization's policy could not be checked` / `Couldn’t load cloud sessions` / `Remote server is not connected` | [Dictation or the Cloud tab fails behind a TLS-inspecting proxy](#dictation-or-the-web-tab-fails-behind-a-tls-inspecting-proxy) |
 | `Claude Code process exited with code 1`, or another code | [Claude Code process exited with code N](https://code.claude.com/docs/en/errors.md#claude-code-process-exited-with-code-n) |
 | `Claude Code didn’t finish starting in time` / `Claude Code did not finish starting` / `Subprocess initialization did not complete within 60000ms` | [Subprocess initialization did not complete within 60000ms](https://code.claude.com/docs/en/errors.md#subprocess-initialization-did-not-complete-within-60000ms) |
 | `Could not locate the Claude CLI on PATH` | [Could not locate the Claude CLI on PATH](https://code.claude.com/docs/en/errors.md#could-not-locate-the-claude-cli-on-path) |
@@ -1130,15 +1129,12 @@ If one formula shows as written while others near it are typeset, check it for t
 * **The formula is too large**: a formula longer than 8,192 characters, or one whose typeset output would be far larger than its TeX source, shows as written. Ask Claude to split it into smaller formulas or to write it more compactly.
 * **The formula follows a large amount of math**: within one block of text in a response, the panel typesets formulas in order up to a limit. A later formula that would go past the limit shows as written. Ask Claude to send the formula you need again by itself.
 
-### Dictation or the Web tab fails behind a TLS-inspecting proxy
+### Dictation or the Cloud tab fails behind a TLS-inspecting proxy
 
-When dictation or the Web tab fails with a certificate error such as `unable to get local issuer certificate`, set [`NODE_EXTRA_CA_CERTS`](https://code.claude.com/docs/en/network-config#custom-ca-certificates) in the `env` block of `~/.claude/settings.json`. Set it to the path of a PEM file with your proxy's root CA certificate, which your IT team can give you. The failure appears on the microphone button or Web tab, or in the logs:
+When dictation or the Cloud tab fails behind a TLS-inspecting proxy, set the [`NODE_EXTRA_CA_CERTS`](https://code.claude.com/docs/en/network-config#custom-ca-certificates) variable in the `env` block of `~/.claude/settings.json`. Set the variable to the path of a PEM file with your proxy's root CA certificate, which your IT team can give you. Check the microphone button, the Cloud tab, or the logs for one of these messages:
 
-* **Dictation**: the microphone button shows `Dictation error: Couldn’t connect to the speech service`. To look for a certificate error, run **Claude Code: Show Logs** from the Command Palette and search the output for `Speech-to-text error`. Read the error text after `Speech-to-text error` on the newest matching line. Before v2.1.336, the button showed `Dictation error: WebSocket error:` followed by the error text.
-* **Web tab**: the tab that lists [cloud sessions](#resume-cloud-sessions-from-claude-ai) shows `Remote server is not connected` without the error text. To read it in the logs:
-  1. Run **Claude Code: Show Logs** from the [Command Palette](#vs-code-commands-and-shortcuts) to open the `Claude VSCode` output channel.
-  2. Click **Reconnect** on the tab and wait until it stops showing `Connecting…`.
-  3. Search the channel for `Error fetching remote sessions:` or `Failed to fetch organization UUID:`, then read the error text after that prefix on the newest matching line.
+* **Dictation**: the microphone button shows `Dictation error: Couldn’t connect to the speech service`. Run **Claude Code: Show Logs** from the [Command Palette](#vs-code-commands-and-shortcuts) and search the output for `Speech-to-text error`. If the newest matching line shows a certificate error such as `unable to get local issuer certificate`, add your proxy's CA certificate. Before v2.1.336, the button showed `Dictation error: WebSocket error:` followed by the error text.
+* **[Cloud tab](#resume-cloud-sessions-from-claude-ai)**: you see a message such as `Cloud sessions could not be loaded`, `Cloud sessions could not be read right now`, or `Your organization's policy could not be checked`.
 * **Log warning**: a warning naming `an authority that Claude Code does not trust` reports a certificate error. Behind a TLS-inspecting proxy, set `NODE_EXTRA_CA_CERTS` in `env` in `~/.claude/settings.json`. Versions before v2.1.309 don't log this warning.
 
 #### Add your proxy's CA certificate
@@ -1159,15 +1155,20 @@ This example names a certificate file at the Linux or macOS path `/etc/ssl/certs
 }
 ```
 
-Save `settings.json`, then start a recording or click **Reconnect** again. If the error comes back, open the output channel with **Claude Code: Show Logs** and search it for `use the CA certificates file`. Such a warning gives the reason the extension can't use your file and says where it read the path.
+Save `settings.json`, then retry the feature that failed:
+
+* **Dictation**: start a recording.
+* **Cloud tab**: run **Developer: Reload Window** from the Command Palette and open the tab. Then click **Reconnect** if you see it.
+
+If the error comes back, run **Claude Code: Show Logs** and search the output for `NODE_EXTRA_CA_CERTS`. If Claude Code can't use your certificate file, read the reason on the matching line.
 
 This table shows what to do for the places where you set `NODE_EXTRA_CA_CERTS`:
 
 | Where you set it | What to do |
 | - | - |
-| The environment VS Code was started with | A value set here takes precedence over one in `~/.claude/settings.json`, even when the file it names can't be used. Correct or remove it, then restart VS Code |
-| `env` in `~/.claude/settings.json` | Correct the value or the file it names, then start a recording or click **Reconnect** again |
-| VS Code's [`claudeCode.environmentVariables`](#extension-settings) setting, `~/.claude.json`, a project's `.claude/settings.json` or `.claude/settings.local.json`, or managed settings | A value set here doesn't apply to dictation or the Web tab. Set the variable in `env` in `~/.claude/settings.json` as well |
+| The environment VS Code was started with | Correct or remove the value, then restart VS Code |
+| `env` in `~/.claude/settings.json` | Correct the value or the file it names, then retry the feature that failed |
+| VS Code's [`claudeCode.environmentVariables`](#extension-settings) setting, `~/.claude.json`, a project's `.claude/settings.json` or `.claude/settings.local.json`, or managed settings | Set the `NODE_EXTRA_CA_CERTS` variable in the `env` block of `~/.claude/settings.json` as well. Correct a wrong value in project settings too, and ask your administrator to correct one in managed settings |
 
 ### Claude Code never responds
 

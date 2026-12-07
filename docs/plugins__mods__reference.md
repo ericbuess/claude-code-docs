@@ -116,7 +116,7 @@ A render site is an extension point in Claude Code's interface. Each row is a va
 | `UserMessage` | Terminal, Desktop, VS Code |
 | `AssistantMessage` | Terminal, Desktop, VS Code |
 | `ToolUse`, `ToolResult`, `ToolGroup` | Terminal, Desktop, VS Code |
-| `CommandOutput` | Terminal, Desktop |
+| `CommandOutput` | Terminal, Desktop, VS Code. VS Code requires v2.1.333 or later of the extension. |
 | [`AskUserQuestion`](https://code.claude.com/docs/en/plugins/mods/interface#change-what-claude-code-already-draws) | Terminal, Desktop, VS Code |
 | `ToolProgress` | Terminal |
 | [`Spinner`](https://code.claude.com/docs/en/plugins/mods/interface#change-what-claude-code-already-draws) | Terminal, Desktop, VS Code |
@@ -197,7 +197,7 @@ Hooks and mods API calls run under time and size limits. Claude Code skips a hoo
 | Redirects one `$.http.fetch` call follows | 5 |
 | A hook's `drop` reason or `config.set` `deny` reason | 4,096 characters. The end of a longer reason is cut, and the drop or deny still applies. The cut requires Claude Code v2.1.292 or later, and on earlier versions the hook [fails](https://code.claude.com/docs/en/plugins/mods/events.md#handle-a-hook-that-fails) instead. |
 | All mods' elements [above the question dialog](https://code.claude.com/docs/en/plugins/mods/interface.md#change-what-claude-code-already-draws) | 12 rows in the terminal and 48 in the Desktop app or the VS Code extension, counted at a 40-column width. Over the limit, the dialog appears without your elements. |
-| A call to a method another mod added in [`engine.create`](#namespaces-you-add) | 10 seconds. After that, the call rejects with a reason that ends `did not answer within 10000ms`. |
+| Timeout for a call to a method another mod added in its [`engine.create`](#namespaces-you-add) hook, except async generator methods | At least 10 seconds. A call that times out rejects with a reason that ends `did not answer within <n>ms`, where `<n>` is the limit. |
 | Text in one tree | The first 100,000 characters are drawn |
 | A `Code`'s `language` or `path`, a `Select` option's `value`, or a `Client`'s `module` | 10,000 characters. If one is longer, the `ui.render` hook that returned it [fails](https://code.claude.com/docs/en/plugins/mods/events.md#handle-a-hook-that-fails). |
 | A `Link`'s `href` | 2,048 characters. If it's longer, the `ui.render` hook that returned it [fails](https://code.claude.com/docs/en/plugins/mods/events.md#handle-a-hook-that-fails). |

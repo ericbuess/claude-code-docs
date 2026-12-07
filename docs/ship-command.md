@@ -266,8 +266,8 @@ Rules and hooks apply this way, whether they're in your own settings or in manag
 | Setting | For `/ship`'s own commit and push | During a watch |
 | :- | :- | :- |
 | A [deny rule](https://code.claude.com/docs/en/permissions.md#manage-permissions) such as `Bash(git push *)` | `/ship` leaves those steps to you | No watch starts |
-| A rule that asks on `Bash(git push *)` | Claude Code doesn't consult it | It [doesn't match](https://code.claude.com/docs/en/permissions.md#bash-rule-limits) that form, so it adds no prompt |
-| A rule that asks on `Bash(git *)` | Claude Code doesn't consult it | It matches, and the watch waits at each prompt, including in auto mode |
+| A rule that asks on `Bash(git push *)` | Claude Code doesn't consult it | The rule also applies to `git -c core.hooksPath=/dev/null push`, including in auto mode. Claude Code checks for the rule at the start of each turn. When the rule prompts you, the watch waits for your answer. Requires Claude Code v2.1.333 or later |
+| A rule that asks on `Bash(git *)` | Claude Code doesn't consult it | The rule applies, including in auto mode. When the rule prompts you, the watch waits for your answer |
 | Auto mode's check, and tool hooks such as `PreToolUse` | They don't run | They don't apply to the `gh` and `git` commands that Claude Code runs itself, outside the sandbox, for example to read the pull request |
 | Git hooks in the repository's hooks folder | They run | They don't run for Claude's fetches, merges, commits, and pushes on those turns |
 
