@@ -832,8 +832,8 @@
     "overview.md": {
       "original_url": "https://code.claude.com/docs/en/overview",
       "original_md_url": "https://code.claude.com/docs/en/overview.md",
-      "hash": "d2160902b6c55f5efed8a85e30b6ab68d072e2f93498f0a66e908bbe4b24f6fc",
-      "last_updated": "2026-12-04T03:41:50.834515"
+      "hash": "91fe04e64383a64ccb3e3ff78b3932797f6896c34fb9fbc6f7a8081c65ccb4d1",
+      "last_updated": "2026-12-08T17:22:47.854678"
     },
     "permission-modes.md": {
       "original_url": "https://code.claude.com/docs/en/permission-modes",
@@ -1317,8 +1317,8 @@
     }
   },
   "fetch_metadata": {
-    "last_fetch_completed": "2026-12-08T05:53:29.987135",
-    "fetch_duration_seconds": 116.366047,
+    "last_fetch_completed": "2026-12-08T17:23:31.725934",
+    "fetch_duration_seconds": 120.091644,
     "total_pages_discovered": 219,
     "pages_fetched_successfully": 220,
     "pages_failed": 0,
@@ -1328,7 +1328,7 @@
     "total_files": 219,
     "fetch_tool_version": "3.0"
   },
-  "last_updated": "2026-12-08T05:53:29.987155",
+  "last_updated": "2026-12-08T17:23:31.725962",
   "base_url": "https://raw.githubusercontent.com/ericbuess/claude-code-docs/main/docs/",
   "github_repository": "ericbuess/claude-code-docs",
   "github_ref": "main",
