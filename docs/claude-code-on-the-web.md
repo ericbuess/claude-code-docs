@@ -334,11 +334,9 @@ On these models, a cloud session can reach the context limit before it compacts:
 
 On other models, a cloud session compacts automatically before the conversation fills the [auto-compact window](https://code.claude.com/docs/en/model-config.md#set-the-auto-compact-window). To compact earlier on any model, set a smaller window, such as `150000`, with [`CLAUDE_CODE_AUTO_COMPACT_WINDOW`](https://code.claude.com/docs/en/env-vars) in your [environment variables](https://code.claude.com/docs/en/cloud-environments.md#set-environment-variables).
 
-#### Use subagents and agent teams
+#### Use subagents
 
 Claude can spawn [subagents](https://code.claude.com/docs/en/sub-agents.md) with the Agent tool to offload research or parallel work into a separate context window, keeping the main conversation lighter. Subagents defined in your repo's `.claude/agents/` directory load automatically. For a project, check [which threads load a repository's subagents](https://code.claude.com/docs/en/claude-projects.md#what-threads-pick-up-from-your-repositories).
-
-[Agent teams](https://code.claude.com/docs/en/agent-teams.md) are off by default but can be enabled by adding `CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS=1` to your [environment variables](https://code.claude.com/docs/en/cloud-environments.md#set-environment-variables).
 
 ### Plugin suggestions in the conversation
 

@@ -1977,7 +1977,7 @@ Connector and plugin servers add a prefix, such as `claude_ai_Docs:pdf` for a co
 
 When Claude loads an MCP skill in [auto mode](https://code.claude.com/docs/en/permission-modes.md#eliminate-prompts-with-auto-mode), the default, you don't see a prompt. The classifier decides whether the skill loads, without reading it. In Manual or `acceptEdits` mode, you see a prompt. Select **Allow this version** to skip the prompt and the classifier until the server changes the skill's files. To remove that approval in the terminal, delete its rule in `/permissions`.
 
-With an [ask rule](#block-a-servers-skills-or-ask-first) or a connector set to [**Restrict to Ask**](#restrict-mcp-skills-for-organizations), Claude needs your approval each time, including in auto and `bypassPermissions` modes. In plan mode, you see the prompt even for a version you allowed, unless your terminal session has [bypass available](https://code.claude.com/docs/en/permission-modes.md#skip-all-checks-with-bypasspermissions-mode). Typing a skill's command at the prompt doesn't need approval. For Remote Control, see [Where MCP skills are supported](#where-mcp-skills-are-supported).
+With an [ask rule](#block-a-servers-skills-or-ask-first) or a connector set to [**Restrict to Always ask**](#restrict-mcp-skills-for-organizations), Claude needs your approval each time, including in auto and `bypassPermissions` modes. In plan mode, you see the prompt even for a version you allowed, unless your terminal session has [bypass available](https://code.claude.com/docs/en/permission-modes.md#skip-all-checks-with-bypasspermissions-mode). Typing a skill's command at the prompt doesn't need approval. For Remote Control, see [Where MCP skills are supported](#where-mcp-skills-are-supported).
 
 #### Set rules for a server's skills
 
@@ -2050,7 +2050,7 @@ To turn on MCP skills for Team or Enterprise members who sign in with `/login`:
 
 To restrict one connector's skills, open the connector in [**Organization settings > Connectors**](https://claude.ai/admin-settings/connectors) and change **Default restriction for unconfigured tools**:
 
-* **Restrict to Ask**: Claude needs approval each time it loads a skill
+* **Restrict to Always ask**: Claude needs approval each time it loads a skill
 * **Restrict to Blocked**: no skill loads, including typed commands
 
 Either way, you also restrict the connector's tools that have no restriction of their own. [Per-tool controls](#organization-controls-on-connector-tools) don't apply to skills.
@@ -2238,7 +2238,7 @@ Type `/` to see the commands available to you, including those from MCP servers.
 
 **3. Execute a prompt with arguments**
 
-Many prompts accept arguments. Pass them space-separated after the command. Claude Code splits the arguments on whitespace, so each argument is a single token:
+Pass the prompt's arguments space-separated after the command:
 
 ```text wrap theme={null}
 /mcp__github__pr_review 456

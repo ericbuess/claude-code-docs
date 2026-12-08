@@ -6,26 +6,34 @@
 
 > Resolve the Claude Code notice saying this session isn't eligible for auto mode's no-charge classifier requests: what it means, why it appears, and what to do.
 
-In [auto mode](https://code.claude.com/docs/en/permission-modes.md#eliminate-prompts-with-auto-mode), a classifier checks actions such as shell commands and network requests before they run. Wherever [server-side checks are on](https://code.claude.com/docs/en/permission-modes.md#server-side-classifier-review), the server performs those checks as part of the session's own model requests, at no charge. This notice means the server's checks aren't reaching your session, so Claude Code is making its own classifier requests instead, and on your account those requests count toward your token usage:
+In [auto mode](https://code.claude.com/docs/en/permission-modes.md#eliminate-prompts-with-auto-mode), a classifier checks actions such as shell commands and network requests before they run. Wherever [server-side checks are on](https://code.claude.com/docs/en/permission-modes.md#server-side-classifier-review), the server performs those checks as part of the session's own model requests, at no charge. This notice means the server's checks aren't reaching your session, so Claude Code is making its own classifier requests instead:
 
 ```text theme={null}
 We're changing auto mode to no longer charge for classifier requests in Claude Code. However, this session isn't eligible.
 ```
 
-At the prompt, Claude Code holds the first action it would check that way until you answer. Auto mode keeps working, and its classifier requests are billed as they were before.
+On your account those requests count toward your token usage, unless [the API has stopped accepting them](#stop-approval-prompts-behind-a-gateway). At the prompt, Claude Code holds the first action it would check that way until you answer. Auto mode keeps working, and its classifier requests are billed as they were before, unless [the API has stopped accepting them](#stop-approval-prompts-behind-a-gateway).
 
-The most common cause is an LLM gateway or proxy between Claude Code and the API, and when Claude Code can identify one, the notice names it. Press **Enter** to continue, or see [Make the session eligible](#make-the-session-eligible) to keep it from appearing in new sessions.
+The most common cause is an LLM gateway or proxy between Claude Code and the API, and when Claude Code can identify one, the notice names it. Press **Enter** to continue. If a gateway is the cause, see [Make the session eligible](#make-the-session-eligible) to keep the notice from appearing in new sessions.
 
 ## Respond to the notice
 
 The notice holds the action until you answer it:
 
-* **Enter** continues: the held action and the rest of the session use Claude Code's own classifier requests, billed as token usage as before, and the notice doesn't appear again in that session. When the notice named a gateway, acknowledging it keeps it from reappearing on this machine for 24 hours. When it didn't, the notice returns the next time a session falls back.
+* **Enter** continues: the held action and the rest of the session use Claude Code's own classifier requests, billed as token usage as before, unless [the API has stopped accepting them](#stop-approval-prompts-behind-a-gateway). The notice doesn't appear again in that session. When the notice named a gateway, acknowledging it keeps it from reappearing on this machine for 24 hours. When it didn't, the notice returns the next time a session falls back.
 * **Esc** or **Ctrl+C** cancels: the held action doesn't run and the current turn stops, with the session still in auto mode. Nothing is remembered, so the notice appears again before the next checked action.
 
 To stop using auto mode instead, switch permission modes with `Shift+Tab` after you answer.
 
 Your session continues in auto mode when the notice can't wait for an answer, as in [non-interactive mode](https://code.claude.com/docs/en/headless.md). With `-p`, look for the notice's text on stderr. In `stream-json` output, look instead for a `system` warning message, which Agent SDK applications can read from the message stream. After you acknowledge a notice naming a gateway, Claude Code can skip the notice's text on this machine for 24 hours.
+
+## Stop approval prompts behind a gateway
+
+When auto mode's server-side checks aren't reaching your interactive terminal session and the API has stopped accepting Claude Code's fallback classifier requests, you approve each action auto mode would check. The prompt says `Auto mode can't check actions in this session, so this one needs your approval`.
+
+To stop the prompts, have your gateway pass the server's checks through, as [Make the session eligible](#make-the-session-eligible) describes, then restart Claude Code. `/clear` isn't enough.
+
+Pressing **Enter** at the classifier charge notice doesn't stop these prompts. If Claude Code offers to switch you to accept edits mode, that mode has no safety check.
 
 ## Make the session eligible
 
@@ -34,17 +42,9 @@ If a gateway keeps auto mode's server-side checks from reaching your sessions an
 * **Requests**: to let the checks through, the gateway forwards both the `anthropic-beta` header and the `safeguards` body field unchanged, because [the two travel as a pair](https://code.claude.com/docs/en/llm-gateway-protocol.md#beta-header-and-body-field-pairs). On the [Amazon Bedrock InvokeModel format](https://code.claude.com/docs/en/llm-gateway-protocol.md#api-formats), it forwards the `anthropic_beta` body field in place of the header.
 * **Responses**: the gateway returns responses and streaming events without dropping fields or rewriting tool-use IDs. To let the checks' results through, it keeps the `safeguard_results` field.
 
-Once your gateway does this, new sessions use the server's checks again.
+Once your gateway does this, remove [`CLAUDE_CODE_AUTO_MODE_SERVER=0`](https://code.claude.com/docs/en/env-vars) if you set it. New sessions then use the server's checks again. `CLAUDE_CODE_AUTO_MODE_SERVER` is a temporary setting and may be removed in a later release.
 
-If you already know that your gateway can't provide the server's checks, tell Claude Code not to ask for them there by setting `CLAUDE_CODE_AUTO_MODE_SERVER` to `0` before you start the session, in your shell or in the [`env` settings key](https://code.claude.com/docs/en/settings-reference#env):
-
-```bash theme={null}
-export CLAUDE_CODE_AUTO_MODE_SERVER=0
-```
-
-Classifier requests are then always Claude Code's own, billed the same way, and the notice doesn't appear. On a direct connection to the Anthropic API, the variable requires Claude Code v2.1.281 or later. Setting `CLAUDE_CODE_DISABLE_EXPERIMENTAL_BETAS=1` while `CLAUDE_CODE_AUTO_MODE_SERVER` is unset turns the server's checks off as well, except as [Disable pre-release capabilities](https://code.claude.com/docs/en/llm-gateway-protocol.md#disable-pre-release-capabilities) describes.
-
-`CLAUDE_CODE_AUTO_MODE_SERVER` is a temporary setting and may be removed in a later release.
+Setting `CLAUDE_CODE_DISABLE_EXPERIMENTAL_BETAS=1` while `CLAUDE_CODE_AUTO_MODE_SERVER` is unset turns the server's checks off, except as [Disable pre-release capabilities](https://code.claude.com/docs/en/llm-gateway-protocol.md#disable-pre-release-capabilities) describes.
 
 ## Why the notice appears
 

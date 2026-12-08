@@ -947,8 +947,7 @@ The stop message appears in a different place in each kind of session:
 * If the denial names `(the conversation is too long for the check)`, run `/compact` at the Claude Code prompt to shorten the conversation. Until the conversation is shorter, sending another message gets the same denial. If you turned [auto-compact](https://code.claude.com/docs/en/settings-reference.md#autocompactenabled) off, turn it back on so Claude Code compacts on its own next time.
 * Send another message to have Claude try again. The count of responses starts over.
 * If the stop repeats and your requests go through an [LLM gateway or proxy](https://code.claude.com/docs/en/llm-gateway), check whether it cuts streaming responses short or rewrites them. [Server-side classifier review](https://code.claude.com/docs/en/permission-modes.md#server-side-classifier-review) says which gateway behavior causes denials, and the [gateway compatibility guide](https://code.claude.com/docs/en/llm-gateway-protocol.md#feature-pass-through) lists what to pass through unchanged.
-* Set `CLAUDE_CODE_AUTO_MODE_SERVER=0` before you start Claude Code to use its own classifier requests instead. Before v2.1.281, Claude Code didn't read the variable on a direct connection to the Anthropic API.
-* To approve the actions yourself instead, [switch out of auto mode](https://code.claude.com/docs/en/permission-modes.md#switch-permission-modes)
+* To approve the actions yourself instead, [switch out of auto mode](https://code.claude.com/docs/en/permission-modes.md#switch-permission-modes). For `-p` runs, see [Auto-approve tools](https://code.claude.com/docs/en/headless.md#auto-approve-tools).
 
 Before v2.1.280, Claude Code denied each action from a response without a verdict immediately and never stopped the turn.
 

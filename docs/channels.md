@@ -284,7 +284,7 @@ Telegram and Discord bootstrap the list by pairing:
 
 1. Find your bot in Telegram or Discord and send it any message
 2. The bot replies with a pairing code
-3. In your Claude Code session, approve the code when prompted
+3. In your Claude Code session, run `/telegram:access pair <code>` or `/discord:access pair <code>`
 4. Your sender ID is added to the allowlist
 
 iMessage works differently: texting yourself bypasses the gate automatically, and you add other contacts by handle with `/imessage:access allow`.
