@@ -932,6 +932,17 @@ The command and the flag accept a window size of 100K tokens or more, in any of 
 
 Whichever way you set the window, Claude Code caps it at the model's context window.
 
+#### Save an auto-compact window for cloud sessions
+
+To set the auto-compact window for your [cloud sessions](https://code.claude.com/docs/en/claude-code-on-the-web.md), run [`/autocompact`](#set-the-auto-compact-window) with a size during a terminal, VS Code, [Desktop app](https://code.claude.com/docs/en/desktop.md), or claude.ai/code session. If you're signed in with a claude.ai subscription, Claude Code saves the size to your account for the current model.
+
+Run the command outside a [project thread](https://code.claude.com/docs/en/claude-projects.md), in a session where the `CLAUDE_CODE_AUTO_COMPACT_WINDOW` environment variable is unset. In the terminal or VS Code, use Claude Code v2.1.340 or later with [feature-flag fetching](https://code.claude.com/docs/en/env-vars.md#features-that-need-feature-flag-fetching) on. To clear the current model's saved size, run `/autocompact auto`.
+
+Whether a cloud session uses the size saved to your account depends on the session type:
+
+* **Most cloud sessions you start, such as from claude.ai/code**: these sessions use the size saved to your account unless it's overridden, such as in the repository's `.claude/settings.json` or with the [cloud environment's](https://code.claude.com/docs/en/cloud-environments.md#set-environment-variables) `CLAUDE_CODE_AUTO_COMPACT_WINDOW` variable
+* **[Project threads](https://code.claude.com/docs/en/claude-projects.md), [cloud scheduled tasks](https://code.claude.com/docs/en/routines.md), and [self-hosted sessions](https://code.claude.com/docs/en/self-hosted-environments)**: these sessions don't use the size saved to your account
+
 #### Values and warnings for `CLAUDE_CODE_AUTO_COMPACT_WINDOW`
 
 A warning that quotes your `CLAUDE_CODE_AUTO_COMPACT_WINDOW` value means your session isn't using the value as you set it. To stop the warning, set a number such as `CLAUDE_CODE_AUTO_COMPACT_WINDOW=200000`. On Claude Code v2.1.304 or later, you can also write the number with `k` for thousands or `M` for millions, as in `200k` or `1M`.
@@ -977,7 +988,7 @@ On `auto` at 400K, compaction runs at about 367K tokens.
 
   If a computer that runs the Desktop app has no managed settings yet, also set [`parentSettingsBehavior`](https://code.claude.com/docs/en/settings-reference#parentsettingsbehavior) to `"merge"` so [Desktop's own policy](https://code.claude.com/docs/en/managed-settings.md#let-an-embedding-host-add-policy) still applies. If Desktop users on Windows work in WSL, also [allow WSL sessions](https://code.claude.com/docs/en/admin-setup.md#wsl-sessions-in-claude-code-desktop), which Desktop turns off on managed devices.
 
-* **Use the full 1M in cloud sessions**: run `/autocompact 1M` for the current [cloud session](https://code.claude.com/docs/en/claude-code-on-the-web.md#manage-context). For later sessions on one repository, commit the same `modelSettings` entry to its `.claude/settings.json`. Or add `CLAUDE_CODE_AUTO_COMPACT_WINDOW=1000000` to your cloud environment's [variables](https://code.claude.com/docs/en/cloud-environments.md#set-environment-variables), which applies to every model. A [project's threads](https://code.claude.com/docs/en/claude-projects.md#choose-models-and-let-claude-manage-context) keep their own window.
+* **Use the full 1M in cloud sessions**: run `/autocompact 1M` in a [cloud session](https://code.claude.com/docs/en/claude-code-on-the-web.md#manage-context). See [when the command also saves the size for later cloud sessions](#save-a-window-for-cloud-sessions). For later sessions on one repository, commit the same `modelSettings` entry to its `.claude/settings.json`. You can also add `CLAUDE_CODE_AUTO_COMPACT_WINDOW=1000000` to your cloud environment's [variables](https://code.claude.com/docs/en/cloud-environments.md#set-environment-variables), which applies to every model. A [project's threads](https://code.claude.com/docs/en/claude-projects.md#choose-models-and-let-claude-manage-context) keep their own window.
 
 * **Set a size for every model or in scripts**: see [Set the auto-compact window](#set-the-auto-compact-window).
 
@@ -995,7 +1006,9 @@ If you see a prompt titled **Autocompact now defaults to 400k tokens**, choose w
 | **Apply** for the current model only | That model moves to `auto`. The others keep their saved size, or get 1M saved if they were on `auto`. |
 | **Keep** | Your saved sizes stay, and models in your `/model` picker that were on `auto` get 1M saved. When you switch to a model version released later, you have no saved size for it. |
 
-If you close the prompt, no setting changes, so models on `auto` compact near 400K. In a cloud session, your answer lasts for that session. To change your answer later, run `/autocompact 1M` or `/autocompact auto` for the model you're using.
+If you close the prompt, no setting changes, so models on `auto` compact near 400K. To change your answer later, run `/autocompact 1M` or `/autocompact auto` for the model you're using.
+
+If you're signed in with a claude.ai subscription, your **Apply** or **Keep** answer can carry over to your cloud sessions. If a new cloud session doesn't follow your answer, [save or clear the auto-compact window for cloud sessions](#save-a-window-for-cloud-sessions).
 
 #### Sessions that run past 400K by default
 

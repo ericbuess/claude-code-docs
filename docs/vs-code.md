@@ -266,6 +266,56 @@ In the chat panel, the extension withholds selected text from some files:
 
 This filter covers the chat panel only. When Claude Code runs in the integrated terminal, Claude can receive text you select in these files. To keep a file's contents from Claude there, add a [`Read` deny rule](https://code.claude.com/docs/en/permissions#read-and-edit).
 
+### Let Claude read your terminal commands and open tabs
+
+In the chat panel, Claude can look up what you ran in VS Code's integrated terminal and which files you have open. For example, you can ask "why did my build fail?" without pasting the output. Requires extension version 2.1.339 or later.
+
+Claude looks up your terminal commands and open tabs with two tools, which [aren't available in every session](#troubleshoot-access-to-your-terminal-and-tabs):
+
+| Tool | What Claude receives |
+| - | - |
+| `mcp__claude-vscode__getTerminalCommands` | Recent commands started in a workspace folder, in terminals that are still open, with their exit codes and the end of their output |
+| `mcp__claude-vscode__getOpenEditors` | The paths of the workspace files in your editor tabs, the line numbers in view, and which files have unsaved changes |
+
+#### Control access to your terminal and tabs
+
+To have Claude ask before it reads your terminal or lists your tabs, add an `ask` [permission rule](https://code.claude.com/docs/en/permissions.md#mcp) for the tool. To turn a tool off, add a `deny` rule.
+
+With this `~/.claude/settings.json`, Claude asks before it reads your terminal and can't list your tabs:
+
+```json theme={null}
+{
+  "permissions": {
+    "ask": ["mcp__claude-vscode__getTerminalCommands"],
+    "deny": ["mcp__claude-vscode__getOpenEditors"]
+  }
+}
+```
+
+Your active file and selection reach Claude separately from these tools. To stop that, [keep your selection and open file out of your messages](#keep-your-selection-and-open-file-out-of-your-messages).
+
+#### When Claude asks to read your terminal or list your tabs
+
+Without an `ask` or `deny` rule for the tool, whether Claude asks before it reads your terminal or lists your tabs depends on your [permission mode](https://code.claude.com/docs/en/permission-modes.md):
+
+* **Manual or Accept edits**: Claude asks by default. The **Allow reading this terminal text?** prompt shows the text Claude would receive.
+* **Auto, Plan, or Bypass permissions**: Claude might not ask. If you have a [`Read` deny rule](https://code.claude.com/docs/en/permissions#read-and-edit), it asks before it reads your terminal.
+
+> [!WARNING]
+>
+> The `getTerminalCommands` tool masks likely secrets but can miss some. The text it reads can include file contents you printed in the terminal, even from a file that a `Read` rule denies.
+>
+> [Hooks](https://code.claude.com/docs/en/hooks.md) on the `Read` tool and the [sandbox](https://code.claude.com/docs/en/sandboxing.md) don't apply to that text. If you use them to hide files, [add an `ask` rule](#control-access-to-your-terminal-and-tabs) for `mcp__claude-vscode__getTerminalCommands`.
+
+#### Troubleshoot access to your terminal and tabs
+
+If Claude can't see your terminal commands or open tabs, check for these common causes:
+
+* **No shell integration**: Claude can't look up commands in a terminal without VS Code's [shell integration](https://code.visualstudio.com/docs/terminal/shell-integration), such as Command Prompt or Windows PowerShell under its default execution policy. For those terminals, [include the output with `@terminal`](#include-terminal-output-in-prompts).
+* **Attach Open File is off**: Claude can't list your tabs while the [Attach Open File setting](#keep-your-selection-and-open-file-out-of-your-messages) is off
+* **No feature flags**: the `getTerminalCommands` and `getOpenEditors` tools are unavailable in a session that [doesn't fetch feature flags](https://code.claude.com/docs/en/env-vars.md#features-that-need-feature-flag-fetching), such as one on Amazon Bedrock
+* **A process wrapper is set**: both tools are unavailable when you set the [`claudeProcessWrapper` extension setting](#extension-settings)
+
 ### LaTeX math in responses
 
 The chat panel shows LaTeX math in Claude's responses as typeset formulas. Math rendering requires Claude Code v2.1.301 or later. In [terminal mode](#switch-to-terminal-mode), math isn't typeset. The panel typesets both display math and inline math:

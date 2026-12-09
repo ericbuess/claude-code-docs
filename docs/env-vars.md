@@ -610,6 +610,7 @@ With fetching off, you can't:
 * Run [`/claude-approvals`](https://code.claude.com/docs/en/commands)
 * Run [`/access`](https://code.claude.com/docs/en/commands)
 * Automatically sync the [skills](https://code.claude.com/docs/en/skills.md#where-synced-skills-load) and [plugins](https://code.claude.com/docs/en/plugins/loading.md#synced-plugins) enabled for your claude.ai account into your terminal sessions
+* [Save an auto-compact window for cloud sessions](https://code.claude.com/docs/en/model-config.md#save-a-window-for-cloud-sessions) from the terminal or VS Code
 * Turn on the [You should know mod](https://code.claude.com/docs/en/interactive-mode.md#you-should-know-suggestions)
 * Send files to a connector with [file transfers](https://code.claude.com/docs/en/mcp.md#send-files-to-a-connector) in a local session
 * Use [the advisor tool](https://code.claude.com/docs/en/advisor.md#requirements), except with Claude Code v2.1.300 or later on Claude Platform on AWS or [Claude Models on Google Cloud (Anthropic managed)](https://code.claude.com/docs/en/feature-availability.md#availability-by-model-provider)
