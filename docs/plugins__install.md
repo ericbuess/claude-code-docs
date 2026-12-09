@@ -67,12 +67,12 @@ Pick the tab for where you run Claude Code.
 >
 > **4. Read the install summary**
 >
-> The last sentence of the summary tells you whether the plugin is usable in this session yet:
+> The end of the summary tells you whether the plugin is usable in this session yet:
 >
 > * **Active now**: `Plugin is now active.`
 > * **Active, but a server needs setup**: `Plugin is now active.` is followed by a note that starts `Its bundled MCP server needs`. The plugin's [bundled MCP server](https://code.claude.com/docs/en/plugins/components.md#include-a-packaged-mcpb-server) can't start until you set its options. Select the plugin on the **Installed** tab in `/plugin` and choose **Configure**.
 > * **Reload needed**: `Run /reload-plugins to apply.` The panel closes and Claude Code runs that reload for you. If the reload would [invalidate the prompt cache](https://code.claude.com/docs/en/prompt-caching.md#enabling-or-disabling-a-plugin), it warns and leaves the plugin pending instead. Run `/reload-plugins --force` to activate it anyway, which costs one uncached request.
-> * **Load failed**: the summary includes `The plugin couldn't`. Open the **Errors** tab in `/plugin` for the reason, then see [After install: plugin not working](https://code.claude.com/docs/en/plugins/troubleshooting.md#plugin-installed-but-not-working).
+> * **Load error**: the summary includes `The plugin couldn't` or `Part of the plugin didn't load`. Open the **Errors** tab in `/plugin` for the reason, then see [After install: plugin not working](https://code.claude.com/docs/en/plugins/troubleshooting.md#plugin-installed-but-not-working).
 >
 > **5. Confirm the plugin works**
 >
@@ -170,7 +170,7 @@ For sync timing, sign-in requirements, and turning sync off, see [Plugins synced
 Run `claude plugin install` in your shell to install a plugin without starting a Claude Code session, for example from a setup script.
 
 * **Scope**: user scope by default. Pass `--scope project` or `--scope local` to change it.
-* **When the plugins load**: plugins it installs load the next time you start Claude Code, or when you run `/reload-plugins` in a session that's already open.
+* **Loading the plugin**: start a new session, or run `/reload-plugins` in a session that's already open.
 * **The marketplace on a new machine**: on a machine where no one has opened an interactive Claude Code session yet, the official marketplace isn't registered, so a script that installs from it runs `claude plugin marketplace add anthropics/claude-plugins-official` before the install. See [Add and install from your shell](#add-and-install-from-your-shell).
 
 ```bash theme={null}
@@ -234,6 +234,18 @@ The shell command adds the marketplace without a confirmation step. A marketplac
 
 If you haven't added that marketplace yet, your terminal shows `Added marketplace: <name> (declared in user settings)`, and the command then [installs the plugin](#install-from-your-shell).
 
+### Install from a git address
+
+To install a plugin straight from its git repository, run `/plugin install` with the repository's address in a terminal session. Use a GitHub `owner/repo`, an `https://` clone URL without a username, or a `git@` address. Claude Code installs without a confirmation step, so clone the repository and [read the plugin's source](https://code.claude.com/docs/en/plugins/security.md#review-a-plugin-before-you-install) first. Requires Claude Code v2.1.337 or later.
+
+Type `/plugin install` yourself, then type or paste the address, as in this example:
+
+```text theme={null}
+/plugin install your-org/deploy-helper
+```
+
+If you paste that whole command, you see [`Marketplace "<name>" not found`](https://code.claude.com/docs/en/plugins/troubleshooting#marketplace-not-found). When the repository holds one plugin, Claude Code installs it at [user scope](#choose-an-install-scope) and runs `/reload-plugins`. With several plugins, you see their names. Install one with `/plugin install <plugin>@<marketplace>`.
+
 ### Add a private marketplace
 
 A private marketplace is one in a repository you need credentials to clone, on GitHub or any other git host. You add it with the same `/plugin marketplace add` or `claude plugin marketplace add` command as a public one. Claude Code clones it with the git credentials already on your machine and never prompts, so each way of connecting has a requirement:
@@ -279,7 +291,7 @@ The **Installed** tab in `/plugin` lists your plugins with actions to enable, di
 
 A plugin's details menu offers **Disable plugin** or **Enable plugin**, **Update now**, and **Uninstall**. Two more items appear for plugins that take settings, and a plugin can show both:
 
-* **Configure options**: shown when the plugin's manifest declares [`userConfig` options](https://code.claude.com/docs/en/plugins/manifest-reference#user-configuration). Opens the dialog for those options
+* **Configure options**: shown when the plugin's manifest declares [`userConfig` options](https://code.claude.com/docs/en/plugins/manifest-reference#user-configuration) you can change. Opens the dialog for those options
 * **Configure**: shown when a marketplace plugin includes a [bundled MCP server](https://code.claude.com/docs/en/plugins/components.md#include-a-packaged-mcpb-server). Sets that server's own `user_config` settings
 
 The tab can also show plugins at **Managed** scope. Your organization installed those through [managed settings](https://code.claude.com/docs/en/settings.md#settings-files), and you can't enable, disable, or uninstall them here.
@@ -379,7 +391,7 @@ You can also list, update, and remove marketplaces with commands, from your shel
 | Update a marketplace's listing | `claude plugin marketplace update <name>` | `/plugin marketplace update <name>` |
 | Remove a marketplace | `claude plugin marketplace remove <name>` | `/plugin marketplace remove <name>` |
 
-When you remove a marketplace, Claude Code uninstalls every plugin you installed from it and removes their `enabledPlugins` entries from your settings files. The **Marketplaces** tab names those plugins before it asks you to confirm.
+Removing a marketplace can [uninstall the plugins you installed from it](https://code.claude.com/docs/en/plugins/cli-reference.md#plugin-marketplace-remove). The **Remove marketplace** option in the **Marketplaces** tab lists those plugins before you confirm.
 
 ## Next steps
 

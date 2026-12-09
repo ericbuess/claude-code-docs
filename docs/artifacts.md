@@ -321,7 +321,7 @@ To keep artifacts consistent with your product's branding, record your design to
 
 Claude treats your design system as higher precedence than its own choices, and your prompt as higher precedence than both. The heading and format above are an example; any clear list of colors, fonts, and spacing works.
 
-For typography, Claude can load a typeface from Google Fonts, the one external font source an artifact page can load from. Claude inlines any other typeface as a `@font-face` data URI and gives every typeface a fallback stack, so the page still renders if a font doesn't load. To use a specific typeface, name it in your prompt or your design system.
+For typography, Claude can load a typeface from Google Fonts. Claude inlines any other typeface as a `@font-face` data URI and gives every typeface a fallback stack, so the page still renders if a font doesn't load. To use a specific typeface, name it in your prompt or your design system.
 
 ## Start an artifact from a template
 
@@ -413,7 +413,8 @@ Each artifact is served under a strict Content Security Policy (CSP) that limits
 
 | Constraint | Effect |
 | :- | :- |
-| External requests | The page can load typefaces from Google Fonts, and scripts from [five public CDN hosts](#allowlist-the-viewer-domain): cdnjs, unpkg, the Tailwind and jQuery CDNs, and selected paths on jsDelivr such as `/npm/`. The CSP blocks every external image and all other external scripts, stylesheets, and fonts, and lets `fetch`, XHR, and WebSocket calls reach only the page's own origin and the Google Fonts hosts. Claude therefore loads any library the page needs from one of those CDNs, inlines all other CSS and JavaScript, and embeds images as data URIs. [Connector calls](#pull-live-data-with-mcp-connectors) go through claude.ai, which makes the network call itself. |
+| External fonts and scripts | The page can load typefaces from Google Fonts. It can load scripts from [six public CDN hosts](https://code.claude.com/docs/en/network-config.md#third-party-hosts-for-artifact-fonts-and-libraries): cdnjs, Tailwind, jQuery, unpkg, Plotly, and selected paths on jsDelivr such as `/npm/`. |
+| Other external requests | The CSP blocks all other third-party scripts. An image from your server or a `fetch`, XHR, or WebSocket call to your API fails. Claude therefore loads any library the page needs from one of the allowed CDNs, inlines all other CSS and JavaScript, and embeds images as data URIs. [Connector calls](#pull-live-data-with-mcp-connectors) go through claude.ai, which makes the network call itself. |
 | No backend | An artifact is a static page. It can't authenticate viewers itself. |
 | Downloads | The page can't start a download itself. To let viewers save a file the page generates, Claude declares the downloads capability. See [Offer a file download](#offer-a-file-download). |
 | Source file types | The published file must be `.html`, `.htm`, or `.md`, and must decode as UTF-8, or as little-endian UTF-16 by its byte-order mark. Markdown files render as styled document pages with syntax-highlighted code. A file that doesn't decode, or that contains the replacement character `U+FFFD`, is [refused with the line and column to fix](https://code.claude.com/docs/en/errors.md#the-source-file-is-not-valid-utf-8-text). |
@@ -487,9 +488,7 @@ On Enterprise plans, query the Compliance API's [Activity Feed](https://platform
 
 The viewer on claude.ai loads each artifact from a sandboxed `*.claudeusercontent.com` origin. If your organization restricts outbound network access, add that domain to your allowlist alongside `claude.ai`. See [Network access requirements](https://code.claude.com/docs/en/network-config.md#network-access-requirements) for the full list.
 
-An artifact that loads a typeface from [Google Fonts](#improve-the-visual-design) also requests `fonts.googleapis.com` and `fonts.gstatic.com`. Both hosts are optional. If you block them, artifacts render in fallback typefaces. Block with a fast rejection rather than a silent drop so the font request fails immediately instead of delaying the page's first render.
-
-Artifacts can also load JavaScript libraries, such as React or a charting package, from `cdnjs.cloudflare.com`, `cdn.jsdelivr.net`, `cdn.tailwindcss.com`, `code.jquery.com`, and `unpkg.com`, and from no other external host. If you block those hosts, the parts of an artifact that depend on a library don't work, and unlike a blocked font, a blocked library has no fallback. Block with a fast rejection here too, so a blocked library request fails at once rather than hanging until it times out.
+Artifacts can also load fonts and JavaScript libraries from [third-party hosts](https://code.claude.com/docs/en/network-config.md#third-party-hosts-for-artifact-fonts-and-libraries).
 
 ### List and delete artifacts with the Compliance API
 

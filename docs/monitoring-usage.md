@@ -1063,6 +1063,7 @@ Logged when a tool permission decision is made (accept/reject).
     * The auto mode classifier, whose verdict the same event records in `classifier_verdict`
     * A grant for the rest of the session, given at an earlier permission prompt in the same interactive CLI session
     * The tool being inherently safe
+    * An Agent SDK [`canUseTool`](https://code.claude.com/docs/en/agent-sdk/typescript#canusetool) callback or [`--permission-prompt-tool`](https://code.claude.com/docs/en/cli-reference#cli-flags) tool that answers with [`decisionClassification: "config"`](https://code.claude.com/docs/en/agent-sdk/typescript#permissionresult). Requires Claude Code v2.1.336 or later
 
     The `source` value doesn't indicate which of these sources matched. When `classifier_verdict` is present, it gives the classifier outcome that decided the call. No `tool_decision` attribute names the permission rule or setting that refused the call.
 

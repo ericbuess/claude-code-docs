@@ -100,6 +100,8 @@ The point where automatic compaction runs depends on your model and configuratio
 
 The visualization uses representative numbers. To see your actual context usage at any point, run `/context` for a live breakdown by category with optimization suggestions, including which CLAUDE.md and auto memory files loaded. Run `/memory` to open and edit those files.
 
+In [fullscreen mode](https://code.claude.com/docs/en/fullscreen.md), run `/context all` to see the per-file list.
+
 ## Related resources
 
 For deeper coverage of the features shown in the timeline, see these pages:
