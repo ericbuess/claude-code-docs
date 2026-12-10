@@ -21,7 +21,7 @@ Each mode makes a different tradeoff between convenience and oversight. The tabl
 | [`plan`](#analyze-before-you-edit-with-plan-mode) | Reads, plus classifier-approved commands when [auto mode](#eliminate-prompts-with-auto-mode) is available | Exploring a codebase before changing it |
 | [`auto`](#eliminate-prompts-with-auto-mode) | Everything, with background safety checks | Long tasks, reducing prompt fatigue |
 | [`dontAsk`](#allow-only-pre-approved-tools-with-dontask-mode) | File reads inside your working directories and pre-approved tools; anything that would prompt is denied, though a [mod](https://code.claude.com/docs/en/plugins/mods/overview.md) you installed can still approve some of those calls | Locked-down CI and scripts |
-| [`bypassPermissions`](#skip-all-checks-with-bypasspermissions-mode) | Everything | Isolated containers and VMs only |
+| [`bypassPermissions`](#skip-all-checks-with-bypasspermissions-mode) | Everything, with a few exceptions | Isolated containers and VMs only |
 
 The CLI accepts `manual` as an alias for `default` wherever you type the value, for example `claude --permission-mode manual` or `"defaultMode": "manual"`.
 
@@ -54,7 +54,7 @@ Permission modes decide whether Claude asks before an action, and the [Bash sand
 | :- | :- | :- | :- |
 | Answer permission prompts yourself | Manual mode: `claude --permission-mode default` | None | Sensitive work, unfamiliar code |
 | Iterate locally with fewer prompts, without a classifier | Manual mode plus the Bash sandbox in [auto-allow mode](https://code.claude.com/docs/en/sandboxing.md#sandbox-modes): `claude --permission-mode default`, then run `/sandbox` and select auto-allow | The built-in Bash sandbox, on macOS, Linux, and WSL2 | Deny rules still apply, and ask rules that name a command, such as `Bash(git push *)`, still prompt. [Auto-allow mode](https://code.claude.com/docs/en/sandboxing.md#auto-allow-mode) covers other commands that can prompt. To turn the sandbox on from a settings file instead, set [`sandbox.enabled`](https://code.claude.com/docs/en/settings-reference#sandbox-enabled) and [`sandbox.autoAllowBashIfSandboxed`](https://code.claude.com/docs/en/settings-reference#sandbox-autoallowbashifsandboxed) to `true` |
-| Explore before changing anything | `claude --permission-mode plan` | None | Claude Code blocks edits until you [approve a plan](#review-and-approve-a-plan) |
+| Explore before changing anything | `claude --permission-mode plan` | None | See [Review and approve a plan](#review-and-approve-a-plan) |
 | Work hands-off in auto mode | `claude --permission-mode auto`, the [built-in starting permission mode](#which-mode-a-session-starts-in) with v2.1.283 or later | None; a sandbox or container adds defense in depth | Requires a [supported model](#eliminate-prompts-with-auto-mode), and your organization can [turn auto mode off](#eliminate-prompts-with-auto-mode) |
 | Run in CI with an exact allowlist | `claude -p "run the test suite" --permission-mode dontAsk --allowedTools "Bash(npm test)" "Read"` | None beyond what your CI runner provides | [Cloud sessions](https://code.claude.com/docs/en/claude-code-on-the-web.md) ignore `dontAsk` from settings files |
 | Run fully unattended inside a container | `claude -p "<prompt>" --dangerously-skip-permissions` | Required: a container, VM, or the [sandbox runtime](https://code.claude.com/docs/en/sandbox-environments.md#sandbox-runtime); on Linux and macOS, run it as a [non-root user](#skip-all-checks-with-bypasspermissions-mode) | Cloud sessions ignore this mode from settings files. In this `-p` run, the [few calls that would still prompt](#skip-all-checks-with-bypasspermissions-mode) are denied instead |
@@ -210,7 +210,7 @@ Each interface has its own control for switching permission modes during a sessi
 > | Auto | `auto` |
 > | Bypass permissions | `bypassPermissions` |
 >
-> **As a default**: to pin the permission mode conversations start in, set `claudeCode.initialPermissionMode` in your VS Code user settings to `default`, `manual`, `acceptEdits`, `plan`, or `bypassPermissions`. The setting doesn't accept `auto`; to start in Auto, leave it unset and pick **Auto** from the mode indicator once, as item 2 below describes. The extension starts each new conversation in the first of these that applies:
+> **As a default**: to pin the permission mode conversations start in, set `claudeCode.initialPermissionMode` in your VS Code [user or remote settings](https://code.claude.com/docs/en/vs-code-settings.md#permission-and-context-settings) to `default`, `manual`, `acceptEdits`, `plan`, or `bypassPermissions`. The setting doesn't accept `auto`; to start in Auto, leave it unset and pick **Auto** from the mode indicator once, as item 2 below describes. The extension starts each new conversation in the first of these that applies:
 >
 > 1. `claudeCode.initialPermissionMode`
 > 2. The mode you last picked from the mode indicator, if it was Manual, Accept edits, or Auto. Picking Plan or Bypass permissions applies to that conversation only
@@ -225,7 +225,7 @@ Each interface has its own control for switching permission modes during a sessi
 >
 > Bypass permissions requires the **Allow dangerously skip permissions** toggle in the extension settings. Without it, the permission mode doesn't appear in the indicator, and a `bypassPermissions` value from item 1 or item 3 starts the conversation in Manual instead. Auto from any item likewise starts the conversation in Manual when auto mode isn't available.
 >
-> See the [VS Code guide](https://code.claude.com/docs/en/vs-code.md) for extension-specific details.
+> See the [VS Code guide](https://code.claude.com/docs/en/vs-code-guide.md#switch-permission-modes) for extension-specific details.
 
 > [tab] JetBrains
 >
@@ -291,7 +291,7 @@ claude --permission-mode acceptEdits
 
 ## Analyze before you edit with plan mode
 
-Plan mode tells Claude to research and propose changes without making them. Claude reads files, runs shell commands to explore, and writes a plan, but does not edit your source. Except in interactive terminal sessions with [bypass permissions available](#skip-all-checks-with-bypasspermissions-mode), edits stay blocked until you approve the plan.
+Plan mode tells Claude to research and propose changes before starting the work. Claude reads files, runs shell commands to explore, and writes a plan. Edits through Claude's file tools are usually blocked until you approve the edit or the plan, but a shell command that runs during planning can change your files.
 
 What happens to a shell command during planning depends on the session, and the first of these cases that matches applies:
 
@@ -323,7 +323,7 @@ Accepting a plan also gives the session a [generated title](https://code.claude.
 
 ### Set plan mode as the default
 
-To make plan mode the default for a project's terminal sessions, set `defaultMode` to `plan` in `.claude/settings.json`, placed as the example under [Start in a different permission mode](#start-in-a-different-mode) shows. Conversations the [VS Code extension](https://code.claude.com/docs/en/vs-code.md) starts don't read project settings for the starting permission mode. There, set `claudeCode.initialPermissionMode` to `plan` in your VS Code user settings instead.
+To make plan mode the default for a project's terminal sessions, set `defaultMode` to `plan` in `.claude/settings.json`, placed as the example under [Start in a different permission mode](#start-in-a-different-mode) shows. Conversations the [VS Code extension](https://code.claude.com/docs/en/vs-code.md) starts don't read project settings for the starting permission mode. There, set `claudeCode.initialPermissionMode` to `plan` in your VS Code [user or remote settings](https://code.claude.com/docs/en/vs-code-settings.md#permission-and-context-settings) instead.
 
 ## Eliminate permission prompts with auto mode
 
@@ -681,7 +681,7 @@ claude --permission-mode dontAsk
 
 ## Skip all checks with bypassPermissions mode
 
-`bypassPermissions` mode disables permission prompts and safety checks so tool calls execute immediately, including writes to [protected paths](#protected-paths).
+`bypassPermissions` mode disables most permission prompts and safety checks so tool calls execute immediately, including writes to [protected paths](#protected-paths).
 
 Even in `bypassPermissions` mode, each of the [actions no mode auto-approves](#actions-no-mode-auto-approves) ends in a prompt or a denial, though you can [turn off the prompt for dangerous `rm` commands](#turn-off-the-critical-path-removal-prompt-in-bypasspermissions-mode). The Artifact tool can't read [another organization's public artifact](https://code.claude.com/docs/en/artifacts.md#read-an-artifact-shared-with-you) that you haven't approved in this conversation. The [Remove-Item in PowerShell](#remove-item-in-powershell) denies also apply in this mode.
 
@@ -737,7 +737,7 @@ The check is skipped automatically inside a recognized sandbox. To run autonomou
 
 > [!WARNING]
 >
-> `bypassPermissions` offers no protection against prompt injection or unintended actions. For background safety checks with far fewer permission prompts, use [auto mode](#eliminate-prompts-with-auto-mode) instead. Administrators can block this mode by setting `permissions.disableBypassPermissionsMode` to `"disable"` in [managed settings](https://code.claude.com/docs/en/managed-settings.md).
+> Most tool calls run unreviewed in `bypassPermissions` mode, so prompt injection or unintended actions can go unchecked. For background safety checks with far fewer permission prompts, use [auto mode](#eliminate-prompts-with-auto-mode) instead. Administrators can block this mode by setting `permissions.disableBypassPermissionsMode` to `"disable"` in [managed settings](https://code.claude.com/docs/en/managed-settings.md).
 
 ### Restricted mode refuses bypassPermissions
 
@@ -798,6 +798,7 @@ Protected directories include the following:
   * Markdown files in the project's [auto memory](https://code.claude.com/docs/en/memory.md#storage-location) directory, such as `~/.claude/projects/<project>/memory/`, in a session started without `--restricted`
   * Markdown files in a [subagent memory](https://code.claude.com/docs/en/sub-agents.md#enable-persistent-memory) directory, such as `.claude/agent-memory/`, in a session started without `--restricted`
 * A directory you loaded with [`--plugin-dir`](https://code.claude.com/docs/en/plugins/mods/create#change-a-mod-with-claude), because Claude Code reloads and runs a mod's code from it when a file changes
+* The folder of an enabled plugin that [loads in place](https://code.claude.com/docs/en/plugins/loading.md#in-place-and-copied-plugins) from a local marketplace, or the plugin's [components](https://code.claude.com/docs/en/plugins/components.md) when you start Claude Code inside that folder. When `plan` mode routes protected-path writes to the classifier, an edit to the plugin's files can prompt you instead. Requires Claude Code v2.1.339 or later
 * `~/.claude/dev-mods/`, or `dev-mods/` in the directory [`CLAUDE_CONFIG_DIR`](https://code.claude.com/docs/en/env-vars) points to, where Claude saves the [mods it writes for you](https://code.claude.com/docs/en/plugins/mods/create.md#ask-claude-for-a-mod)
 
 Protected files include the following:
@@ -994,7 +995,9 @@ To change what you get in each mode, set [`CLAUDE_CODE_DISABLE_DANGEROUS_RM_TIME
 * **`bypassPermissions`**: the terminal prompt has no time limit, and the VS Code chat panel asks you
 * **`auto`**: the [classifier](#eliminate-prompts-with-auto-mode) decides, in the terminal, the VS Code chat panel, `-p` runs and Agent SDK sessions
 
-Set it in the environment that starts Claude Code, such as your shell or the SDK's `env` option, not in a Claude Code settings file. For the chat panel, add it to [`claudeCode.environmentVariables`](https://code.claude.com/docs/en/vs-code#extension-settings) in VS Code's own user `settings.json`, then start a new conversation:
+Set it in the environment that starts Claude Code, such as your shell or the SDK's `env` option, not in a Claude Code settings file.
+
+For the chat panel, add the variable to [`claudeCode.environmentVariables`](https://code.claude.com/docs/en/vs-code-settings#extension-settings) in VS Code's own user `settings.json`, then start a new conversation:
 
 ```json theme={null}
 {

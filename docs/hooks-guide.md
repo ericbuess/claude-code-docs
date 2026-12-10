@@ -255,7 +255,10 @@ Save this to `.claude/hooks/protect-files.sh`:
 # protect-files.sh
 
 INPUT=$(cat)
-FILE_PATH=$(echo "$INPUT" | jq -r '.tool_input.file_path // empty')
+
+# Exit 2 if jq can't read the input.
+# A missing file_path becomes an empty string, so the script doesn't block the call.
+FILE_PATH=$(echo "$INPUT" | jq -er '.tool_input.file_path // ""') || { echo "Blocked: can't read hook input" >&2; exit 2; }
 
 # Normalize Windows backslash separators so the patterns below match
 FILE_PATH="${FILE_PATH//\\//}"
@@ -304,7 +307,7 @@ Add a `PreToolUse` hook to `.claude/settings.json` that runs the script before a
 
 **4. Test the hook**
 
-Ask Claude to add a comment to your `.env` file. Claude Code blocks the edit before it runs and passes the script's `Blocked:` message to Claude as feedback.
+Ask Claude to add a comment to your `.env` file. Claude Code blocks the edit before it runs and passes the script's `matches protected pattern` message to Claude as feedback.
 
 Claude can still change the protected files with shell commands. To block some of those commands, add an [`Edit` deny rule](https://code.claude.com/docs/en/permissions#what-read-and-edit-rules-cover) per path under `permissions.deny` in `.claude/settings.json`, like `Edit(/.env)` for the project root's `.env`.
 
@@ -580,7 +583,10 @@ Your script tells Claude Code what to do next by writing to stdout or stderr and
 ```bash theme={null}
 #!/bin/bash
 INPUT=$(cat)
-COMMAND=$(echo "$INPUT" | jq -r '.tool_input.command')
+
+# Exit 2 if jq can't read the input.
+# A missing command becomes an empty string, so the script makes no decision.
+COMMAND=$(echo "$INPUT" | jq -er '.tool_input.command // ""') || { echo "Blocked: can't read hook input" >&2; exit 2; }
 
 if echo "$COMMAND" | grep -q "drop table"; then
   echo "Blocked: dropping tables is not allowed" >&2  # stderr becomes Claude's feedback

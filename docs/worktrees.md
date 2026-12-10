@@ -101,6 +101,10 @@ Where you launch from, and how you resume, change what Claude Code re-enters:
 >
 > Before v2.1.212, a non-interactive resume stayed in the starting directory and `ExitWorktree` reported that there was no active worktree session to exit.
 
+### Resume a worktree session in VS Code
+
+To resume a worktree session in the VS Code extension, [reopen the conversation](https://code.claude.com/docs/en/vs-code-guide.md#resume-past-conversations). When you reopen it, or the extension [reopens it after a window reload](https://code.claude.com/docs/en/vs-code-guide.md#continue-conversations-after-a-reload), it resumes in the worktree if Claude Code created the worktree under `.claude/worktrees/` and it still exists. To open the worktree in a new VS Code window, click the **Open** or **Open worktree** button on the worktree banner in the chat panel.
+
 ### Transcript location
 
 When Claude enters or exits a worktree that Claude Code created with git, the transcript follows. Claude Code records the session under the session's new working directory, the same way [`/cd`](https://code.claude.com/docs/en/commands) does, so `/desktop` and `--resume` find it there. Exiting moves it back the same way. A worktree created by a [`WorktreeCreate` hook](#non-git-version-control) keeps its transcript at the launch directory.
@@ -236,7 +240,11 @@ This applies to every worktree Claude Code creates with git: `--worktree` worktr
 
 If a worktree with the name you pass to `--worktree` already exists, Claude Code opens it instead of creating a new one. If Claude Code stops with an error containing `belongs to a different repository` or `is a leftover worktree`, see [The worktree directory `belongs to a different repository`](#belongs-to-a-different-repository).
 
-Claude Code reopens the worktree at its old tip or resets it to the repository's default branch. A reset needs the default `"fresh"` [base](#choose-the-base-branch) and all of these conditions:
+> [!WARNING]
+>
+> If you remove a worktree with `git worktree remove` and later reuse its name, Claude Code overwrites the `worktree-<name>` branch without checking for unmerged commits. Push or merge them first. If you've already lost commits, ask Claude to look for them with `git fsck --no-reflogs`.
+
+Claude Code reopens an existing worktree at its old tip or resets it to the repository's default branch. That reset needs the default `"fresh"` [base](#choose-the-base-branch) and all of these conditions:
 
 * The [sandbox](https://code.claude.com/docs/en/sandboxing.md#filesystem-isolation) isn't restricting file writes in your session, and neither the worktree's nor the main checkout's `.claude` settings files enable the sandbox.
 * The worktree has no uncommitted changes or untracked files that git reports. Gitignored files don't count.

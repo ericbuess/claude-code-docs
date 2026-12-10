@@ -81,7 +81,7 @@ When you ask about a ticket, Claude can call `mcp__my-mod__ticket` with its id. 
 
 A mod can send its own requests to a model for a small job such as classifying or summarizing text. `$.model.complete` sends your prompt on its own, and `$.model.fork({ prompt })` sends the current conversation with your prompt at the end.
 
-This table compares what each request contains:
+This table compares what each request contains when you pass `$.model.complete` a text `prompt` without the [`tools` or `from` option](https://code.claude.com/docs/en/plugins/mods/create#get-the-types-for-your-build):
 
 | In the request | `$.model.complete` | `$.model.fork` |
 | :- | :- | :- |
@@ -181,13 +181,13 @@ If both fields stay at zero on calls the model answered, nothing was cached. Che
 
 ### What a `model.complete` hook receives
 
-If you hook the [`model.complete`](https://code.claude.com/docs/en/plugins/mods/reference#mods-api-calls) event to inspect or change other mods' requests, read the text from these fields:
+To inspect or change other mods' requests, hook the [`model.complete`](https://code.claude.com/docs/en/plugins/mods/reference#mods-api-calls) event. For a request with a text `prompt` and no [`tools` or `from` option](https://code.claude.com/docs/en/plugins/mods/create#get-the-types-for-your-build), read the text from these fields:
 
 * **`e.prompt`**: always a string. When the caller passed an array, it's the blocks' text concatenated in order.
 * **`e.system`**: a string built the same way, or absent when the caller passed no `system`
 * **`e.promptBlocks` and `e.systemBlocks`**: the caller's arrays, each present when the caller passed an array for that field
 
-Claude Code sends the strings your hook passes to `next` and uses the arrays you pass with them to place [cache breakpoints](#use-prompt-caching). It keeps the leading blocks that still match the start of the string, with their breakpoints, and sends the rest of the string with no breakpoint. For example, `next({ ...e, prompt: e.prompt + NOTE })` keeps the caller's breakpoints, and a hook that changes the start of `prompt` removes them.
+To change the text, call `next` with a copy of the event that has a new `prompt` or `system`. To keep the caller's [cache breakpoints](#use-prompt-caching), add your text at the end, as in `next({ ...e, prompt: e.prompt + NOTE })`.
 
 ## Run work in the background
 

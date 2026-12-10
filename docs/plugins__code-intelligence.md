@@ -94,7 +94,7 @@ The **LSP plugin recommendation** dialog can appear after Claude edits a file. T
 
 The **LSP plugin recommendation** dialog names the plugin and offers these choices:
 
-* **Yes, install**: Claude Code installs the plugin for your user account and prints `<plugin> installed · restart to apply`. Start a new session to load the server.
+* **Yes, install**: Claude Code installs the plugin for your user account. If you see `restart to apply`, start a new session to load the language server.
 * **Not now**: the dialog closes, and a later session can offer the plugin again. Pressing **Esc** does the same.
 * **Never for this plugin**: the dialog stops appearing for that plugin.
 * **Disable all LSP recommendations**: the dialog stops appearing for every language.

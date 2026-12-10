@@ -67,6 +67,7 @@ This table lists messages that `/ship` or `/steward` prints without starting, by
 | Message | What to do |
 | :- | :- |
 | `GitHub CLI (gh) isn't installed` or `GitHub CLI (gh) isn't signed in` | Install it, run `gh auth login` in your shell, then run the command again |
+| `Claude Code can't find GitHub CLI (gh)`, on [native Windows](https://code.claude.com/docs/en/setup.md#install-on-native-windows) | Install the GitHub CLI if you haven't. Quit Claude Code and the terminal, editor, or app that it runs in. Run `gh auth login` in a new terminal, then start Claude Code and run the command again |
 | `gh couldn't tell me about a pull request here` | The words in parentheses say what failed. To see `gh`'s own error, run `gh pr view` in your shell. One cause is that none of your checkout's remotes is on a GitHub host that `gh` is signed in to. For GitHub Enterprise, run `gh auth login --hostname HOST` in your shell |
 | `I can't watch the branch with git alone` | None of your checkout's remotes is on a GitHub host that `gh` is signed in to. For GitHub Enterprise, run `gh auth login --hostname HOST` in your shell, then run the command again. On another host, the words after the colon say what to fix, such as pushing the branch first. See [Watch a branch on another host](https://code.claude.com/docs/en/ship-command.md#watch-a-branch-on-another-host) |
 

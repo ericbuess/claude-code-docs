@@ -166,7 +166,7 @@ If these roles don't meet your needs, see [Microsoft Foundry RBAC documentation]
 
 ## 1M token context window
 
-On Microsoft Foundry, Fable models, Sonnet 5 and later, and Opus 4.7 and later run with the [1M token context window](https://platform.claude.com/docs/en/build-with-claude/context-windows#context-window-sizes-by-model) by default. This needs no `[1m]` suffix, as long as Claude Code can tell which model your deployment serves.
+On Microsoft Foundry, Fable models, Sonnet 5 and later, Haiku 5.5, and Opus 4.7 and later run with the [1M token context window](https://platform.claude.com/docs/en/build-with-claude/context-windows#context-window-sizes-by-model) by default. For these models, you can leave the `[1m]` suffix off a deployment name that Claude Code can match to its model.
 
 > [!NOTE]
 >

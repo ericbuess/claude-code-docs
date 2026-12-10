@@ -86,7 +86,7 @@ ln -s ../../shared-plugin/skills/foo ./skills/foo
 
 ## Distribute through organization settings
 
-On a Team or Enterprise plan, you can also distribute the marketplace through [**Organization settings > Plugins & skills**](https://claude.ai/admin-settings/skills?tab=marketplaces), or the **Marketplaces** page in the newer layout. Organization sync reads the repository through your organization's GitHub or GitLab connection on claude.ai, so your users' git credentials aren't involved.
+On a Team or Enterprise plan, you can also distribute the marketplace through the [**Marketplaces** tab or page in **Organization settings**](https://claude.ai/admin-settings/skills?tab=marketplaces). Organization sync reads the repository through your organization's GitHub or GitLab connection on claude.ai, so your users' git credentials aren't involved.
 
 Organization sync is stricter about the repository than `/plugin marketplace add` is:
 
@@ -206,7 +206,7 @@ To hold users on a version, choose which ref, commit, or tag they get:
 
 ### Change the command of a command source
 
-If you change the `command` of a [`command` source](https://code.claude.com/docs/en/plugins/marketplace-reference#command-plugin-source), or switch its `mode`, each user has to accept the new command before Claude Code runs it. Claude Code runs only the exact command a user accepted when they installed or last updated the plugin.
+If you change the `command` of a [`command` source](https://code.claude.com/docs/en/plugins/marketplace-reference#command-plugin-source), or switch its `mode`, Claude Code runs the new command only after a user installs or updates the plugin again.
 
 After a user's copy of your marketplace picks up the change, that user sees the following:
 
@@ -309,7 +309,7 @@ The place you choose decides which downloads get the headers and when Claude Cod
 | Place | Downloads that get the headers | When Claude Code runs a `headersHelper` set there |
 | :- | :- | :- |
 | Marketplace `url` source | Archive downloads on the marketplace URL's origin, meaning the same scheme, host, and port | Before each fetch of the marketplace's `marketplace.json` and before each archive download on that origin. Claude Code reuses one run's output for up to 60 seconds |
-| Plugin entry | That entry's download only | Only when a user installs or updates that one plugin by itself and [accepts the command](#how-users-accept-a-headershelper-command) |
+| Plugin entry | That entry's download only | Only when a user [installs or updates that one plugin by itself](#how-users-accept-a-headershelper-command) |
 
 Where both places set a header of the same name, Claude Code sends the entry's value. Within one place, a header the command prints overrides a header of the same name listed in `headers`.
 
@@ -361,17 +361,20 @@ A `headersHelper` command doesn't run, or headers from `headers` or from the com
 
 ### How users accept a headersHelper command
 
-A user accepts a plugin entry's command each time they install or update that one plugin by itself. Claude Code shows the command and the archive URL, and runs the command only after the user accepts.
-
-Users can install or update the plugin inside a Claude Code session in a terminal, in their shell with no session running, or in the VS Code extension:
+Each time a user installs or updates a single plugin in these places, they see the entry's `headersHelper` command and archive URL, and the command runs only after they accept:
 
 * **Terminal session**: from the plugin's own view in `/plugin`.
 * **Shell**: with `claude plugin install` or `claude plugin update`.
-* **VS Code extension**: from the [**Manage plugins** dialog](https://code.claude.com/docs/en/vs-code.md#manage-plugins), with version 2.1.290 or later of the extension.
+* **VS Code extension**: from the [**Manage plugins** dialog](https://code.claude.com/docs/en/vs-code-guide.md#manage-plugins), with version 2.1.290 or later of the extension.
 
 In a non-interactive shell, pass [`--yes`](https://code.claude.com/docs/en/plugins/cli-reference#plugin-install) to accept the command. To accept only the command that a previous `--json` run displayed, pass [`--accept-command`](https://code.claude.com/docs/en/plugins/cli-reference#plugin-install) with the `sha256` the run reported.
 
-Claude Code runs only the command it showed, for the archive URL it showed. If the entry's command or archive URL changed in between, Claude Code refuses the install or update. A change in the query string alone doesn't count, except in the VS Code extension or with `--accept-command`.
+In these places, Claude Code runs only the command it showed, for the archive URL it showed. If the entry's command or archive URL changed in between, Claude Code refuses the install or update. A change in the query string alone doesn't count, except in the VS Code extension or with `--accept-command`.
+
+If a user on v2.1.339 or later [types `/plugin install`](https://code.claude.com/docs/en/plugins/install#install-a-plugin) in these forms, the `headersHelper` command or [`command` source](https://code.claude.com/docs/en/plugins/marketplace-reference#command-plugin-source) runs without a prompt, and they see it afterward:
+
+* `<plugin>@<marketplace>`, typed or picked from the command's suggestion list, for the official marketplace or one [declared in user settings](https://code.claude.com/docs/en/plugins/loading.md#check-which-stage-a-plugin-reached), a `--settings` file, or managed settings
+* A [git address](https://code.claude.com/docs/en/plugins/install.md#install-from-a-git-address) such as `owner/repo`, alone or after [`--marketplace`](https://code.claude.com/docs/en/plugins/install#add-a-marketplace-and-install-in-one-command)
 
 ### Installs and updates that refuse a command instead of asking
 
@@ -390,7 +393,7 @@ You declare a marketplace `url` source's `headersHelper` in a settings file, suc
 | A project's `.claude/settings.json` or `.claude/settings.local.json` | Only after the user accepts the [workspace trust dialog](https://code.claude.com/docs/en/permissions.md#what-runs-before-you-trust-a-folder) for that folder itself. A `-p` or SDK session doesn't count as accepting it, and neither does trust granted to a parent folder |
 | Server-managed settings | In an interactive session where Claude Code [asks for approval](https://code.claude.com/docs/en/server-managed-settings.md#security-approval-dialogs), only after the user approves the delivered settings. In one where Claude Code skips the dialog, without asking |
 
-For an [inline plugin entry](https://code.claude.com/docs/en/settings-reference.md#extraknownmarketplaces) in one of these files, Claude Code requires the same folder trust or settings approval as for a marketplace-level command in that file, and the user also accepts the entry's command on each install or update.
+For an [inline plugin entry](https://code.claude.com/docs/en/settings-reference.md#extraknownmarketplaces) in one of these files, Claude Code requires the same folder trust or settings approval as for a marketplace-level command in that file. Each install or update also follows [How users accept a headersHelper command](#how-users-accept-a-headershelper-command).
 
 ## Depend on and recommend other plugins
 

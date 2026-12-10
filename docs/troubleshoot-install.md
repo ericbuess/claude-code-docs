@@ -1242,6 +1242,11 @@ If Claude Code prompts you to log in again after a session, your OAuth token may
 
 Run `/login` to re-authenticate. If this happens frequently, check that your system clock is accurate, as token validation depends on correct timestamps.
 
+If you keep seeing `Login expired · Please run /login`, check what else uses your saved login:
+
+* **Copied login**: if you copied your saved login, such as the [`.credentials.json` file](https://code.claude.com/docs/en/authentication#credential-management), to another machine, run `/login` on each machine and don't copy it again.
+* **Another program**: if you run a program other than Claude Code that can use your saved login, such as a tool that shows your usage, quit it and run `/login`. If the logouts stop, keep that program from starting again.
+
 Parallel sessions on one machine share a saved login and coordinate its renewal so that only one process refreshes the token at a time. For what the other sessions do after you sign in again in one of them, see [Not logged in](https://code.claude.com/docs/en/errors.md#not-logged-in).
 
 Before v2.1.211, waking the machine from sleep could cause two sessions to renew with the same token, which revoked the saved login and prompted every open session to log in again at once.

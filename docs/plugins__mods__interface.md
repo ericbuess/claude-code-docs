@@ -1064,8 +1064,8 @@ How a hotkey shows depends on the button and the app:
 
 | Button | In the terminal | In the Desktop app | In the VS Code extension |
 | :- | :- | :- | :- |
-| With brackets, the default | `[ Add one ]`, with no hotkey shown | The label with a small key beside it | The label, and the hotkey does nothing |
-| With `plain: true` | `1: One` | The label with a small key beside it | The label, and the hotkey does nothing |
+| With brackets, the default | `[ Add one ]`, with no hotkey shown | A small key beside the label, or beside the [children](https://code.claude.com/docs/en/plugins/mods/reference.md#button-children) if the button has any | The label, and the hotkey does nothing |
+| With `plain: true` | `1: One` | A small key beside the label, or beside the children if the button has any | The label, and the hotkey does nothing |
 
 In the terminal, name the key in a bracketed button's label, or use `plain: true`, so the user can see what to press. The [type declarations](https://code.claude.com/docs/en/plugins/mods/reference.md#look-up) have the other `Button` rules: `action`, digit hotkeys on the band, and two buttons on one hotkey.
 

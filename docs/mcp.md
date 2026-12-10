@@ -456,43 +456,32 @@ Claude Code asks stdio servers for that revision by default. To keep a stdio cha
 
 ### Time limits on MCP tool calls
 
-To limit how long an MCP tool call can run:
+To limit how long an MCP tool call can run, set a value in milliseconds:
 
-* **Per server**: add a `timeout` field in milliseconds to that server's configuration entry
-* **Across servers**: set [`MCP_TOOL_TIMEOUT`](https://code.claude.com/docs/en/env-vars)
+* **Per server**: add a `timeout` of at least 1000 to that server's configuration entry. It caps the whole call, even while the server reports progress, and overrides `MCP_TOOL_TIMEOUT`
+* **Across servers**: set [`MCP_TOOL_TIMEOUT`](https://code.claude.com/docs/en/env-vars). If the variable is unset, the limit is about 28 hours
+* **Idle calls**: set [`CLAUDE_CODE_MCP_TOOL_IDLE_TIMEOUT`](https://code.claude.com/docs/en/env-vars), or use `0` for no idle limit. By default, a call with no response or progress fails after 30 minutes on stdio servers and five minutes on HTTP, SSE, WebSocket, and [claude.ai connector](#use-mcp-servers-from-claude-ai) servers. If you set a longer `timeout` on a server, its calls can stay idle that long. IDE and SDK in-process servers have no idle limit
 
-The per-server `timeout` is a hard wall-clock limit per tool call, and progress notifications from the server don't extend it. Values below 1000 are ignored and fall through to `MCP_TOOL_TIMEOUT`, or to its default of about 28 hours when that variable is unset. For an HTTP, SSE, or [claude.ai connector](https://code.claude.com/docs/en/mcp.md#use-mcp-servers-from-claude-ai) server there is also a second, per-request timer that covers each request through to the server's first response byte. Claude Code sets that timer to the greatest of three values: 60 seconds, the tool timeout that applies to the server, and `MCP_TIMEOUT`. The 28-hour default of an unset `MCP_TOOL_TIMEOUT` doesn't enter that comparison, and a value below 60 seconds doesn't shorten the timer. Stdio and WebSocket servers have no per-request timer.
-
-A per-server `timeout` of at least 1000 also acts as a floor on the idle timeout described below: Claude Code never aborts that server's tool calls for idleness sooner than the per-server `timeout`.
-
-A tool call to an MCP server that sends no response and no progress notification for the idle window aborts with an error instead of waiting for the wall-clock limit. The idle timeout applies to every server type except IDE servers and SDK in-process servers. The idle window defaults to five minutes for HTTP, SSE, WebSocket, and [claude.ai connector](#use-mcp-servers-from-claude-ai) servers, and to 30 minutes for stdio servers.
-
-Set the [`CLAUDE_CODE_MCP_TOOL_IDLE_TIMEOUT`](https://code.claude.com/docs/en/env-vars) environment variable in milliseconds to change the idle window, or set it to `0` to disable the check.
-
-These timeouts bound how long a call can run, not always how long it blocks the session: a main-conversation call that runs past two minutes moves to a background task first. See [Automatic backgrounding of long tool calls](#automatic-backgrounding-of-long-tool-calls).
+To give an HTTP, SSE, or claude.ai connector server more than the default 60 seconds to start responding to each request, set [`MCP_TIMEOUT`](https://code.claude.com/docs/en/env-vars) or the server's `timeout` field above `60000`.
 
 ### Automatic backgrounding of long tool calls
 
-If a background call's detail view in [`/tasks`](https://code.claude.com/docs/en/commands#all-commands) says the call keeps running after you exit, see [MCP tasks that run on the server](#mcp-tasks-that-run-on-the-server).
+An MCP tool call in the main conversation that runs past two minutes moves to a background task. Claude keeps working and gets the result when the call ends. In [Code Mode](https://code.claude.com/docs/en/code-mode.md), a call from code waits up to ten minutes before it becomes a background task, so that the code can get the result.
 
-An MCP tool call in the main conversation that is still running after two minutes moves to a background task instead of blocking the session. Claude receives the task ID immediately and keeps working, and the result arrives as a task notification when the call settles.
-
-The task appears in [`/tasks`](https://code.claude.com/docs/en/commands#all-commands), where you can also stop it, and it doesn't survive exiting the session. The task's entry shows the latest progress the server has reported. If you stop the task, Claude Code cancels the call and tells Claude that no result is coming. Stopping doesn't guarantee the server stops: it may already have done some of the work, or may still finish it.
-
-The per-call limits still apply while the call runs in the background: the wall-clock limit set by the per-server `timeout` or [`MCP_TOOL_TIMEOUT`](https://code.claude.com/docs/en/env-vars), and the idle timeout set by [`CLAUDE_CODE_MCP_TOOL_IDLE_TIMEOUT`](https://code.claude.com/docs/en/env-vars).
+To follow or stop the task, run [`/tasks`](https://code.claude.com/docs/en/commands#all-commands). If you stop it, Claude doesn't get the result, and the server may still finish the work. The task ends when you exit the session. [MCP tasks](#mcp-tasks-that-run-on-the-server) on a remote server keep running.
 
 You can change or turn off automatic backgrounding with these environment variables:
 
-* Set the [`CLAUDE_CODE_MCP_AUTO_BACKGROUND_MS`](https://code.claude.com/docs/en/env-vars) environment variable in milliseconds to change the threshold, or set it to `0` to turn automatic backgrounding off. With `0`, Claude also [waits for MCP tasks](#make-claude-wait-for-the-result-of-an-mcp-task) in an interactive terminal session
-* Set [`CLAUDE_CODE_DISABLE_BACKGROUND_TASKS`](https://code.claude.com/docs/en/env-vars) to `1` to turn off automatic backgrounding and [background commands](https://code.claude.com/docs/en/tools-reference.md#background-commands)
+* **Change the threshold**: set [`CLAUDE_CODE_MCP_AUTO_BACKGROUND_MS`](https://code.claude.com/docs/en/env-vars) in milliseconds. If you lower it, calls from code in Code Mode still wait up to ten minutes
+* **Turn it off**: set that variable to `0`
+* **Turn it off along with [background commands](https://code.claude.com/docs/en/tools-reference.md#background-commands)**: set [`CLAUDE_CODE_DISABLE_BACKGROUND_TASKS`](https://code.claude.com/docs/en/env-vars) to `1`
 
-Some calls never move to the background:
+These calls don't move to the background:
 
 * Calls from [subagents](https://code.claude.com/docs/en/sub-agents.md), except an [MCP task in the cloud](#mcp-tasks-in-the-cloud)
 * Calls to IDE servers
-* Calls in [non-interactive mode](https://code.claude.com/docs/en/headless.md), unless `CLAUDE_AUTO_BACKGROUND_TASKS` is set to `1`, since a one-shot run can end before the result arrives
-
-A call waiting on an open [elicitation dialog](#respond-to-mcp-elicitation-requests) isn't backgrounded while the dialog is open; the server is blocked on your input, not slow, so Claude Code defers the move until the dialog closes.
+* Calls in [non-interactive mode](https://code.claude.com/docs/en/headless.md), unless `CLAUDE_AUTO_BACKGROUND_TASKS` is set to `1`
+* Calls with an open [elicitation dialog](#respond-to-mcp-elicitation-requests), until you close it
 
 ### MCP tasks that run on the server
 
@@ -570,14 +559,14 @@ Use a terminal session in these cases:
 
 * **claude.ai connector in the desktop app**: it gets no tasks in local sessions
 * **Server from `claude_desktop_config.json`**: it gets no tasks either, so [add it to the CLI](#installing-mcp-servers) first
-* **Task that asks questions**: unless you set an [`Elicitation` hook](https://code.claude.com/docs/en/hooks#elicitation) that accepts the request, the task can end when it asks:
-  * **VS Code**: you can't answer, so Claude Code asks the server to cancel the task
-  * **Desktop app**: a prompt for your answer can open if the task asks while Claude is still replying to your message. If none opens or you decline, Claude Code asks the server to cancel the task.
+* **Task that asks questions**: unless you set an [`Elicitation` hook](https://code.claude.com/docs/en/hooks#elicitation) that accepts the request, Claude Code asks the server to cancel the task if you decline or if no form or prompt opens. You can answer without a terminal in these cases:
+  * **VS Code**: a form can open on Claude Code v2.1.339 or later with the [**New Look** setting](https://code.claude.com/docs/en/vs-code-settings.md#turn-the-new-look-on-or-off) on
+  * **Desktop app**: a prompt can open if the task asks while Claude is still replying to your message
 
-Once the server accepts the job, you can see or stop the task in VS Code's [`/tasks`](https://code.claude.com/docs/en/vs-code#monitor-background-processes) or the desktop app's [**Background tasks** pane](https://code.claude.com/docs/en/desktop.md#watch-background-tasks). If no row appears while Claude waits on the call, or the tool fails, check these causes:
+Once the server accepts the job, you can see or stop the task in VS Code's [`/tasks`](https://code.claude.com/docs/en/vs-code-guide#monitor-background-processes) or the desktop app's [**Background tasks** pane](https://code.claude.com/docs/en/desktop.md#watch-background-tasks). If no row appears while Claude waits on the call, or the tool fails, check these causes:
 
 * **`CLAUDE_CODE_MCP_AUTO_BACKGROUND_MS` at `0` or `CLAUDE_CODE_DISABLE_MCP_TASK_BACKGROUND` at `1`**: remove it, for example from `env` in [`settings.json`](https://code.claude.com/docs/en/settings), and start a new session
-* **Claude Code earlier than v2.1.331**: check the version in [VS Code](https://code.claude.com/docs/en/vs-code.md#install-the-extension) or the [desktop app](https://code.claude.com/docs/en/desktop.md#claude-code-version-in-the-code-tab), then update the extension or app and start a new session. If the latest update still carries an earlier version, use a terminal session until an update brings v2.1.331 or later.
+* **Claude Code earlier than v2.1.331**: check the version in [VS Code](https://code.claude.com/docs/en/vs-code-troubleshooting.md#a-button-or-command-is-missing) or the [desktop app](https://code.claude.com/docs/en/desktop.md#claude-code-version-in-the-code-tab), then update the extension or app and start a new session. If the latest update still carries an earlier version, use a terminal session until an update brings v2.1.331 or later.
 * **First session after an update**: MCP tasks [can be missing in that session](https://code.claude.com/docs/en/env-vars.md#first-session-after-an-install-or-upgrade), so start another one
 
 If the call still doesn't become a task after these checks, use a terminal session. If it doesn't become one there either, see [What a call needs to become an MCP task](#requirements-for-mcp-tasks).
@@ -1577,7 +1566,7 @@ The command stops at the message unless the row says it continues:
 | `works without a sign-in, but claude.ai hasn't marked it as connected` | Claude Code won't load the connector's tools. Add the server to your Claude Code configuration with `--transport http`. |
 | `claude.ai didn't say whether` | Check at [claude.ai/customize/connectors](https://claude.ai/customize/connectors) that the connector is connected, then run `/reload-plugins` |
 | `Claude Code can't tell if` | Check at [claude.ai/customize/connectors](https://claude.ai/customize/connectors) that the connector is connected, then run `/reload-plugins` |
-| `Claude Code couldn't check the claude.ai connector directory` | The command continues. The link the command prints opens the custom connector form, even for a listed server. Check the name and address before you add it. |
+| `Claude Code couldn't check the claude.ai connector directory` | The command continues. The command prints a link that opens the custom connector form, even for a server listed in the directory. Check the name and address before you add it. |
 | `Your claude.ai account already has a connector` | The command continues. If claude.ai says the address is already added, connect that connector instead. |
 | `MCP server has the same address` | The command continues. Interactive sessions keep using the server in your Claude Code configuration, so to use the connector, remove that server or [turn it off](#disable-a-server-without-removing-it). |
 | `isn't connected yet` | Unless the message starts `Stopped waiting`, the command continues. Finish on claude.ai with the account and organization Claude Code is signed in to. |
@@ -2002,7 +1991,7 @@ With `deny` rules, normal [resource reads](#use-mcp-resources) from the server a
 Anthropic scans skills from some connectors, with [exceptions and limitations](#limitations-of-mcp-skills). For these connectors, a version loads only after it passes the scan:
 
 * Third-party [Directory](https://claude.ai/directory) connectors you add on claude.ai
-* Custom connectors, while your Enterprise organization keeps the **Skill and plugin security scanning** setting on in [**Organization settings > Plugins & skills > Policy**](https://claude.ai/admin-settings/skills?tab=policy). In the newer layout, the setting is **Plugin security scanning** in **Organization settings > Policy**
+* Custom connectors, while your Enterprise organization keeps security scanning turned on in the [**Policy** tab or page of **Organization settings**](https://claude.ai/admin-settings/skills?tab=policy). The setting is named **Plugin security scanning** or **Skill and plugin security scanning**.
 
 Anthropic doesn't scan skills from other connectors or servers, including Directory servers added with `claude mcp add`.
 

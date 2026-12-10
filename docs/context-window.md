@@ -61,24 +61,27 @@ When a long session compacts, Claude Code summarizes the conversation history to
 | Mechanism | After compaction |
 | :- | :- |
 | System prompt and output style | Both still apply |
-| Project-root CLAUDE.md and unscoped rules | Re-injected from disk |
-| Auto memory | Re-injected from disk |
-| Skill descriptions | Rebuilt from your current [skills](https://code.claude.com/docs/en/skills.md) and re-injected. Requires Claude Code v2.1.304 or later |
+| Project-root CLAUDE.md and unscoped rules | Reloaded from disk |
+| Auto memory | Reloaded from disk |
+| Skill descriptions | Rebuilt from your current [skills](https://code.claude.com/docs/en/skills.md) and reloaded. Requires Claude Code v2.1.304 or later |
 | [Git status snapshot](https://code.claude.com/docs/en/settings-reference.md#includegitinstructions) | If the session started with one, Claude Code reads a fresh one from your repository |
-| The plan Claude wrote in [plan mode](https://code.claude.com/docs/en/permission-modes.md#analyze-before-you-edit-with-plan-mode) | Re-injected from disk |
+| The plan Claude wrote in [plan mode](https://code.claude.com/docs/en/permission-modes.md#analyze-before-you-edit-with-plan-mode) | Reloaded from disk |
 | Rules with `paths:` frontmatter | Claude Code reloads them [on demand](https://code.claude.com/docs/en/memory.md#path-specific-rules) |
 | Nested CLAUDE.md in subdirectories | Claude Code reloads them [on demand](https://code.claude.com/docs/en/memory.md#how-claude-md-files-load) |
-| Files Claude read or edited | Claude Code re-reads up to five, most recently modified first |
-| Invoked skill bodies | Re-injected, capped at 5,000 tokens per skill and 25,000 tokens total; oldest dropped first |
+| Files Claude read or edited | Claude gets back up to five of the most recently modified files. It gets either the file's text, or the file's path so it can read the file again |
+| Invoked skill bodies | Added back up to a per-skill and a total [token limit](https://code.claude.com/docs/en/skills.md#skill-content-lifecycle); oldest dropped first |
 | [Background commands](https://code.claude.com/docs/en/interactive-mode.md#background-bash-commands) and background [subagents](https://code.claude.com/docs/en/sub-agents.md#run-subagents-in-foreground-or-background) | Keep running. Claude Code reminds Claude which ones are still running so it doesn't start a duplicate |
 | Context that hooks added earlier | Summarized with the rest of the conversation |
 | [SessionStart hooks](https://code.claude.com/docs/en/hooks-guide.md#re-inject-context-after-compaction) that match the `compact` source | Claude Code runs them and adds their output to the compacted context |
 
-Right after compaction, Claude Code re-reads up to five of the files Claude has read or edited in the session, choosing the ones modified most recently. A file over 5,000 tokens comes back as a path reference without its content, shown as `Referenced file` instead of `Read`.
+When Claude gets back a file it read or edited, the terminal shows the file's name after one of two labels:
+
+* **`Read`**: Claude has the file's text.
+* **`Referenced file`**: Claude has only the file's path. For example, this happens with a file over 5,000 tokens.
 
 Path-scoped rules and nested CLAUDE.md files load into message history when Claude reads, writes, or edits their trigger file, so compaction summarizes them away with everything else. If a rule must persist across compaction, drop the `paths:` frontmatter or move it to the project-root CLAUDE.md.
 
-Skill bodies are re-injected after compaction, but large skills are truncated to fit the per-skill cap, and the oldest invoked skills are dropped once the total budget is exceeded. Truncation keeps the start of the file, so put the most important instructions near the top of `SKILL.md`.
+Skill bodies are added back after compaction, but large skills are truncated to fit the per-skill cap, and the oldest invoked skills are dropped once the total budget is exceeded. Truncation keeps the start of the file, so put the most important instructions near the top of `SKILL.md`.
 
 ## When your context fills up
 

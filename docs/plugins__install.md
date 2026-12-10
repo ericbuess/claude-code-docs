@@ -29,14 +29,20 @@ Pick the tab for where you run Claude Code.
 
 > [tab] Terminal
 >
-> Start Claude Code with `claude` in your project, then:
->
-> **1. Open the plugin's details with the install command**
->
-> Run `/plugin install` with the plugin's name and marketplace. In a session, this command doesn't install right away: it opens the `/plugin` panel on that plugin's details so you can review it and choose a scope first.
+> Start Claude Code with `claude` in your project. To install at [user scope](#choose-an-install-scope) without a confirmation step, type `/plugin install` with the plugin's name and marketplace, or pick the plugin from the command's suggestion list. Requires Claude Code v2.1.339 or later.
 >
 > ```text theme={null}
 > /plugin install commit-commands@claude-plugins-official
+> ```
+>
+> If installing the plugin runs a command, see [when the command runs without a prompt](https://code.claude.com/docs/en/plugins/host-marketplace.md#how-users-accept-a-headershelper-command). To review the plugin and choose a scope first, follow these steps:
+>
+> **1. Open the plugin's details with the install command**
+>
+> Run `/plugin install` with the plugin's name alone, without picking a suggestion. If several marketplaces list that name, check the **Marketplace** row in the details pane.
+>
+> ```text theme={null}
+> /plugin install commit-commands
 > ```
 >
 > To browse instead, run `/plugin` with no plugin name: the panel opens on the **Discover** tab, which lists the plugins from your marketplaces, and you can type to search, then press **Enter** on a plugin to open its details.
@@ -47,7 +53,7 @@ Pick the tab for where you run Claude Code.
 >
 > * **Will install**: the commands, agents, skills, hooks, and MCP and LSP servers the plugin adds.
 > * **Last updated**: shown for a plugin in Anthropic's official marketplace.
-> * **Context cost**: for a plugin in Anthropic's official marketplace, two token estimates. **Every turn** is what the plugin adds to each message you send, and **When invoked** is what its skills and agents add once Claude loads them. The estimates appear when you open the plugin by naming its marketplace, as the step 1 command does, or from the **Marketplaces** tab. The details pane you reach from the **Discover** list doesn't show them.
+> * **Context cost**: for a plugin in Anthropic's official marketplace, two token estimates. **Every turn** is what the plugin adds to each message you send, and **When invoked** is what its skills and agents add once Claude loads them. To see the estimates, open the plugin from the **Marketplaces** tab in `/plugin`.
 >
 > Plugins from a local or custom marketplace can show `Components will be discovered at installation` instead.
 >
@@ -119,7 +125,7 @@ Pick the tab for where you run Claude Code.
 >
 > Choose a [scope](#choose-an-install-scope): **Install for you**, **Install for this project**, or **Install locally**.
 >
-> Your changes apply to open sessions without a restart. See [Manage plugins in VS Code](https://code.claude.com/docs/en/vs-code.md#manage-plugins).
+> To configure, turn off, or uninstall a plugin later, see [Manage plugins in VS Code](#manage-plugins-in-vs-code).
 
 > [tab] Cloud session
 >
@@ -160,7 +166,7 @@ If Claude Code reports that a plugin enabled in the repository's `.claude/settin
 Your claude.ai account is a separate source of plugins, alongside the marketplaces you install from:
 
 * **What arrives**: every plugin you turn on for your claude.ai account, and every plugin your organization turns on for its members. In a terminal session they sync in the background each time you start Claude Code while signed in with that account; in Cowork sessions they download when the session starts.
-* **Where you see them**: in `/plugin` and `claude plugin list` under the ID `<name>@synced`. You can turn one off at your own scope unless your organization requires it.
+* **Where you see them**: in `/plugin`, and in `claude plugin list` under the ID `<name>@synced`. You can turn one off at your own scope unless your organization requires it.
 * **What doesn't go the other way**: plugins you install with `/plugin` or `claude plugin install` stay on this machine and aren't added to your claude.ai account.
 
 For sync timing, sign-in requirements, and turning sync off, see [Plugins synced from claude.ai](https://code.claude.com/docs/en/plugins/loading.md#synced-plugins).
@@ -179,7 +185,7 @@ claude plugin install formatter@your-org --scope project
 
 In a terminal, the command prints `Installed plugin: formatter@your-org (scope: project)` when it finishes.
 
-Some plugins install by running a command that their marketplace names, called a [`command` source](https://code.claude.com/docs/en/plugins/marketplace-reference#command-plugin-source). Claude Code shows you that command and asks you to accept it before it runs. A script has no one to answer that prompt, so pass `--yes` there to accept it.
+Some plugins install by running a command that their marketplace names, called a [`command` source](https://code.claude.com/docs/en/plugins/marketplace-reference#command-plugin-source). `claude plugin install` shows you that command and asks you to accept it before it runs. A script has no one to answer that prompt, so pass `--yes` there to accept it.
 
 For the other `claude plugin install` flags, see [plugin install](https://code.claude.com/docs/en/plugins/cli-reference.md#plugin-install).
 
@@ -220,7 +226,7 @@ Run `/plugin install` in a Claude Code session with the plugin and the source. R
 /plugin install deploy-helper --marketplace your-org/plugins
 ```
 
-If you haven't added that marketplace yet, Claude Code shows the source it resolved and asks you to confirm before adding it. Once the marketplace is added, the plugin's details open and you choose an [installation scope](#install-a-plugin). If the source matches a marketplace you've already added, Claude Code skips the confirmation and opens the plugin's details in that marketplace.
+On v2.1.339 or later, if you type the command with a git address such as `owner/repo`, the plugin installs at user scope without a confirmation step. On earlier versions, or with a local path or a hosted `marketplace.json` URL, you confirm a marketplace you haven't added yet. Then you choose an [install scope](#choose-an-install-scope) in the plugin's details.
 
 #### Add and install from your shell
 
@@ -244,7 +250,7 @@ Type `/plugin install` yourself, then type or paste the address, as in this exam
 /plugin install your-org/deploy-helper
 ```
 
-If you paste that whole command, you see [`Marketplace "<name>" not found`](https://code.claude.com/docs/en/plugins/troubleshooting#marketplace-not-found). When the repository holds one plugin, Claude Code installs it at [user scope](#choose-an-install-scope) and runs `/reload-plugins`. With several plugins, you see their names. Install one with `/plugin install <plugin>@<marketplace>`.
+When the repository holds one plugin, Claude Code installs it at [user scope](#choose-an-install-scope) and runs `/reload-plugins`. With several plugins, you see their names. Install one with `/plugin install <plugin>@<marketplace>`.
 
 ### Add a private marketplace
 
@@ -302,7 +308,7 @@ When you close the `/plugin` panel with pending changes you made in it, Claude C
 
 ### Manage plugins synced from claude.ai
 
-The **Installed** tab in `/plugin` also lists the [plugins synced from your claude.ai account](https://code.claude.com/docs/en/plugins/loading.md#synced-plugins), with `synced` as their source. Synced plugins appear in terminal sessions on Claude Code v2.1.273 or later.
+The **Installed** tab in `/plugin` also lists the [plugins synced from your claude.ai account](https://code.claude.com/docs/en/plugins/loading.md#synced-plugins). Synced plugins appear in terminal sessions on Claude Code v2.1.273 or later.
 
 * **Enable or disable**: use the **Installed** tab, unless your organization marked the plugin as required.
 * **Remove**: turn the plugin off on claude.ai.
@@ -392,6 +398,33 @@ You can also list, update, and remove marketplaces with commands, from your shel
 | Remove a marketplace | `claude plugin marketplace remove <name>` | `/plugin marketplace remove <name>` |
 
 Removing a marketplace can [uninstall the plugins you installed from it](https://code.claude.com/docs/en/plugins/cli-reference.md#plugin-marketplace-remove). The **Remove marketplace** option in the **Marketplaces** tab lists those plugins before you confirm.
+
+## Manage plugins in VS Code
+
+To manage plugins in the [VS Code extension](https://code.claude.com/docs/en/vs-code.md), type `/plugins` in the prompt box to open the plugins dialog. Changes you make there apply to the sessions open in that VS Code window.
+
+### Configure a plugin in VS Code
+
+Once the install finishes, a form asks for the plugin's required [configuration options](https://code.claude.com/docs/en/plugins/components.md#user-configuration) that aren't set yet and have no default. To set or change any option, click the **Configure options** gear icon on the plugin's row. If the row has a **More actions** (three dots) button instead, select **Configure options** from its menu.
+
+Sensitive text fields are masked, and a secret you saved earlier shows **(unchanged)**. Leave the field blank to keep the saved value. After you save changes in the form that **Configure options** opens, the open sessions reload their plugins and the plugins dialog shows **Restart Claude to apply plugin changes**.
+
+### Turn off or uninstall a plugin in VS Code
+
+To turn a plugin off, type `/plugins` and use the toggle on its row in the **Plugins** tab. If your project's shared `.claude/settings.json` turns the plugin on, the VS Code extension asks first. Select **Disable for me** to turn it off only for you, or **Disable for everyone** to change that file.
+
+How you uninstall a plugin from the [scope](#choose-an-install-scope) shown on its row depends on the [**New Look** setting](https://code.claude.com/docs/en/vs-code-settings.md#turn-the-new-look-on-or-off):
+
+* **Setting on**: select **More actions > Uninstall** on the row
+* **Setting off**: click the trash icon on the row
+
+### Manage marketplaces in VS Code
+
+To add, update, or remove a marketplace, type `/plugins` and open the **Marketplaces** tab:
+
+* Enter a GitHub repository, URL, or local path to add a marketplace
+* Click the refresh icon to update a marketplace's plugin list
+* Click the trash icon to remove a marketplace. Before you confirm, check the installed plugins the prompt names, because removing the marketplace can [uninstall them](#manage-marketplaces)
 
 ## Next steps
 

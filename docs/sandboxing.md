@@ -8,7 +8,7 @@
 
 The Bash sandbox is a boundary that the operating system enforces around the shell commands Claude runs on your machine. You set which files and network domains those commands can reach, and the limits apply to Bash, PowerShell, and Monitor commands and the processes they start. Sandboxed commands still go through the regular permission flow unless you choose [auto-allow mode](#sandbox-modes), which can run them without asking you.
 
-The sandbox covers shell commands only. Claude's file tools, MCP servers, and hooks [run outside it](#what-runs-outside-the-sandbox).
+The sandbox covers shell commands only. Claude's file tools, MCP servers, and command hooks [run outside it](#what-runs-outside-the-sandbox).
 
 The sandbox runs on macOS, Linux, and WSL2. On native Windows, Claude Code runs commands unsandboxed. To use the sandbox on a Windows machine, run Claude Code inside a WSL2 distribution.
 
@@ -29,7 +29,7 @@ The table shows what a sandboxed command can reach by default and the settings t
 | Access | Default | Change it with |
 | :- | :- | :- |
 | Writes | The working directory, a per-user temp directory, and [directories you've added](https://code.claude.com/docs/en/permissions.md#additional-directories-grant-file-access-not-configuration). [Protected paths](#protected-paths) stay write-denied | [`filesystem.allowWrite`](https://code.claude.com/docs/en/settings-reference#sandbox-filesystem-allowwrite), [`filesystem.denyWrite`](https://code.claude.com/docs/en/settings-reference#sandbox-filesystem-denywrite) |
-| Reads | Most of the machine, including credential files such as `~/.ssh` and `~/.aws/credentials` | [`filesystem.denyRead`](https://code.claude.com/docs/en/settings-reference#sandbox-filesystem-denyread), [`credentials`](#protect-credentials) |
+| Reads | Most of the machine, except [common credential locations](#credentials-hidden-by-default) such as `~/.ssh` and `~/.aws` | [`filesystem.denyRead`](https://code.claude.com/docs/en/settings-reference#sandbox-filesystem-denyread), [`filesystem.allowRead`](https://code.claude.com/docs/en/settings-reference#sandbox-filesystem-allowread), [`credentials`](#protect-credentials) |
 | Network | No direct route out. Connections go through a proxy on your machine that checks each host against your allowed domains, which start empty. Your permission mode decides [what happens to other hosts](#hosts-outside-your-allowed-domains) | [`network.allowedDomains`](https://code.claude.com/docs/en/settings-reference#sandbox-network-alloweddomains), [`network.deniedDomains`](https://code.claude.com/docs/en/settings-reference#sandbox-network-denieddomains) |
 | Environment variables | Inherited from Claude Code, including any secrets in its environment | [`credentials`](#protect-credentials), [`CLAUDE_CODE_SUBPROCESS_ENV_SCRUB`](https://code.claude.com/docs/en/env-vars) |
 
@@ -293,8 +293,8 @@ You can also deny write or read access using `sandbox.filesystem.denyWrite` and 
 | Example rules | Result |
 | :- | :- |
 | `"denyRead": ["~/"]` with `"allowRead": ["~/projects"]` | `~/projects` is readable and the rest of the home directory stays blocked. The narrower allow re-opens that part of the denied region |
-| `"allowRead": ["~/"]` with `"denyRead": ["~/.env"]` | `~/.env` stays blocked and the rest of the home directory is readable. The deny holds inside a wider allow, so a broad allow can't silently re-expose a secret |
-| `"allowRead": ["~/"]` with `"denyRead": ["~/**/.env"]` | Every `.env` under the home directory stays blocked and the rest is readable. A [wildcard deny](https://code.claude.com/docs/en/settings-reference.md#sandbox-path-prefixes) holds inside a wider allow the same way an exact path does |
+| `"allowRead": ["~/"]` with `"denyRead": ["~/.env"]` | `~/.env` stays blocked. The deny holds inside a wider allow, so a broad allow can't silently re-expose a secret |
+| `"allowRead": ["~/"]` with `"denyRead": ["~/**/.env"]` | Every `.env` under the home directory stays blocked. A [wildcard deny](https://code.claude.com/docs/en/settings-reference.md#sandbox-path-prefixes) holds inside a wider allow the same way an exact path does |
 
 The example below blocks reading from the entire home directory while still allowing reads from the current project. Place it in your project's `.claude/settings.json`, because the relative path `.` resolves to the project root when the configuration lives in project settings:
 
@@ -381,7 +381,7 @@ The sandbox has two independent layers: [filesystem isolation](#filesystem-isola
 Because turning filesystem isolation off widens what sandboxed commands can do, Claude Code honors `filesystem.disabled` from these settings sources only:
 
 * User settings, managed settings, and the `--settings` CLI flag can set it. Project settings in `.claude/settings.json` and `.claude/settings.local.json` can't set it.
-* When managed settings configure `sandbox.filesystem` at all, or list any `sandbox.credentials.files` entry with `"mode": "deny"`, only managed settings can set the key. To turn filesystem isolation off for everyone, set `"disabled": true` in managed settings.
+* When managed settings configure `sandbox.filesystem` at all, or list any `sandbox.credentials.files` entry with `"mode": "deny"`, or set [`sandbox.credentials.preset`](https://code.claude.com/docs/en/settings-reference#sandbox-credentials-preset) to `"standard"`, only managed settings can set the key. To turn filesystem isolation off for everyone, set `"disabled": true` in managed settings.
 * When [`CLAUDE_CODE_SUBPROCESS_ENV_SCRUB`](https://code.claude.com/docs/en/env-vars) is set, Claude Code ignores `filesystem.disabled` from every source, including managed settings.
 
 A [valid](https://code.claude.com/docs/en/settings-reference.md#invalid-credential-entries-in-managed-settings) `mask` entry doesn't lock the key, even when Claude Code [falls back to `deny`](#mask-credential-files) for it at startup. List a path that can't be masked, such as a credential directory, as an explicit `deny` entry in managed settings, which locks the key.
@@ -392,7 +392,7 @@ Setting `filesystem.disabled` lifts the protections the filesystem layer itself 
 
 | Protection | With filesystem isolation off |
 | - | - |
-| `filesystem.denyRead` and [`credentials.files`](#protect-credentials) `deny` read blocks | Not enforced. The filesystem layer applies both |
+| `filesystem.denyRead` and [`credentials.files`](#protect-credentials) `deny` read blocks, and the [locations hidden by default](#credentials-hidden-by-default) | Not enforced. The filesystem layer applies them |
 | `credentials.envVars` `deny` and `mask` entries | Enforced. Environment variable scrubbing is independent of the filesystem layer |
 | [`credentials.files` `mask` entries](#mask-credential-files) applied as masks | Enforced: masking is independent of the filesystem layer. An entry that [fell back to `deny`](#mask-credential-files) is not enforced, like any `deny` entry |
 
@@ -402,11 +402,70 @@ On Linux the variable is often unset in the parent shell. The Bash tool guidance
 
 ### Protect credentials
 
+The sandbox hides common credential locations by default, and you can [add your own entries](#add-your-own-credential-entries) for other credentials.
+
+#### Credentials hidden by default
+
+On macOS, Linux, and WSL2, the sandbox hides these credential locations from sandboxed commands by default. This includes sandboxed commands on [self-hosted runners](https://code.claude.com/docs/en/self-hosted-environments). Requires Claude Code v2.1.341 or later. [Some Claude Desktop sessions](#hidden-credentials-in-claude-desktop) leave these locations readable.
+
+| Credentials | Hidden location |
+| :- | :- |
+| SSH | `~/.ssh` except `known_hosts`, `allowed_signers`, and up to 100 `*.pub` files |
+| AWS | `~/.aws` |
+| Google Cloud | `~/.config/gcloud` |
+| Azure | `~/.azure` |
+| Okta | `~/.okta` |
+| Vault | `~/.vault-token` |
+| Terraform | `~/.terraform.d/credentials.tfrc.json` and `~/.terraformrc` |
+| GnuPG | `~/.gnupg` |
+| Claude Code | Its sign-in token files |
+
+> [!WARNING]
+>
+> The list applies only to sandboxed commands. Claude's Read tool, unsandboxed retries, and [other things that run outside the sandbox](#what-runs-outside-the-sandbox) can still read these locations. To block the Read tool, add a [deny rule](https://code.claude.com/docs/en/permissions.md) such as `Read(~/.aws/**)`.
+
+Credentials for npm, the GitHub CLI, Git over HTTPS, Docker, and Kubernetes stay readable, because everyday commands use them. Environment variables, the macOS Keychain, API keys saved in `~/.claude.json`, and credentials stored in other locations aren't covered. On WSL2, credentials in your Windows profile also aren't covered. To protect another file or an environment variable, [add your own entry](#add-your-own-credential-entries).
+
+To let sandboxed commands read one location again, add its exact path to [`filesystem.allowRead`](https://code.claude.com/docs/en/settings-reference#sandbox-filesystem-allowread) in your user settings:
+
+```json ~/.claude/settings.json theme={null}
+{
+  "sandbox": {
+    "filesystem": {
+      "allowRead": ["~/.aws"]
+    }
+  }
+}
+```
+
+To turn the whole list off, set [`sandbox.credentials.preset`](https://code.claude.com/docs/en/settings-reference#sandbox-credentials-preset) to `"none"`. Claude Code honors `preset`, and an `allowRead` entry for one of these locations, only from user settings, managed settings, and the `--settings` flag. If your organization [restricts `allowRead` to managed settings](https://code.claude.com/docs/en/settings-reference#sandbox-filesystem-allowmanagedreadpathsonly), ask your administrator to make the change.
+
+The list is part of the filesystem layer, so it doesn't apply if you [disable filesystem isolation](#disable-filesystem-isolation). A location is also readable if you start Claude Code inside it or grant write access to it, such as with `filesystem.allowWrite` or `--add-dir`. On Linux and WSL2, the list's other limits include the following:
+
+* **Environment scrub**: the list doesn't apply if you set [`CLAUDE_CODE_SUBPROCESS_ENV_SCRUB`](https://code.claude.com/docs/en/env-vars#what-the-subprocess-environment-scrub-removes)
+* **Masked files**: if you [mask a file](#mask-credential-files) in a hidden directory, the rest of that directory can become readable
+* **Commands already running**: a command can read a location that's created or replaced after the command started
+
+#### Hidden credentials in Claude Desktop
+
+In some sessions in Claude Desktop's **Code** tab, sandboxed commands can read the [credential locations that are hidden by default](#credentials-hidden-by-default), even if you set [`sandbox.credentials.preset`](https://code.claude.com/docs/en/settings-reference#sandbox-credentials-preset) to `"standard"`.
+
+Which Desktop sessions hide these locations can change, so configure each location you need hidden or readable even if your sandboxed commands already work. To choose what sandboxed commands can read in both Desktop and terminal sessions, edit `~/.claude/settings.json` on the machine that runs the session:
+
+* **To hide a location**: add a `deny` entry to [`sandbox.credentials.files`](#add-your-own-credential-entries) for its path, such as `~/.aws` or `~/.claude/.credentials.json`
+* **To let commands read a location that your session hides by default**: add its exact path to [`sandbox.filesystem.allowRead`](https://code.claude.com/docs/en/settings-reference#sandbox-filesystem-allowread). If your organization sets Claude Desktop's [`allowedWorkspaceFolders`](https://claude.com/docs/third-party/claude-desktop/configuration#allowedworkspacefolders) policy or the [`allowManagedReadPathsOnly`](https://code.claude.com/docs/en/settings-reference#sandbox-filesystem-allowmanagedreadpathsonly) setting, ask your administrator to add the `allowRead` entry in [managed settings](https://code.claude.com/docs/en/managed-settings.md).
+
+If you're an administrator, check [when Claude Code applies the policy Desktop passes to it](https://code.claude.com/docs/en/managed-settings.md#let-an-embedding-host-add-policy) before you add managed settings. Unless your [highest-priority managed source](https://code.claude.com/docs/en/managed-settings.md#how-claude-code-combines-managed-sources) sets [`parentSettingsBehavior`](https://code.claude.com/docs/en/settings-reference#parentsettingsbehavior) to `"merge"`, Claude Code can drop that policy, which turns the sandbox off if only Desktop turned it on. On Windows, if you create a managed settings file, users also lose WSL sessions until you [allow them](https://code.claude.com/docs/en/admin-setup.md#wsl-sessions-in-claude-code-desktop).
+
+If you set `parentSettingsBehavior` to `"merge"` in existing managed settings, Claude Code starts [applying any Desktop policy it was dropping](https://code.claude.com/docs/en/managed-settings.md#let-an-embedding-host-add-policy), which can include folder limits, network limits, and allow rules.
+
+#### Add your own credential entries
+
 The `sandbox.credentials` setting declares credential files and environment variables to protect from sandboxed commands. Each entry names a file path or an environment variable and a `mode`. The dedicated `credentials` block keeps credential rules grouped together and separate from general filesystem rules.
 
 For entries with `"mode": "deny"`, file paths are denied for reads inside the sandbox, the same restriction that `filesystem.denyRead` applies, and environment variables are unset before each sandboxed command runs. The file protection is part of the filesystem layer, so it doesn't apply if you [disable filesystem isolation](#disable-filesystem-isolation); the environment variable protection still does.
 
-The example below blocks reads of the AWS credentials file and the SSH directory and removes `GITHUB_TOKEN` and `NPM_TOKEN` from the environment of sandboxed commands:
+The example below blocks reads of `~/.npmrc` and the `~/.kube` directory and removes `GITHUB_TOKEN` and `NPM_TOKEN` from the environment of sandboxed commands:
 
 ```json theme={null}
 {
@@ -414,8 +473,8 @@ The example below blocks reads of the AWS credentials file and the SSH directory
     "enabled": true,
     "credentials": {
       "files": [
-        { "path": "~/.aws/credentials", "mode": "deny" },
-        { "path": "~/.ssh", "mode": "deny" }
+        { "path": "~/.npmrc", "mode": "deny" },
+        { "path": "~/.kube", "mode": "deny" }
       ],
       "envVars": [
         { "name": "GITHUB_TOKEN", "mode": "deny" },
@@ -437,9 +496,9 @@ When you [exclude a settings source](#configure-sandboxing):
 * **Project or local settings**: Claude Code applies none of their `credentials` entries. Requires Claude Code v2.1.246 or later.
 * **User settings**: Claude Code still applies the `deny` entries in `~/.claude/settings.json` and keeps its [file `mask` entries](#mask-credential-files) as restrictions that no longer authorize the proxy to substitute the real value, but drops its [environment variable `mask` entries](#mask-environment-variables).
 
-There is no built-in credential deny list, so only the files and variables you list are restricted.
+Beyond the [locations hidden by default](#credentials-hidden-by-default), only the files and variables you list are restricted.
 
-`sandbox.credentials` affects sandboxed Bash commands only. To strip credentials from all subprocesses regardless of sandboxing, set [`CLAUDE_CODE_SUBPROCESS_ENV_SCRUB`](https://code.claude.com/docs/en/env-vars).
+`sandbox.credentials` affects sandboxed Bash commands only. To strip credentials from all subprocesses regardless of sandboxing, set [`CLAUDE_CODE_SUBPROCESS_ENV_SCRUB`](https://code.claude.com/docs/en/env-vars). On Linux and WSL2, setting that variable turns off the list of [locations hidden by default](#credentials-hidden-by-default).
 
 ### Mask credentials
 
@@ -496,7 +555,7 @@ Streaming uploads, presigned URLs, and SigV4A requests carry signatures the prox
 
 To mask a credential file, set `"mode": "mask"` on its `credentials.files` entry. Masking files requires Claude Code v2.1.221 or later. What a sandboxed command sees depends on the platform:
 
-* **Linux and WSL2**: sandboxed commands read a [sentinel](#mask-credentials) copy of the file, and the proxy substitutes the real value on outbound requests.
+* **Linux and WSL2**: sandboxed commands read a [sentinel](#mask-credentials) copy of the file, and the proxy substitutes the real value on outbound requests. If you mask a file in a directory that's [hidden by default](#credentials-hidden-by-default), the rest of that directory can become readable.
 * **macOS**: sandboxed commands can't read the file at all. Claude Code builds no sentinel copy, so tools that authenticate with the file don't work inside the sandbox, the same effect as `deny`. The read block holds even when you [disable filesystem isolation](#disable-filesystem-isolation).
 
 This example masks a GitHub token stored in `~/.config/gh/hosts.yml`. The `extract` pattern marks which part of the file is the secret, so on Linux and WSL2 `gh` still parses the rest of its config:
@@ -540,7 +599,7 @@ Without `extract` or `decode`, Claude Code replaces the entire file with one sen
 The sandboxed Bash tool restricts file system access to specific directories:
 
 * **Default write behavior**: read and write access to the current working directory and its subdirectories, any directories you've added with `--add-dir`, `/add-dir`, or [`permissions.additionalDirectories`](https://code.claude.com/docs/en/settings-reference#permissions-additionaldirectories), plus the per-user temp directory that `$TMPDIR` points to
-* **Default read behavior**: read access to the entire computer, except certain denied directories. This default still allows reading credential files, so [protect credentials](#protect-credentials) you don't want commands to read.
+* **Default read behavior**: read access to the entire computer, except certain denied directories. Common credential locations are [hidden by default](#credentials-hidden-by-default). [Protect any other credentials](#protect-credentials) you don't want commands to read.
 * **Read block**: with [`permissions.blockReadsOutsideWorkingDirectories`](https://code.claude.com/docs/en/settings-reference#permissions-blockreadsoutsideworkingdirectories) on, sandboxed commands also lose read access to your home directory and the other directories that hold user files, apart from the paths that [Sandboxed commands under the block](https://code.claude.com/docs/en/settings-reference.md#sandboxed-commands-under-the-block) lists. That section also says when this part of the block doesn't apply.
 * **Git worktrees**: when the working directory is a [linked git worktree](https://code.claude.com/docs/en/worktrees.md), the sandbox also allows writes to the main repository's shared `.git` directory so commands such as `git commit` can update refs and the index. Writes to `hooks/` and `config` inside that directory remain denied.
 
@@ -683,7 +742,7 @@ Filesystem and network restrictions are configured through both sandbox settings
 | :- | :- |
 | `sandbox.filesystem.allowWrite` | Grants subprocess write access to paths outside the working directory |
 | `sandbox.filesystem.denyWrite` and `sandbox.filesystem.denyRead` | Block subprocess access to specific paths |
-| `sandbox.filesystem.allowRead` | Re-allows reading specific paths within a `denyRead` region |
+| `sandbox.filesystem.allowRead` | Re-allows reading specific paths within a `denyRead` region or a location that's [hidden by default](#credentials-hidden-by-default) |
 | [`sandbox.filesystem.disabled`](#disable-filesystem-isolation) | Turns the filesystem layer off entirely while keeping network isolation |
 | `Edit` allow rules | Grant write access to specific paths, the same way `sandbox.filesystem.allowWrite` does |
 | `Read` and `Edit` deny rules | Block access to specific files or directories |
@@ -735,7 +794,7 @@ The two keys beyond `enabled` control what happens when the sandbox cannot run a
 Consider these additions alongside them:
 
 * Add `excludedCommands` for any organization-approved tools that must run without isolation, because this configuration [stops a repository's settings from taking commands out of the sandbox](#repository-settings-under-an-admin-required-sandbox)
-* Add [`sandbox.credentials`](#protect-credentials) entries for credential directories such as `~/.aws` and `~/.ssh` and for secret environment variables, since the default read policy still allows them
+* Add [`sandbox.credentials`](#protect-credentials) entries for secret environment variables and for credential directories such as `~/.aws` and `~/.ssh`. Developers can open the locations that are [hidden by default](#credentials-hidden-by-default), and that list requires Claude Code v2.1.341 or later. Some Claude Desktop sessions ignore that list regardless of [`sandbox.credentials.preset`](https://code.claude.com/docs/en/settings-reference#sandbox-credentials-preset). Check [how managed settings affect Desktop](#hidden-credentials-in-claude-desktop), then add managed [`deny` entries](#add-your-own-credential-entries) for the locations to hide.
 
 This configuration sandboxes the commands Claude runs. A developer can still type a command at the [`!` shell-mode prompt](https://code.claude.com/docs/en/interactive-mode#shell-mode-with-prefix) and run it outside the sandbox, with the same access they already have in any terminal outside Claude Code. See [strict sandbox mode](#turn-off-the-retry-with-strict-sandbox-mode) for the sessions where typed commands run sandboxed.
 
@@ -759,7 +818,7 @@ Unless managed settings set them, a developer's user settings or `--settings` ca
 
 Set `allowManagedReadPathsOnly` to `true` in managed settings so that only `allowRead` entries from managed settings are honored. To lock network domains to the managed values the same way, set [`allowManagedDomainsOnly`](https://code.claude.com/docs/en/settings-reference#sandbox-network-allowmanageddomainsonly). With `allowManagedDomainsOnly` on, only managed settings can set a [proxy port](#custom-proxy-configuration).
 
-When managed settings configure `sandbox.filesystem` or list any `sandbox.credentials.files` entry with `"mode": "deny"`, only managed settings can set [`filesystem.disabled`](#disable-filesystem-isolation), so developers can't turn filesystem isolation off with that key. A [valid](https://code.claude.com/docs/en/settings-reference.md#invalid-credential-entries-in-managed-settings) `mask` entry doesn't lock the key. See [Which settings can disable it](#which-settings-can-disable-it).
+When managed settings configure `sandbox.filesystem` or list any `sandbox.credentials.files` entry with `"mode": "deny"`, or set [`sandbox.credentials.preset`](https://code.claude.com/docs/en/settings-reference#sandbox-credentials-preset) to `"standard"`, only managed settings can set [`filesystem.disabled`](#disable-filesystem-isolation). Developers then can't turn filesystem isolation off with that key. A [valid](https://code.claude.com/docs/en/settings-reference.md#invalid-credential-entries-in-managed-settings) `mask` entry doesn't lock the key. See [which settings can disable filesystem isolation](#which-settings-can-disable-it).
 
 #### Repository settings under an admin-required sandbox
 
@@ -922,6 +981,16 @@ To keep a new folder from being renamed, move any top-level `HEAD` file or symli
 
 Before v2.1.315, a folder could be deleted with its contents. On an earlier version, [update Claude Code](https://code.claude.com/docs/en/setup.md#update-claude-code).
 
+### Writes to an allowed path fail when your home directory is behind a symlink
+
+If the path to your home directory goes through a symlink, sandboxed commands can't write to `~/` paths that you allow with [`allowWrite`](https://code.claude.com/docs/en/settings-reference#sandbox-filesystem-allowwrite), [`permissions.additionalDirectories`](https://code.claude.com/docs/en/settings-reference#permissions-additionaldirectories), or an [`Edit` rule](https://code.claude.com/docs/en/permissions#read-and-edit). On Claude Code v2.1.341 or later, the CLI warns `Sandboxed commands can't write through your symlinked home folder`. To list the affected paths, run `/status` in a CLI session.
+
+To allow the writes, keep your `~/` allow and deny entries and add their real paths. If an administrator manages your sandbox settings, ask them to follow these steps. Update the deny entries before the allowed paths:
+
+1. In your shell, run `cd ~ && /bin/pwd -P` to find your home directory's real path, such as `/data/you`.
+2. For each deny entry that matches, contains, or is inside an allowed path, add that entry's real path beside it. Otherwise the sandbox may not enforce the entry. Check [`denyRead`](https://code.claude.com/docs/en/settings-reference#sandbox-filesystem-denyread), [`denyWrite`](https://code.claude.com/docs/en/settings-reference#sandbox-filesystem-denywrite), [`credentials.files`](https://code.claude.com/docs/en/settings-reference#sandbox-credentials-files), and the `Read` and `Edit` deny rules in each [settings file](https://code.claude.com/docs/en/settings.md). In a permission rule, start the real path with `//`, as in `Read(//data/you/work/secrets/**)`.
+3. Add the real path of each allowed `~/` path. For example, add `/data/you/work` beside `~/work` in `allowWrite`, or `Edit(//data/you/work/**)` beside `Edit(~/work/**)`. Do the same for [`allowRead`](https://code.claude.com/docs/en/settings-reference#sandbox-filesystem-allowread) entries inside those paths.
+
 ### Bubblewrap fails to start inside a container
 
 In an unprivileged container, [bubblewrap](#os-level-enforcement) can't mount a fresh `/proc` filesystem, so sandboxed commands fail with a `bwrap` error such as `Can't mount proc on /newroot/proc: Operation not permitted`. Set [`enableWeakerNestedSandbox`](https://code.claude.com/docs/en/settings-reference#sandbox-enableweakernestedsandbox) to `true` so the sandbox bind-mounts the container's existing `/proc` instead. Only use this setting when the outer container already provides the isolation boundary you need, since the setting exposes process information to sandboxed commands that a fresh `/proc` mount would hide.
@@ -965,13 +1034,15 @@ To check for leftover placeholder files, run `claude doctor` in your terminal fr
 
 On macOS, `git fetch`, `git pull`, and `git push` against an SSH remote can fail inside the sandbox even when the host is allowed.
 
-On Linux and WSL2, they work once the host is allowed. If the connection still fails, check these:
+On Linux and WSL2, if the connection fails, check these:
 
 * **The host is allowed on port 22**: an `allowedDomains` entry with no port, such as `"git.example.com"`, covers it
 * **Your corporate proxy permits port 22**: if your network requires an upstream proxy, the connection goes through it too
-* **The key is readable as a file**: the sandbox can block the `ssh-agent` socket, and a `denyRead` or `credentials` entry for `~/.ssh` hides your key files
+* **The key is readable as a file**: the sandbox can block the `ssh-agent` socket, and `~/.ssh` is [hidden by default](#credentials-hidden-by-default), apart from its public files. To let Git use a key file, add that file, and `~/.ssh/config` if you use it, to `filesystem.allowRead` in your user settings. Any sandboxed command can then read that key. If your organization [restricts `allowRead` to managed settings](https://code.claude.com/docs/en/settings-reference#sandbox-filesystem-allowmanagedreadpathsonly), ask your administrator.
 
-On macOS, switch the remote to HTTPS, which needs HTTPS credentials such as a personal access token:
+On macOS, Git can report `Permission denied (publickey)` because `~/.ssh` is [hidden by default](#credentials-hidden-by-default). If you see that error, add your key file and `~/.ssh/config` to [`filesystem.allowRead`](https://code.claude.com/docs/en/settings-reference#sandbox-filesystem-allowread) in your user settings. Any sandboxed command can then read that key. If your organization [restricts `allowRead` to managed settings](https://code.claude.com/docs/en/settings-reference#sandbox-filesystem-allowmanagedreadpathsonly), ask your administrator.
+
+If the connection still fails on macOS, remove those `allowRead` entries and switch the remote to HTTPS, which needs HTTPS credentials such as a personal access token:
 
 ```bash theme={null}
 git remote set-url origin https://git.example.com/example-org/example-repo.git
@@ -990,6 +1061,26 @@ If you have to keep the SSH remote, take git's network commands out of the sandb
 These entries match `git push origin main`. A call that adds a `cd`, uses `git -C`, or contains a command substitution stays sandboxed. The excluded git commands can reach any host, not only the ones in `allowedDomains`.
 
 Plain `ssh`, `scp`, and `rsync` over SSH fail for the reason [the database client entry](#a-database-client-or-other-non-http-tool-fails-to-reach-an-allowed-host) gives.
+
+### A command says you aren't logged in
+
+Commands such as `aws`, `gcloud`, `az`, and `vault` can report missing credentials inside the sandbox while you're logged in. The sandbox [hides their saved credentials by default](#credentials-hidden-by-default), so logging in again doesn't help. On macOS, `gcloud` can fail with `gcloud failed to load` for the same reason.
+
+Add [the tool's location](#credentials-hidden-by-default) to [`filesystem.allowRead`](https://code.claude.com/docs/en/settings-reference#sandbox-filesystem-allowread) in your user settings, which lets any sandboxed command read it. If your organization [restricts `allowRead` to managed settings](https://code.claude.com/docs/en/settings-reference#sandbox-filesystem-allowmanagedreadpathsonly), ask your administrator. Some commands need more than that, or a different entry:
+
+* **`gcloud` and `az`**: add the commands you need, such as `gcloud projects list` or `az account show`, to [`excludedCommands`](#run-commands-outside-the-sandbox-with-excludedcommands), which runs them with your full access. Don't allow writes to `~/.config/gcloud` or `~/.azure`, because a sandboxed command could leave code there that the tool later runs outside the sandbox.
+* **AWS profiles that assume a role or use SSO**: also create `~/.aws/cli/cache` and add it to [`filesystem.allowWrite`](https://code.claude.com/docs/en/settings-reference#sandbox-filesystem-allowwrite). For SSO, add `~/.aws/sso/cache` too. Any sandboxed command can then replace the cached credentials, or leave a symlink there that later makes `aws` write a file outside the sandbox.
+* **Commits signed with an SSH key file**: these fail with the message `No private key found`. Add the private key file to `filesystem.allowRead`.
+
+You can also add a command to [`excludedCommands`](#run-commands-outside-the-sandbox-with-excludedcommands) to run it outside the sandbox. An `aws` command with `--profile` or an `AWS_PROFILE=` prefix stays sandboxed under an `aws *` pattern, so use `allowRead` and `allowWrite` for it. For `git push`, see [`git` over SSH fails](#git-over-ssh-fails-with-the-sandbox-on).
+
+> [!WARNING]
+>
+> On Linux and WSL2, a file that a sandboxed command writes into a [hidden folder](#credentials-hidden-by-default) is discarded without an error. Run login commands outside the sandbox. If a Git repository tracks files in that folder, sandboxed `git` shows them as deleted, and `git commit -a` commits the deletion.
+
+### A GPG-signed commit fails with `No secret key`
+
+GPG-signed commits can fail with `gpg: signing failed: No secret key` because `~/.gnupg` is [hidden by default](#credentials-hidden-by-default). Make the commit outside the sandbox: run `git commit` in your own terminal, or approve an [unsandboxed retry](#the-unsandboxed-retry-escape-hatch) if Claude offers one.
 
 ### A database client or other non-HTTP tool fails to reach an allowed host
 

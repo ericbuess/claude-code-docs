@@ -127,7 +127,7 @@ The same string also appears in the `/plugin` **Errors** tab, the panel's list o
 You ran `/plugin install` in a session and Claude Code reported that it has no marketplace by that name. You can see this message with forms of the command such as these:
 
 * **`/plugin install <plugin>@<name>`**: the install line, often one someone sent you, names a marketplace you haven't added. The rest of this entry covers finding and adding it.
-* **`/plugin install <git address>`, such as `owner/repo`**: [type the command](https://code.claude.com/docs/en/plugins/install.md#install-from-a-git-address) while Claude is idle, and omit any username from an `https://` address. You see this message if you paste the whole command or recall it from history. Before v2.1.337, you also saw this message when you typed the command. For those versions, see [Add a marketplace and install in one command](https://code.claude.com/docs/en/plugins/install.md#add-a-marketplace-and-install-in-one-command).
+* **`/plugin install <git address>`, such as `owner/repo`**: [type the command](https://code.claude.com/docs/en/plugins/install.md#install-from-a-git-address) while Claude is idle, and omit any username from an `https://` address. Before v2.1.337, you saw this message even when you typed the command. For those versions, see [Add a marketplace and install in one command](https://code.claude.com/docs/en/plugins/install.md#add-a-marketplace-and-install-in-one-command).
 * **`/plugin install <path>`**: name the plugin and [pass the path with `--marketplace`](https://code.claude.com/docs/en/plugins/install#add-a-marketplace-and-install-in-one-command).
 
 If the name starts with `claudeai-`, the marketplace is hosted on claude.ai, and you add it by name from your shell with `claude plugin marketplace add --claudeai <name>`. See [Add a marketplace from claude.ai](https://code.claude.com/docs/en/plugins/install.md#add-from-claude-ai).
@@ -665,8 +665,6 @@ If the plugin loads with no error and its skills still don't appear, the next st
 
 The install summary in `/plugin` ended with `Run /reload-plugins to apply.` instead of `Plugin is now active.` A `Plugins changed. Run /reload-plugins to activate.` notice can appear above the prompt at the same time.
 
-Claude Code didn't activate the plugin during the install, either because activating it would [invalidate the prompt cache](https://code.claude.com/docs/en/prompt-caching.md#enabling-or-disabling-a-plugin) or because the activation attempt failed.
-
 You don't need to type the command. The panel closes and Claude Code runs `/reload-plugins` for you, or queues it until the response that's streaming finishes.
 
 Read what that reload prints:
@@ -1049,9 +1047,11 @@ Your plugin declares `userConfig` options, but no configuration dialog appears w
 
 Whether the install asks for the values depends on where you run it:
 
-* **`/plugin install <plugin>` in a session, or the Discover tab in `/plugin`**: the dialog is part of this interactive install
-* **The VS Code extension's Manage plugins dialog**: after you install the plugin, a form asks for unset options that are marked `required` and have no `default` value. To set the other options, click the gear icon on the plugin's row. Before v2.1.285, installing there showed no options form, so set the values from a terminal session with `/plugin configure <plugin>@<marketplace>`
+* **`/plugin install <plugin>` in a session, or the Discover tab in `/plugin`**: the dialog opens when an option marked `required` has no `default` value and isn't set yet
+* **The VS Code extension's Manage plugins dialog**: after you install the plugin, a form asks for unset options that are marked `required` and have no `default` value. To set the other options, [open the plugin's options form](https://code.claude.com/docs/en/plugins/install.md#configure-a-plugin-in-vs-code). Before v2.1.285, installing there showed no options form, so set the values from a terminal session with `/plugin configure <plugin>@<marketplace>`
 * **`claude plugin install` in your shell**: never prompts for `userConfig` values. It saves any `--config KEY=VALUE` values you pass, and when options remain unset it prints `N userConfig options not yet set — run /plugin configure <plugin>@<marketplace> in Claude Code, or pass --config KEY=VALUE.` When any of the unset options is required, `(M required)` follows `not yet set`.
+
+#### Set the `userConfig` values
 
 If you installed from the shell, pass the values with `--config`, one flag per option:
 

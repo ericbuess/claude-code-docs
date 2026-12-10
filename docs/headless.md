@@ -124,6 +124,12 @@ When you [resume the session](#continue-conversations), Claude Code leaves the i
 
 If the working directory of a `claude -p` or Agent SDK session is deleted mid-session, the session keeps running. When a turn starts while the directory is missing, Claude Code emits a [warning message](https://code.claude.com/docs/en/agent-sdk/typescript.md#sdkinformationalmessage) in `stream-json` output, and shell commands fail until the directory exists again.
 
+### If a sandboxed command can't find your credentials
+
+With the [Bash sandbox](https://code.claude.com/docs/en/sandboxing.md) on, commands such as `aws` or an SSH-signed `git commit` can fail in a `claude -p` run. In Claude Code v2.1.341 or later, the sandbox [hides common credential locations by default](https://code.claude.com/docs/en/sandboxing.md#credentials-hidden-by-default). If [retrying the command outside the sandbox](https://code.claude.com/docs/en/sandboxing.md#the-unsandboxed-retry-escape-hatch) needs approval and nobody is there to give it, the retry is denied.
+
+To let any sandboxed command read a location such as `~/.aws`, add it to [`sandbox.filesystem.allowRead`](https://code.claude.com/docs/en/settings-reference#sandbox-filesystem-allowread) in `~/.claude/settings.json` on the machine that runs the script. Some tools need a different entry, and your organization can lock this setting. See [A command says you aren't logged in](https://code.claude.com/docs/en/sandboxing.md#a-command-says-you-aren’t-logged-in).
+
 ## Examples
 
 These examples highlight common CLI patterns. Where a command names a file such as `auth.py` or `build-error.txt`, substitute a file from your own project. In CI or other scripted environments, add [`--bare`](#start-faster-with-bare-mode) so Claude Code starts without loading your hooks, auto memory, or `CLAUDE.md`.

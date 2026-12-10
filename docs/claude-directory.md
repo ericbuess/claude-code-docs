@@ -415,7 +415,7 @@ Run `claude purge` to delete the state Claude Code holds for one project. It del
 * Matching prompt lines in `history.jsonl`
 * The project's entry in `~/.claude.json`
 
-Images you pasted or attached in the project's sessions and each session's [scratchpad](#session-scratchpad-directory) are stored under Claude Code's temp directory rather than `~/.claude`, so the purge doesn't remove them. The [retention sweep](#cleaned-up-automatically) still deletes the images once they're older than `cleanupPeriodDays`; a purged session's scratchpad stays until you delete it or your operating system clears the temp directory.
+Images you pasted or attached in the project's sessions and each session's [scratchpad](#session-scratchpad-directory) are in Claude Code's [temp directory](#session-scratchpad-directory), so the purge doesn't remove them. The [retention sweep](#cleaned-up-automatically) deletes the images once they're older than `cleanupPeriodDays`.
 
 The command prints the full deletion plan and asks for confirmation before removing anything.
 

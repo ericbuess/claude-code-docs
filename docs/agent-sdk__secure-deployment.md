@@ -16,7 +16,7 @@ Not every deployment needs maximum security. A developer running Claude Code on 
 
 Agents can take unintended actions due to prompt injection (instructions embedded in content they process) or model error. Claude models are designed to resist this; see the [model overview](https://platform.claude.com/docs/en/about-claude/models/overview) and the system card for the model you deploy for evaluation details.
 
-Defense in depth is still good practice though. For example, if an agent processes a malicious file that instructs it to send customer data to an external server, network controls can block that request entirely.
+Defense in depth is still good practice.
 
 ## Built-in security features
 

@@ -96,7 +96,7 @@ Pick a style with the command, a menu, or a settings file. The command and both 
 
   The command also works in [non-interactive mode](https://code.claude.com/docs/en/headless.md) and Agent SDK sessions, and from the mobile app or web via [Remote Control](https://code.claude.com/docs/en/remote-control.md#limitations), where you can list and select only [built-in styles](#built-in-output-styles). Requires Claude Code v2.1.269 or later.
 * **Terminal menu**: run `/config` and select **Output style** to pick a style from a menu.
-* **VS Code extension**: open the [command menu](https://code.claude.com/docs/en/vs-code.md#use-the-prompt-box) with `/` and select **Output styles** to pick a style, including your custom styles. Requires Claude Code v2.1.257 or later.
+* **VS Code extension**: open the [command menu](https://code.claude.com/docs/en/vs-code-settings.md#command-menu) with `/` and select **Output styles** to pick a style, including your custom styles. Requires Claude Code v2.1.257 or later.
 * **Desktop app**: set the `outputStyle` field in a settings file, for example `.claude/settings.local.json`, the file the terminal menu writes. When you run `/config` there, Claude Code [opens **Settings > Code** or **Settings > Claude Code**](https://code.claude.com/docs/en/desktop.md#what’s-not-available-in-desktop) rather than a menu.
 
 To set a style without the menu, edit the `outputStyle` field directly in a settings file:
@@ -117,7 +117,7 @@ When you switch styles mid-session, Claude uses the new style starting with your
 
 A custom output style is a Markdown file: frontmatter for metadata, then the instructions for Claude.
 
-In the VS Code extension, you can also create the file from the [**Output styles** menu](https://code.claude.com/docs/en/vs-code.md#use-the-prompt-box) rather than writing it by hand. This requires Claude Code v2.1.261 or later.
+In the VS Code extension, you can also create the file from the [**Output styles** menu](https://code.claude.com/docs/en/vs-code-settings.md#command-menu) rather than writing it yourself. This requires Claude Code v2.1.261 or later.
 
 **1. Create a Markdown file**
 

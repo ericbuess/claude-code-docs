@@ -182,7 +182,7 @@ The CLI and Desktop surfaces share the same computer use engine, with a few diff
 | :- | :- | :- |
 | Platforms | macOS and Windows | macOS only |
 | Enable | Toggle in [Settings](https://code.claude.com/docs/en/desktop.md#enable-computer-use) | Enable `computer-use` in `/mcp` |
-| Personal denied apps list | Configurable in Settings | Not available |
+| Your denied apps | Set under **Denied apps** in [Settings](https://code.claude.com/docs/en/desktop.md#app-permissions) | Uses the Desktop app's list. Requires Claude Code v2.1.339 or later. |
 | Auto-unhide toggle | Optional | Always on |
 | Dispatch integration | Dispatch-spawned sessions can use computer use on Pro, Max, and Ultra plans | Not applicable |
 

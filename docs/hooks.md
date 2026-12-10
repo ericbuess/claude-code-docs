@@ -98,7 +98,13 @@ To see how the event, the matcher, and the handler fit together, consider this `
 > ```bash theme={null}
 > #!/bin/bash
 > # .claude/hooks/block-rm.sh
-> COMMAND=$(jq -r '.tool_input.command')
+>
+> # Deny the tool call if jq can't read the input.
+> # A missing command becomes an empty string, so the script makes no decision.
+> COMMAND=$(jq -er '.tool_input.command // ""') || {
+>   echo '{"hookSpecificOutput": {"hookEventName": "PreToolUse", "permissionDecision": "deny", "permissionDecisionReason": "Hook could not read its input"}}'
+>   exit 0
+> }
 >
 > if echo "$COMMAND" | grep -q 'rm -rf'; then
 >   jq -n '{
@@ -163,7 +169,15 @@ To see how the event, the matcher, and the handler fit together, consider this `
 >
 > ```powershell theme={null}
 > # .claude/hooks/block-rm.ps1
-> $callInput = [Console]::In.ReadToEnd() | ConvertFrom-Json
+>
+> # Deny the tool call if PowerShell can't read the input.
+> $callInput = $null
+> try { $callInput = [Console]::In.ReadToEnd() | ConvertFrom-Json -ErrorAction Stop } catch {}
+> if ($null -eq $callInput) {
+>   '{"hookSpecificOutput": {"hookEventName": "PreToolUse", "permissionDecision": "deny", "permissionDecisionReason": "Hook could not read its input"}}'
+>   exit 0
+> }
+>
 > $command = $callInput.tool_input.command
 >
 > if ($command -match 'rm -rf|Remove-Item.*-Recurse') {
@@ -506,7 +520,7 @@ In addition to the [common fields](#common-fields), HTTP hooks accept these fiel
 
 | Field | Required | Description |
 | :- | :- | :- |
-| `url` | yes | URL to send the POST request to |
+| `url` | yes | URL to send the POST request to. If the [Bash sandbox](https://code.claude.com/docs/en/sandboxing.md) is on, add the URL's host to [`sandbox.network.allowedDomains`](https://code.claude.com/docs/en/settings-reference#sandbox-network-alloweddomains) |
 | `headers` | no | Additional HTTP headers as key-value pairs. Values support environment variable interpolation using `$VAR_NAME` or `${VAR_NAME}` syntax. Only variables listed in `allowedEnvVars` are resolved |
 | `allowedEnvVars` | no | List of environment variable names that may be interpolated into header values. References to unlisted variables are replaced with empty strings. Required for any env var interpolation to work |
 | `onFailure` | no | Whether the action that triggered the hook goes ahead when the hook fails: `"continue"` or `"block"`. See [Block the action when a hook fails](#block-the-action-when-a-hook-fails) for `"block"` and for leaving the field unset. Requires Claude Code v2.1.295 or later |
@@ -857,13 +871,16 @@ Exit code 2 still blocks with most JSON your hook prints:
 * **Other JSON that passes schema validation**: Claude Code still reads the [JSON output](#json-output) fields. Even a `permissionDecision` of `"allow"` doesn't let the action through. On `Elicitation` and `ElicitationResult`, an exit-2 hook's `hookSpecificOutput` is ignored.
 * **JSON that fails schema validation**: the hook still blocks. Claude Code uses your stderr as the blocking reason and records the validation failure in the debug log.
 
-This script blocks `rm` commands by exiting 2 and leaves every other command to the normal permission flow:
+This script exits 2 to block commands that start with `rm` and any input it can't read with `jq`, and leaves every other command to the normal permission flow:
 
 ```bash theme={null}
 #!/bin/bash
 # Reads JSON input from stdin, checks the command
 input=$(cat)
-command=$(jq -r '.tool_input.command' <<<"$input")
+
+# Exit 2 if jq can't read the input.
+# A missing command becomes an empty string, so the script makes no decision.
+command=$(jq -er '.tool_input.command // ""' <<<"$input") || { echo "Blocked: can't read hook input" >&2; exit 2; }
 
 if [[ "$command" == rm* ]]; then
   echo "Blocked: rm commands are not allowed" >&2
@@ -3039,6 +3056,8 @@ When your `Stop` hook returns the following JSON, you see `Stop hook says: Pleas
 }
 ```
 
+When Claude returns [structured output](https://code.claude.com/docs/en/headless.md#get-structured-output) that matches your JSON schema, the turn ends. Your `Stop` hook runs, but it can't keep Claude working.
+
 ### StopFailure
 
 Runs instead of [Stop](#stop) when the turn ends due to an API error. Claude Code ignores the hook's output and exit code, apart from [`terminalSequence`](#emit-terminal-notifications). Use this to log failures, send alerts, or take recovery actions.
@@ -3573,11 +3592,17 @@ Claude Code compares the matcher against the canonical name of the model the ses
 
 When Claude Code can't determine a canonical name for the target, for example a custom model ID that only your [LLM gateway](https://code.claude.com/docs/en/llm-gateway) knows, it runs every PreModelSwitch hook regardless of matcher. A hook that blocks should therefore check `to_model` from its input rather than rely on the matcher alone.
 
-Write the matcher as an exact name, a `|`-separated list such as `claude-opus-4-6|claude-opus-5`, or a regular expression such as `.*opus.*`. This example uses an exact-name matcher and also checks `to_model` from the hook input, so it refuses a switch to Opus 4.6 by exiting with code 2 and lets any other target through:
+Write the matcher in one of these forms:
+
+* An exact name
+* A `|`-separated list such as `claude-opus-4-6|claude-opus-5`
+* A regular expression such as `.*opus.*`
+
+This example uses an exact-name matcher and also checks `to_model` from the hook input, so it refuses a switch to a model ID that contains `opus-4-6` by exiting with code 2:
 
 > [tab] macOS/Linux
 >
-> The command checks `to_model` with `jq`:
+> The command reads `to_model` with `jq` and blocks the switch if `jq` can't read the input:
 >
 > ```json theme={null}
 > {
@@ -3588,7 +3613,7 @@ Write the matcher as an exact name, a `|`-separated list such as `claude-opus-4-
 >         "hooks": [
 >           {
 >             "type": "command",
->             "command": "jq -e '.to_model | test(\"opus-4-6\")' > /dev/null && { echo 'Opus 4.6 is retired for this project. Use a newer model.' >&2; exit 2; }; exit 0"
+>             "command": "TO_MODEL=$(jq -er '.to_model // \"\"') || { echo \"Blocked: can't read hook input\" >&2; exit 2; }; case \"$TO_MODEL\" in *opus-4-6*) echo 'Opus 4.6 is retired for this project. Use a newer model.' >&2; exit 2;; esac"
 >           }
 >         ]
 >       }
@@ -3629,7 +3654,14 @@ Write the matcher as an exact name, a `|`-separated list such as `claude-opus-4-
 > Save this script to `.claude/hooks/block-opus-46.ps1` in your project:
 >
 > ```powershell theme={null}
-> $hookInput = [Console]::In.ReadToEnd() | ConvertFrom-Json
+> # Exit 2 if PowerShell can't read the input.
+> $hookInput = $null
+> try { $hookInput = [Console]::In.ReadToEnd() | ConvertFrom-Json -ErrorAction Stop } catch {}
+> if ($null -eq $hookInput) {
+>   [Console]::Error.WriteLine("Blocked: can't read hook input")
+>   exit 2
+> }
+>
 > if ($hookInput.to_model -match 'opus-4-6') {
 >   [Console]::Error.WriteLine('Opus 4.6 is retired for this project. Use a newer model.')
 >   exit 2
@@ -3904,14 +3936,20 @@ Your hook can also decline in these ways. The server receives the same `decline`
 
 When several hooks match the same request, a decline from one of them overrides an `accept` or `cancel` from another.
 
-This script declines URL-mode requests and leaves form requests to the dialog:
+This script declines URL-mode requests and any request it can't read, and leaves form requests to the dialog:
 
 ```bash theme={null}
 #!/bin/bash
-if [ "$(jq -r '.mode')" = "url" ]; then
+# Exit 2 if jq can't read the input.
+# A missing mode becomes an empty string, so the script leaves the request to the dialog.
+MODE=$(jq -er '.mode // ""') || exit 2
+
+if [ "$MODE" = "url" ]; then
   exit 2
 fi
 ```
+
+Install `jq` before you use this script. Without it, the script declines every request it receives.
 
 Neither the user nor the server sees why your hook declined, because Claude Code doesn't show your stderr or your `reason`.
 

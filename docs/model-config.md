@@ -32,8 +32,8 @@ Use a model alias to select model settings without remembering exact version num
 | **`default`** | With the `--model` flag or `/model` command, reverts to the [runtime default for your account](#default-model-setting) |
 | **`best`** | Uses the same model as `opus` |
 | **`fable`** | Uses the [Fable model for your provider](#fable-alias-resolution) for your hardest and longest-running tasks |
-| **`sonnet`** | Uses the latest Sonnet model for daily coding tasks |
-| **`opus`** | Uses the latest Opus model for complex reasoning tasks |
+| **`sonnet`** | Uses Sonnet, which suits lighter, well-scoped tasks |
+| **`opus`** | Uses Opus, the recommended starting point for most coding and other complex, multi-step work |
 | **`haiku`** | Uses the fast and efficient Haiku model for simple tasks |
 | **`sonnet[1m]`** | Uses Sonnet with a [1 million token context window](https://platform.claude.com/docs/en/build-with-claude/context-windows#context-window-sizes-by-model) for long sessions. No effect when `sonnet` already resolves to Sonnet 5.5 or Sonnet 5 with their native 1M window |
 | **`opus[1m]`** | Uses Opus with a [1 million token context window](https://platform.claude.com/docs/en/build-with-claude/context-windows#context-window-sizes-by-model) for long sessions. No effect when `opus` already resolves to Opus 4.7 or later with its native 1M window |

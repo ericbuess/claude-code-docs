@@ -165,7 +165,7 @@ To prevent registration entirely, set [`disableDeepLinkRegistration`](https://co
 
 ## Open a VS Code tab instead of a terminal
 
-The VS Code extension registers its own handler at `vscode://anthropic.claude-code/open`, which opens a Claude Code editor tab rather than a terminal window. See [Launch a VS Code tab from other tools](https://code.claude.com/docs/en/vs-code.md#launch-a-vs-code-tab-from-other-tools) for that URL's parameters.
+The VS Code extension registers its own handler at `vscode://anthropic.claude-code/open`, which opens a Claude Code editor tab rather than a terminal window. See [Open a Claude Code tab from other tools](https://code.claude.com/docs/en/vs-code-settings.md#launch-a-vs-code-tab-from-other-tools) for that URL's parameters.
 
 ## Open a Claude Desktop session on an SSH connection
 

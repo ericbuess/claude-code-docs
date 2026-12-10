@@ -83,7 +83,7 @@ Ask Claude to revise the page, or let a long-running task republish as it makes 
 Add a per-region breakdown below the summary chart and republish.
 ```
 
-To update an artifact from a different session, give Claude its URL, or attach it with [`/artifacts`](#find-an-artifact-again). Without either, a new session creates a new artifact instead of updating one.
+To update an artifact from a different session, give Claude its URL, or attach it with [`/artifacts`](#find-an-artifact-again).
 
 ```text wrap theme={null}
 Update https://claude.ai/code/artifact/5fbea6f3-... with today's numbers.
