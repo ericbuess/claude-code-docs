@@ -1,3 +1,11 @@
+---
+agent:
+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
+  endpoint: https://code.claude.com/docs/.well-known/search?q={query}
+  method: GET
+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
+---
+
 > ## Documentation Index
 > Fetch the complete documentation index at: https://code.claude.com/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
@@ -43,7 +51,7 @@ Save the file as `managed-settings.json` in the system directory for the operati
 
 **3. Confirm the policy applied**
 
-On one machine, run `/status` inside Claude Code. The `Setting sources` line shows `Enterprise managed settings (file)`. Roll out to the rest of the fleet after that; [Check that a policy is in force](#check-that-a-policy-is-in-force) covers what to look at when the line is missing.
+On one machine, run `/status` inside Claude Code. The `Setting sources` line shows `Enterprise managed settings (file)`. Roll out to the rest of the fleet after that. [Check that a policy is in force](#check-that-a-policy-is-in-force) covers what to look at when the line doesn't show `Enterprise managed settings (file)`.
 
 ## Choose a delivery mechanism
 
@@ -325,17 +333,10 @@ On the developer's machine, run `/status` inside Claude Code and read the `Setti
 
 These `/status` lines name a managed source that reached the machine and that Claude Code didn't select:
 
-* `Skipped sources`: a higher-priority source overrode it. Requires Claude Code v2.1.242 or later
+* `Skipped sources`: Claude Code selected another source. [How Claude Code combines managed sources](#how-claude-code-combines-managed-sources) gives the order. Requires Claude Code v2.1.242 or later.
 * `Partly applied sources`: the developer is signed in to an Enterprise Admin Console organization, and some of the source's settings [apply alongside the organization's](https://claude.com/docs/third-party/claude-desktop/admin-console-claude-code#which-settings-take-priority). Requires Claude Code v2.1.336 or later
 
-When the policy isn't applying, the `Setting sources` line tells you which of two problems you have:
-
-* **The line is missing**: Claude Code found no managed source that delivers a policy key.
-
-  If you deployed a managed settings file, check that it sits at the path for the OS and that it contains a [policy key](#how-claude-code-combines-managed-sources) rather than only the control keys. A file that isn't valid JSON doesn't produce this state; Claude Code [refuses to start](#find-entries-claude-code-dropped) instead.
-
-  When you deployed through server-managed settings instead, run `claude doctor`, which reports the [fetch outcome](https://code.claude.com/docs/en/server-managed-settings.md#verify-settings-delivery).
-* **The line names a source other than the one you deployed**: if `Skipped sources` names yours, a higher-priority source is present. [How Claude Code combines managed sources](#how-claude-code-combines-managed-sources) gives the order.
+On v2.1.242 or later, if no `/status` line names your managed settings file or MDM policy, check that it sits at [the location for the OS](#where-each-mechanism-stores-the-policy). Also check that it contains a [policy key](#how-claude-code-combines-managed-sources) rather than only the control keys. If no line names your server-managed settings, run `claude doctor`, which reports the [fetch outcome](https://code.claude.com/docs/en/server-managed-settings.md#verify-settings-delivery).
 
 ### Find entries Claude Code dropped
 

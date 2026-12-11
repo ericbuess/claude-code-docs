@@ -1,3 +1,11 @@
+---
+agent:
+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
+  endpoint: https://code.claude.com/docs/.well-known/search?q={query}
+  method: GET
+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
+---
+
 > ## Documentation Index
 > Fetch the complete documentation index at: https://code.claude.com/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
@@ -10,11 +18,10 @@ A deep link is a `claude-cli://` URL that opens Claude Code in a new terminal wi
 
 The prompt is populated but not sent until you press Enter. To make links open on a machine, first send a prompt in an interactive Claude Code session there, so that Claude Code [registers its `claude-cli://` handler](#registration-and-supported-platforms).
 
-Because a deep link is a URL, you can put one anywhere a link can go:
+You can put a deep link anywhere that allows custom URL schemes, for example:
 
 * An incident runbook step that opens the affected service's repo with a diagnostic prompt
 * A monitoring alert or dashboard that links to an investigation prompt for a specific metric
-* A README or wiki page that opens the project with an onboarding prompt
 * A CI failure notification that pre-fills the failing job's name
 
 This page covers how to [build a link](#build-a-link), [embed one in a runbook or trigger it from the shell](#examples), and [manage or disable handler registration](#registration-and-supported-platforms) on each platform.

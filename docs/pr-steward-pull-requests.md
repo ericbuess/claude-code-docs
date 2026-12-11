@@ -1,3 +1,11 @@
+---
+agent:
+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
+  endpoint: https://code.claude.com/docs/.well-known/search?q={query}
+  method: GET
+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
+---
+
 > ## Documentation Index
 > Fetch the complete documentation index at: https://code.claude.com/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
@@ -122,26 +130,26 @@ Use the toggles in your settings to choose what PR Steward works on. A repositor
 2. For **How much should Steward do on its own?**, select [**Customize**](#turn-off-or-limit-pr-steward-on-all-your-pull-requests)
 3. Turn off the toggle for each thing that you don't want PR Steward to do. Each toggle is on until you turn it off:
    * **Failing CI and merge conflicts**
-   * **Issues found by Code Review and other review bots**
-   * **Comments from human reviewers**
-     * **Reply to reviewers and resolve their threads**, which needs **Comments from human reviewers** on
-   * **Include my draft PRs**
+   * **Findings from Code Review and other review bots**
+   * **Reviewer comments**
+     * **Reply and resolve threads**, which needs **Reviewer comments** on
+   * **Include your draft PRs**
 
 With **Customize** selected, the settings look like this:
 
-![PR Steward settings with Customize selected, showing switches for failing CI and merge conflicts, review bot issues, human reviewer comments, replies to reviewers, and draft PRs, and a menu for updating from the base branch.](https://mintcdn.com/claude-code/sMH7RDpTvyWlAkrg/images/pr-steward-customize.png?fit=max\&auto=format\&n=sMH7RDpTvyWlAkrg\&q=85\&s=10695821d6e7766ee94cdb5706c1319f)
+![PR Steward settings with Customize selected, showing switches for failing CI and merge conflicts, review bot findings, reviewer comments, replies to reviewers, and draft PRs, and a menu for updating from the base branch.](https://mintcdn.com/claude-code/m8g1GCAfXOC2S2lu/images/pr-steward-customize.png?fit=max\&auto=format\&n=m8g1GCAfXOC2S2lu\&q=85\&s=fdcc3c276c5cfafe0bdc2a7bb3bc3bf6)
 
 > [!NOTE]
 >
 > **Customize** also changes when PR Steward starts: it follows each repository's own setting. If you had **Off** or **Only when tagged** selected before, it can then start by itself.
 
-To have PR Steward work on your drafts in repositories that an Owner set to include drafts, leave the **Include my draft PRs** toggle on. PR Steward also works on your drafts in a repository that an Owner set to **Manual**, when someone asks for it on the draft. To keep PR Steward from starting on your drafts in both cases, turn the toggle off.
+To have PR Steward work on your drafts in repositories that an Owner set to include drafts, leave the **Include your draft PRs** toggle on. PR Steward also works on your drafts in a repository that an Owner set to **Manual**, when someone asks for it on the draft. To keep PR Steward from starting on your drafts in both cases, turn the toggle off.
 
-While **Failing CI and merge conflicts** is on, you can also say when PR Steward merges the base branch into yours. Set **Updating my branch from the base branch** to **Whenever my branch falls behind**, **Only when there is a conflict**, or **Never, I update it myself**.
+While the **Failing CI and merge conflicts** toggle is on, you can also say when PR Steward merges the base branch into yours. Set **Update your branch from the base** to **When it falls behind**, **Only on conflicts**, or **Never**.
 
 ### Save PR Steward instructions for every pull request you open
 
-To give PR Steward the same instructions on every pull request that you open, go to [**PR Steward**](https://claude.ai/settings/claude-code#pr-steward) in **Settings > Code** on claude.ai. Under **My instructions for Steward**, enter up to 1,000 characters.
+To give PR Steward the same instructions on every pull request that you open, go to [**PR Steward**](https://claude.ai/settings/claude-code#pr-steward) in **Settings > Code** on claude.ai. Under **Instructions for Steward**, enter up to 1,000 characters.
 
 These instructions ask PR Steward to keep commits small and let you answer reviewers:
 
@@ -188,7 +196,7 @@ PR Steward also reads instructions from files such as `CLAUDE.md`, `.claude/CLAU
 
 Your settings, the repository's file, and your comments can disagree. PR Steward settles that this way:
 
-* **Whether PR Steward starts**: [the option that you select](#turn-off-or-limit-pr-steward-on-all-your-pull-requests) and [**Include my draft PRs**](#choose-what-pr-steward-works-on) are checked before PR Steward reads any instructions
+* **Whether PR Steward starts**: [the option that you select](#turn-off-or-limit-pr-steward-on-all-your-pull-requests) and [**Include your draft PRs**](#choose-what-pr-steward-works-on) are checked before PR Steward reads any instructions
 * **What PR Steward does after it starts**: where your own settings and the repository's [`.claude/skills/steward/SKILL.md`](#save-pr-steward-instructions-for-everyone-in-a-repository) disagree, that file applies. Your comments on the pull request override your own settings there, and a comment that asks PR Steward to stop or hold off also overrides that file
 
 ## Start or stop PR Steward

@@ -1,3 +1,11 @@
+---
+agent:
+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
+  endpoint: https://code.claude.com/docs/.well-known/search?q={query}
+  method: GET
+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
+---
+
 > ## Documentation Index
 > Fetch the complete documentation index at: https://code.claude.com/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
@@ -494,6 +502,12 @@ You can also delete any of the application-data paths above yourself, apart from
 | `~/.claude/todos/`, `~/.claude/statsig/`, `~/.claude/logs/`, `~/.claude/image-cache/` | Nothing. Legacy directories not written by current versions. |
 
 Don't delete `~/.claude.json`, `~/.claude/settings.json`, or `~/.claude/plugins/`: those hold your account details, preferences, and installed plugins.
+
+#### Finish a failed `claude purge`
+
+If `claude purge` prints `Couldn't delete`, fix the cause or follow the instructions shown for each listed item. Then run the same command again, adding the project's path if you picked the project from the interactive list.
+
+If the failed purge ran on a version before v2.1.339, also manually delete any paths in its `Couldn't delete` list that are inside `~/.claude/projects/`, `~/.claude/tasks/`, `~/.claude/debug/`, or `~/.claude/file-history/`.
 
 ## Related resources
 

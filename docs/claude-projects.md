@@ -1,3 +1,11 @@
+---
+agent:
+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
+  endpoint: https://code.claude.com/docs/.well-known/search?q={query}
+  method: GET
+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
+---
+
 > ## Documentation Index
 > Fetch the complete documentation index at: https://code.claude.com/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
@@ -456,7 +464,7 @@ Go to [**Organization settings > Capabilities**](https://claude.ai/admin-setting
 
 Go to [**Organization settings > Projects**](https://claude.ai/admin-settings/projects) and turn on the **Project coordinator** setting. [Project coordinator](#how-a-project-is-organized) is the role Claude takes in a project.
 
-![The Projects page of organization settings, showing the Project coordinator setting marked Beta with its toggle turned on.](https://mintcdn.com/claude-code/L16X4BRRR8wh6IgM/images/projects-admin-coordinator-light.png?fit=max\&auto=format\&n=L16X4BRRR8wh6IgM\&q=85\&s=76c1761add8f61e59437226fbc1fc992)
+![The Projects page of organization settings, showing the Project coordinator setting marked Beta with its toggle turned on.](https://mintcdn.com/claude-code/m8g1GCAfXOC2S2lu/images/projects-admin-coordinator-light.png?fit=max\&auto=format\&n=m8g1GCAfXOC2S2lu\&q=85\&s=88b5f523430e9211c50926447a6bb5c1)
 
 To confirm Projects are on, go to [claude.ai/code/projects/browse](https://claude.ai/code/projects/browse) and check that it has a **New project** button.
 

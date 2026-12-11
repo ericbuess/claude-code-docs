@@ -1,3 +1,11 @@
+---
+agent:
+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
+  endpoint: https://code.claude.com/docs/.well-known/search?q={query}
+  method: GET
+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
+---
+
 > ## Documentation Index
 > Fetch the complete documentation index at: https://code.claude.com/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
@@ -27,7 +35,7 @@ Check whether your pull request is one that PR Steward skips:
 
 | Cause | What to do |
 | :- | :- |
-| The pull request is a draft | Mark it ready for review. For work on drafts, see [**Include my draft PRs**](https://code.claude.com/docs/en/pr-steward-pull-requests.md#choose-what-pr-steward-works-on) |
+| The pull request is a draft | Mark it ready for review. For work on drafts, see [**Include your draft PRs**](https://code.claude.com/docs/en/pr-steward-pull-requests.md#choose-what-pr-steward-works-on) |
 | The pull request comes from a fork, a bot opened it, or its author lacks write access to the repository | Fix failing checks and answer review comments yourself |
 | The description contains `<!-- claude-pr-steward-disable -->` | Remove the marker from the description, then comment `@claude steward` |
 | Another Claude session in your Claude organization is already watching the pull request, for example a cloud session with [auto-fix](https://code.claude.com/docs/en/claude-code-on-the-web.md#auto-fix-pull-requests) on | Turn off auto-fix in that session, then comment `@claude steward` again |

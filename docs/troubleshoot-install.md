@@ -1,3 +1,11 @@
+---
+agent:
+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
+  endpoint: https://code.claude.com/docs/.well-known/search?q={query}
+  method: GET
+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
+---
+
 > ## Documentation Index
 > Fetch the complete documentation index at: https://code.claude.com/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
@@ -1183,27 +1191,7 @@ To get access:
 
 ### This organization has been disabled with an active subscription
 
-If you see `API Error: 400 ... "This organization has been disabled"` despite having an active Claude subscription, an `ANTHROPIC_API_KEY` environment variable is overriding your subscription. This commonly happens when an old API key from a previous employer or project is still set in your shell profile.
-
-When `ANTHROPIC_API_KEY` is present and you have approved it, Claude Code uses that key instead of your subscription's OAuth credentials. In non-interactive mode with the `-p` flag, the key is always used when present. See [authentication precedence](https://code.claude.com/docs/en/authentication.md#authentication-precedence) for the full resolution order.
-
-To use your subscription instead, unset the environment variable and remove it from your shell profile:
-
-> [tab] macOS/Linux
->
-> ```bash theme={null}
-> unset ANTHROPIC_API_KEY
-> claude
-> ```
-
-> [tab] Windows PowerShell
->
-> ```powershell theme={null}
-> Remove-Item Env:ANTHROPIC_API_KEY
-> claude
-> ```
-
-Check `~/.zshrc`, `~/.bashrc`, or `~/.profile` for `export ANTHROPIC_API_KEY=...` lines and remove them to make the change permanent. On Windows, check your PowerShell profile at `$PROFILE` and your User environment variables for `ANTHROPIC_API_KEY`. Run `/status` inside Claude Code to confirm which authentication method is active.
+The API rejected the request because the credential Claude Code sent belongs to a disabled organization. That credential can be an API key that overrides your subscription login. To find and replace it, see [This organization has been disabled](https://code.claude.com/docs/en/errors.md#this-organization-has-been-disabled) in the error reference.
 
 ### OAuth login fails in WSL2, SSH, or containers
 

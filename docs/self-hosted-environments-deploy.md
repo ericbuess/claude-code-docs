@@ -1,3 +1,11 @@
+---
+agent:
+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
+  endpoint: https://code.claude.com/docs/.well-known/search?q={query}
+  method: GET
+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
+---
+
 > ## Documentation Index
 > Fetch the complete documentation index at: https://code.claude.com/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
@@ -1056,7 +1064,7 @@ When the runner has exited right after starting several times in a row, stop and
 * **The combination of flags**: the [Anthropic git proxy](#use-the-anthropic-git-proxy) requires `--capacity 1`. The recipes on this page use a higher capacity, so lower it when you add the proxy to one of them.
 * **What the service's environment can reach**: if the runner starts by hand and fails under your supervisor, compare the user, the home directory, the `PATH`, and the memory limit. `--configure-git` and the Anthropic git proxy need git on the `PATH` and a writable `~/.gitconfig`.
 * **The environment secret**: if you revoked the secret or mistyped it, the runner prints a line that contains `RegisterRunner auth failed`.
-* **The environment's Activity tab**: open the environment and select **Activity**. If new runners keep appearing there and none picks up work, your supervisor is restarting the runner.
+* **The environment's Activity tab**: open the environment on the [**Cloud environments** page](https://claude.ai/admin-settings/cloud-environments), select **Activity**, then select the **Runners** view. If new runners keep appearing there and none picks up work, your supervisor is restarting the runner.
 
 For guided diagnosis on the runner host, run the [doctor subcommand](#troubleshooting).
 
@@ -1096,6 +1104,70 @@ If the log has none of these lines, or the proxy's log shows nothing wrong, [rep
 #### Stop the session from trying again
 
 The session keeps the message pending, and a runner that can serve the session's owner picks the session up again. Until you change the proxy, the session waits the same way each time. To stop that, archive the session in claude.ai/code.
+
+### Check whether auto mode's server-side review reaches your sessions
+
+To see whether [server-side classifier review](https://code.claude.com/docs/en/permission-modes.md#server-side-classifier-review) reaches the sessions on your runners, run a test session and read the runner's log. Requires Claude Code v2.1.341 or later on the runner and in the session.
+
+Without the review, a session in auto mode can stop to ask for approval, have actions denied, or fall back to classifier requests that [some accounts are billed for](https://code.claude.com/docs/en/auto-mode-classifier-billing.md).
+
+**1. Start a test runner**
+
+Start one runner yourself as the only runner in a [test environment](https://code.claude.com/docs/en/self-hosted-environments-quickstart.md#set-up-an-environment-and-runner). Set it up like the runners in your fleet.
+
+**2. Start a session in auto mode**
+
+At claude.ai/code, start a session in that test environment and select **Auto** in the mode dropdown.
+
+**3. Run a command that writes a file**
+
+Ask Claude to run a shell command that writes a file, such as `touch /tmp/auto-mode-check`.
+
+**4. Search the runner's log**
+
+Search the runner's stdout or [`--log-file`](https://code.claude.com/docs/en/self-hosted-environments-reference#runner-cli-flags) file for `auto mode server check`. To find your session's lines, take the ID from the session's claude.ai/code URL and replace its `session_` prefix with `cse_`.
+
+If each matching line for the session ends in `on`, as this example does, the session reports that the review reached it:
+
+```text theme={null}
+[runner:session] <session-id> auto mode server check, as the session reports it: on
+```
+
+If Anthropic hasn't turned the review on for your [Claude Tag](https://claude.com/docs/claude-tag/overview) sessions, they can go without it and show `off reason=anthropic` or `off reason=set_by_server`.
+
+The wording of the `auto mode server check` line can change in any release.
+
+#### If the `auto mode server check` line says `off`
+
+A line that ends `off reason=<reason>` means that at least one model request in the session went without the review.
+
+When the fix is to remove a variable, remove it on the test runner first. Then restart that runner and test again in a new session.
+
+This table lists what to do for each reason:
+
+| Reason | What to do |
+| :- | :- |
+| `network_or_provider` | Have your proxy or gateway [pass the review request and results through](https://code.claude.com/docs/en/auto-mode-classifier-billing.md#make-the-session-eligible). With no proxy or gateway in the path, [report an issue](#report-an-issue) to confirm whether your provider and region have the review. |
+| `variable_off` | If you turned off [`CLAUDE_CODE_AUTO_MODE_SERVER`](https://code.claude.com/docs/en/env-vars) because of a proxy or gateway, first have the proxy or gateway [pass the review through](https://code.claude.com/docs/en/auto-mode-classifier-billing.md#make-the-session-eligible). Then remove the variable where it's set, such as your [wrapper script](https://code.claude.com/docs/en/self-hosted-environments-configuration.md#wrapper-scripts), the runner's environment variables, or the [`env` setting](https://code.claude.com/docs/en/settings-reference#env). |
+| `betas_off` | Once your proxy or gateway accepts beta features, remove [`CLAUDE_CODE_DISABLE_EXPERIMENTAL_BETAS`](https://code.claude.com/docs/en/llm-gateway-protocol#disable-pre-release-capabilities) where it's set. If the variable isn't set, [report an issue](#report-an-issue). |
+| `anthropic`, `set_by_server`, `rules_too_large`, or any other reason | If Anthropic hasn't turned the review on for your Claude Tag sessions and one shows `anthropic` or `set_by_server`, leave your setup as it is. Otherwise, test again later, and report an issue with the session's ID if the reason repeats. |
+
+#### If the runner's log has no `auto mode server check` line
+
+If the runner's log has no `auto mode server check` line for the session, the test is inconclusive. To find the cause, check the session, your proxy or gateway, your wrapper script, and the runner's warnings:
+
+1. Confirm that the session ran the command in auto mode on Claude Code v2.1.341 or later.
+
+2. If the turn failed before the command ran, check whether your proxy or gateway rejects model requests that ask for the review. If it does, have it [pass the review request and results through](https://code.claude.com/docs/en/auto-mode-classifier-billing.md#make-the-session-eligible). A rejection can fail the turn without a warning in the runner's log.
+
+3. Confirm that any wrapper script [keeps file descriptor 3 attached](https://code.claude.com/docs/en/self-hosted-environments-configuration.md#keep-stdin-and-file-descriptor-3-attached).
+
+4. Search the log since the runner last started for these `[runner:warn]` lines, and follow the advice they print:
+
+   * **`auto mode's server-side safety check`**: a model request that asked for the review failed or came back without it
+   * **`Claude Code started without`**: your wrapper script or [`command` hook](https://code.claude.com/docs/en/self-hosted-environments-configuration#command) dropped a variable or file descriptor that the runner passes, or started an older Claude Code. This line can appear under an earlier session's ID.
+
+5. If none of these checks finds the cause, [report an issue](#report-an-issue) and include the session's ID.
 
 ## What's next
 

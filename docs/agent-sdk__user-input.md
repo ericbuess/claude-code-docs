@@ -1,3 +1,11 @@
+---
+agent:
+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
+  endpoint: https://code.claude.com/docs/.well-known/search?q={query}
+  method: GET
+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
+---
+
 > ## Documentation Index
 > Fetch the complete documentation index at: https://code.claude.com/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
@@ -280,7 +288,7 @@ The `ask_user` and `askUser` helpers in the following snippets stand in for your
 >     // User approved, but scope all commands to sandbox
 >     const sandboxedInput = {
 >       ...input,
->       command: input.command.replace("/tmp", "/tmp/sandbox")
+>       command: (input.command as string).replace(/\/tmp/g, "/tmp/sandbox")
 >     };
 >     return { behavior: "allow", updatedInput: sandboxedInput };
 >   }

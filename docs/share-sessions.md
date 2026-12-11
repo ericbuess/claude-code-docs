@@ -1,3 +1,11 @@
+---
+agent:
+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
+  endpoint: https://code.claude.com/docs/.well-known/search?q={query}
+  method: GET
+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
+---
+
 > ## Documentation Index
 > Fetch the complete documentation index at: https://code.claude.com/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
@@ -26,7 +34,7 @@ When you share a cloud or Remote Control session, recipients see the conversatio
 
 Your display name appears on the shared session. On a Max, Ultra, or Pro plan, you can [hide it](#share-from-a-max-or-pro-account).
 
-A recipient's view doesn't update in real time. When they reload the page or open the link again, they see messages added to the session after you shared, until you [stop sharing](#stop-sharing-a-session).
+Recipients also see messages added to the session after you shared, until you [stop sharing](#stop-sharing-a-session).
 
 ### What recipients see in a Remote Control session
 

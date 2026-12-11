@@ -1,3 +1,11 @@
+---
+agent:
+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
+  endpoint: https://code.claude.com/docs/.well-known/search?q={query}
+  method: GET
+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
+---
+
 > ## Documentation Index
 > Fetch the complete documentation index at: https://code.claude.com/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
@@ -186,7 +194,7 @@ Follow this order:
 3. **Turn Approvals off**: [choose how](#ways-to-turn-off-approvals), by the scope that you want.
 4. **Dismiss Claude's reviews**: on open pull requests that Claude approved, dismiss that review in GitHub.
 
-To keep Approvals on and stop the check from blocking, first stop requiring it on branches other than the default branch. Then put `mode: observe` in every policy file. The check then [normally stops blocking](https://code.claude.com/docs/en/approvals-pull-requests.md#approvals-in-observe-mode), and classifiers still run and bill.
+To keep Approvals on and stop the check from blocking, first stop requiring it on branches other than the default branch. Then put `mode: observe` in every policy file in the repository. If you have an [organization policy](https://code.claude.com/docs/en/approvals-policy.md#organization-policy), exclude the repository from it: in the policy's config repository, add `"!org:<repository>/**"` to the `paths` of every organization rule. The check then [normally stops blocking](https://code.claude.com/docs/en/approvals-pull-requests.md#approvals-in-observe-mode), and classifiers still run and bill.
 
 ### Ways to turn off Approvals
 
@@ -194,7 +202,7 @@ The following table shows how to turn off Approvals for a repository or an organ
 
 | Scope | How to turn off Approvals |
 | :- | :- |
-| One repository, without an Owner | Delete every policy file from the default branch |
+| One repository, without an Owner | Delete every policy file from the default branch. If you have an [organization policy](https://code.claude.com/docs/en/approvals-policy.md#organization-policy), also add `"!org:<repository>/**"` to the `paths` of each of its rules, in its config repository |
 | A GitHub organization, or a repository whose **Edit** dialog shows **Claude Approvals** | With an [Owner role](https://code.claude.com/docs/en/server-managed-settings.md#access-control), go to [**Organization settings > Claude Ship**](https://claude.ai/admin-settings/claude-ship), click **Edit** on its row, and turn off **Claude Approvals** |
 | The whole Claude organization | With an Owner role, go to [**Organization settings > Claude Ship**](https://claude.ai/admin-settings/claude-ship) and click **Block globally** in the **Approve** row. To turn it back on, click **Allow policy files** in the same row |
 

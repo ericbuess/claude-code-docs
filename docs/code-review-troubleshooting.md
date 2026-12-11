@@ -1,3 +1,11 @@
+---
+agent:
+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
+  endpoint: https://code.claude.com/docs/.well-known/search?q={query}
+  method: GET
+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
+---
+
 > ## Documentation Index
 > Fetch the complete documentation index at: https://code.claude.com/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
@@ -47,9 +55,9 @@ When your organization's budget can't cover a review, Code Review skips the revi
 
 The comment's wording tells you why the review was skipped:
 
-* **"has reached its monthly code review spending cap"**: the [monthly spend limit for Code Review](https://code.claude.com/docs/en/code-review-costs.md#limit-your-spend) was reached. Reviews resume at the start of the next billing period. To get them sooner, ask an admin to raise the limit.
-* **"has no extra usage available to pay for this review"**: your organization's [usage credits](https://support.claude.com/en/articles/12429409-extra-usage-for-paid-claude-plans) balance is empty, or its overall monthly spend limit was reached. Ask an admin to [add usage credits or raise that limit](https://code.claude.com/docs/en/code-review-costs.md#limit-your-spend).
-* **"is too low to start another review"**: what's left of the budget or balance is less than the expected cost of one review. Ask an admin to [raise the limit or add usage credits](https://code.claude.com/docs/en/code-review-costs.md#limit-your-spend).
+* **"has reached its monthly code review spending cap"**: the [monthly spend limit for Code Review](https://code.claude.com/docs/en/code-review-costs.md#limit-your-spend) was reached. Reviews resume at the start of the next billing period. To get them sooner, ask an Owner to raise the limit.
+* **"has no extra usage available to pay for this review"**: your organization's [usage credits](https://support.claude.com/en/articles/12429409-extra-usage-for-paid-claude-plans) balance is empty, or its overall monthly spend limit was reached. Ask an Owner to [add usage credits or raise that limit](https://code.claude.com/docs/en/code-review-costs.md#limit-your-spend).
+* **"is too low to start another review"**: what's left of the budget or balance is less than the expected cost of one review. Ask an Owner to [raise the limit or add usage credits](https://code.claude.com/docs/en/code-review-costs.md#limit-your-spend).
 
 After the budget is restored, comment `@claude review` on the pull request to get the review that was skipped. The [conditions for comment commands](https://code.claude.com/docs/en/code-review-pull-requests.md#comment-commands) apply, so the commenter needs write access.
 

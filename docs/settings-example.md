@@ -1,3 +1,11 @@
+---
+agent:
+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
+  endpoint: https://code.claude.com/docs/.well-known/search?q={query}
+  method: GET
+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
+---
+
 > ## Documentation Index
 > Fetch the complete documentation index at: https://code.claude.com/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
@@ -98,7 +106,7 @@ One team's shared settings, committed to the repository so everyone who clones i
 * **Telemetry goes in managed or personal settings.** Claude Code ignores the [OpenTelemetry exporter variables](https://code.claude.com/docs/en/settings-reference.md#variables-claude-code-ignores-in-env) in a repository's settings files, apart from some values that turn telemetry off. Set them in [managed settings](https://code.claude.com/docs/en/monitoring-usage.md#administrator-configuration) for your organization, or in each person's `~/.claude/settings.json`.
 * **Allow rules wait for trust.** Allow rules and `extraKnownMarketplaces` entries take effect after each person [trusts this folder itself](https://code.claude.com/docs/en/permissions.md#project-allow-rules-and-workspace-trust), not only a parent folder; deny and ask rules apply in every session, trusted or not.
 * **The hook is a script in the repo.** This file's hook runs `.claude/hooks/block-rm.sh`; [How a hook resolves](https://code.claude.com/docs/en/hooks.md#how-a-hook-resolves) walks through writing it.
-* **Rules match the command and path as written.** `Bash(git push *)` doesn't match [`git -C . push`](https://code.claude.com/docs/en/permissions#bash-rule-limits). Outside the sandbox, some Bash commands [can still read a file that a `Read` deny rule covers](https://code.claude.com/docs/en/permissions#what-read-and-edit-rules-cover), such as `grep -r` run from the directory that holds the file.
+* **Rules match the command and path as written.** `Bash(git push *)` doesn't match [`git -C . push`](https://code.claude.com/docs/en/permissions#bash-rule-limits). Some Bash commands [can still read a file that a `Read` deny rule covers](https://code.claude.com/docs/en/permissions#what-read-and-edit-rules-cover), such as `grep -r` run from the directory that contains the file.
 
 > [tab] Copyable settings file
 >
@@ -349,7 +357,7 @@ Administrators deploy a file like this as `managed-settings.json`, or the same J
 >       "repo": "acme-corp/approved-plugins"
 >     }
 >   ],
->   // Sandbox every command Claude runs, refuse to start if the sandbox can't be
+>   // Turn on the sandbox, refuse to start if it can't be
 >   // set up, and never let a blocked command retry outside the sandbox; network
 >   // limited to npm and GitHub, and users can't add domains
 >   "sandbox": {

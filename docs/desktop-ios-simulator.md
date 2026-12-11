@@ -1,3 +1,11 @@
+---
+agent:
+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
+  endpoint: https://code.claude.com/docs/.well-known/search?q={query}
+  method: GET
+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
+---
+
 > ## Documentation Index
 > Fetch the complete documentation index at: https://code.claude.com/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
@@ -118,15 +126,16 @@ Claude asks for your consent before it controls a device, while building or laun
 
 ### Allow a device the first time
 
-The first time Claude uses a simulator, the desktop app asks you to allow it. The consent covers controlling that device and taking screenshots of it, and you give it once per device rather than once per session. Claude's screenshots of the device are sent to Anthropic and kept under your normal conversation retention settings, so don't sign in to real accounts on a device Claude uses.
+The first time Claude uses a simulator, the desktop app asks you to allow it. The consent covers controlling that device and taking screenshots of it. Claude's screenshots of the device are sent to Anthropic and kept under your normal conversation retention settings, so don't sign in to real accounts on a device Claude uses.
 
 After you allow a device, Claude's actions on it, such as tapping, typing, and taking screenshots, run without prompts, but you approve launching the app as your [permission mode](#actions-that-follow-your-permission-mode) requires.
 
-If you decline Claude's request, the device doesn't attach and Desktop doesn't boot it. To use the device yourself:
+### Use a device without giving Claude access
 
-1. Click **Attach simulator** in the pane.
-2. Click **Continue** on the permission screen.
-3. Click **Cancel** in the dialog that follows.
+To use a device yourself without giving Claude access, click **Attach simulator** in the simulator pane. On the permission screen that opens, your next step depends on which button you see:
+
+* If you see the **Always allow** button, click **Cancel** beside it.
+* If you see the **Continue** button, click it, then click **Cancel** in the dialog that follows.
 
 The device attaches and works for your own taps, and Claude's access stays off. After that, to give Claude access, click **Let Claude use it** in the pane.
 
