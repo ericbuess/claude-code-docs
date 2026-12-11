@@ -384,14 +384,14 @@ With `--output-format stream-json`, denials appear as `permission_denied` system
 
 ### Create a commit
 
-This example reviews staged changes and creates a commit with an appropriate message:
+This example commits your staged changes with only a `git commit` rule in the `--allowedTools` flag, because Claude can run the [read-only command](https://code.claude.com/docs/en/permissions.md#read-only-commands) `git diff --staged` without one:
 
 ```bash theme={null}
 claude -p "Look at my staged changes and create an appropriate commit" \
-  --allowedTools "Bash(git diff *),Bash(git log *),Bash(git status *),Bash(git commit *)"
+  --allowedTools "Bash(git commit *)"
 ```
 
-The `--allowedTools` flag uses [permission rule syntax](https://code.claude.com/docs/en/settings-reference.md#permission-rule-syntax). With the trailing ` *`, `Bash(git diff *)` matches `git diff` with or without arguments. The space before `*` is important: without it, `Bash(git diff*)` would also match `git diff-index`.
+The `--allowedTools` flag uses [permission rule syntax](https://code.claude.com/docs/en/settings-reference.md#permission-rule-syntax). With the trailing ` *`, `Bash(git commit *)` matches `git commit` with or without arguments. The space before `*` is important: without it, `Bash(git commit*)` would also match `git commit-tree`.
 
 > [!NOTE]
 >

@@ -746,7 +746,7 @@ Claude's reply can leave out anything on the page that Claude didn't ask about. 
 
 ### Find out why WebFetch is unavailable
 
-If Claude can't fetch any page, run `/status` in the session and check the `Organization configuration` and `Organization policy` lines:
+If Claude can't fetch any page, run `/status` in a terminal or VS Code session and check the `Organization configuration` and `Organization policy` lines:
 
 * **`Organization configuration` lists `HIPAA`**: WebFetch is off. See [What developers see in Claude Code](https://code.claude.com/docs/en/hipaa-setup.md#what-developers-see-in-claude-code).
 * **`Organization policy` reports that the policy didn't load and names web fetch**: follow any fix the line names. WebFetch becomes available again without a restart once a policy that allows it loads.

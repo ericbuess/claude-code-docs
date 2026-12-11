@@ -455,7 +455,7 @@ for await (const message of query({
       includeGitInstructions: false,
       attribution: { commit: "", pr: "" }
     },
-    allowedTools: ["Bash(git *)"]
+    allowedTools: ["Bash(git commit *)"]
   }
 })) {
   if (message.type === "result") console.log(message.subtype);
@@ -477,7 +477,7 @@ async def main():
                 "append": "Write commit messages as: <ticket id>: <summary>. Add no trailers.",
             },
             settings='{"includeGitInstructions": false, "attribution": {"commit": "", "pr": ""}}',
-            allowed_tools=["Bash(git *)"],
+            allowed_tools=["Bash(git commit *)"],
         ),
     ):
         print(message)
@@ -485,6 +485,8 @@ async def main():
 
 asyncio.run(main())
 ```
+
+Claude can run `git diff --staged` without an `allowedTools` or `allowed_tools` entry, because it's a [read-only command](https://code.claude.com/docs/en/permissions.md#read-only-commands).
 
 To confirm the change, run the example in a repository with staged changes and check the new commit with `git log -1`. The message ends without a `Co-Authored-By` trailer.
 

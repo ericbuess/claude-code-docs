@@ -80,7 +80,10 @@ If the chat panel still doesn't load, run **Claude Code: Show Logs** from the Co
 An unexpected request to sign in has a different fix in each of these cases:
 
 * **You see `Not logged in · Please run /login`**: sign in on the screen that opens automatically. If no screen opens, run **Developer: Reload Window** from the Command Palette.
-* **You set `ANTHROPIC_API_KEY` in your shell**: quit VS Code and start it from that shell with `code .` so it inherits the variable, or sign in with your Claude account.
+* **You set `ANTHROPIC_API_KEY` in your shell**: sign in with your Claude account. To use the key instead, follow these steps:
+  1. Install the [standalone CLI](https://code.claude.com/docs/en/setup.md).
+  2. Run `claude` in that shell and [approve the key](https://code.claude.com/docs/en/authentication.md#authentication-precedence).
+  3. Quit VS Code and start it from that shell with `code .` so it inherits the variable.
 
 ### Claude doesn't respond
 
@@ -175,7 +178,7 @@ If `Ctrl+J` still adds a line, run **Claude Code: Show Logs**. If the log includ
 
 If your network's proxy inspects TLS traffic, [voice dictation](https://code.claude.com/docs/en/voice-dictation.md) and the [**Cloud** tab](https://code.claude.com/docs/en/vs-code-guide.md#resume-cloud-sessions-from-claude-ai) can fail until Claude Code trusts the proxy's certificate. You see messages such as these:
 
-* **Dictation**: `Dictation error: Couldn’t connect to the speech service`, or `Dictation error: WebSocket error:` on earlier versions. To confirm the cause, run **Claude Code: Show Logs** from the Command Palette. Check the newest `Speech-to-text error` line for a certificate error such as `unable to get local issuer certificate`.
+* **Dictation**: `Dictation error: Couldn’t connect to the speech service`, or `Dictation error: WebSocket error:` on earlier versions. To confirm the cause, run **Claude Code: Show Logs** from the Command Palette. Check the newest `WebSocket error` line for a certificate error such as `unable to get local issuer certificate`.
 * **Cloud tab**: `Couldn’t load cloud sessions`, `Cloud sessions could not be loaded`, or `Cloud sessions could not be read right now`. You might also see `Your organization's policy could not be checked`. Earlier versions show `Remote server is not connected`.
 * **Extension log**, which **Claude Code: Show Logs** opens: `an authority that Claude Code does not trust`
 

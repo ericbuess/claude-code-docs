@@ -174,6 +174,7 @@ Every key below links to its entry. Scope lists the [files](https://code.claude.
 | [`policyHelper.path`](#policyhelper-path) | Name the [helper executable](https://code.claude.com/docs/en/managed-settings.md#compute-the-policy-with-a-helper-program) Claude Code runs | Enterprise and managed settings | Managed |
 | [`policyHelper.refreshIntervalMs`](#policyhelper-refreshintervalms) | Re-run the [helper](https://code.claude.com/docs/en/managed-settings.md#compute-the-policy-with-a-helper-program) in the background on an interval | Enterprise and managed settings | Managed |
 | [`policyHelper.timeoutMs`](#policyhelper-timeoutms) | Set how long Claude Code waits for the [helper](https://code.claude.com/docs/en/managed-settings.md#compute-the-policy-with-a-helper-program) | Enterprise and managed settings | Managed |
+| [`precomputeCompactionEnabled`](#precomputecompactionenabled) | Stop Claude Code from writing the [compaction](https://code.claude.com/docs/en/context-window.md) summary in the background before your context fills up | Memory and context | Any file |
 | [`preferredNotifChannel`](#preferrednotifchannel) | Choose a [terminal bell or desktop notification](https://code.claude.com/docs/en/terminal-config.md#get-a-terminal-bell-or-notification) for task completion | Remote, desktop, and notifications | Any file |
 | [`prefersReducedMotion`](#prefersreducedmotion) | [Reduce or turn off](https://code.claude.com/docs/en/accessibility.md#accessibility-settings) spinner, shimmer, and flash animations | Interface and terminal | Any file |
 | [`prependPlugins`](#prependplugins) | Run your organization's [mods](https://code.claude.com/docs/en/plugins/mods/admin.md) before every mod a user installs | Plugins and skills | User or managed |
@@ -969,12 +970,12 @@ List the tool uses Claude Code approves without asking you. In an MCP rule, `*` 
 * **Default**: unset
 * **Per-session overrides**: `--allowedTools` adds allow rules for one session, and a deny rule from any settings file still blocks a tool it names
 
-This example approves `git diff` and lets Claude Code read your `.zshrc` without asking:
+This example lets Claude Code read your `.zshrc` without asking:
 
 ```json settings.json theme={null}
 {
   "permissions": {
-    "allow": ["Bash(git diff *)", "Read(~/.zshrc)"]
+    "allow": ["Read(~/.zshrc)"]
   }
 }
 ```
@@ -2263,7 +2264,7 @@ Deny sandboxed commands access to hosts outside the allowlist instead of prompti
 * **Scope**: [`User or managed`](#scopes). A repository can't turn it on or off.
 * **Type**: Boolean
   * `true`: Claude Code denies sandboxed commands access to hosts outside the allowlist
-  * `false`: unless another trusted settings file sets `true`, Claude Code decides a host outside the allowlist by permission mode instead of denying it outright: in auto mode it checks the host against the command's [per-command allowed domains](https://code.claude.com/docs/en/sandboxing.md#per-command-allowed-domains-in-auto-mode), in `dontAsk` mode it denies, in `bypassPermissions` mode and in interactive terminal plan-mode sessions where bypass is available it allows, and otherwise it asks you
+  * `false`: Claude Code allows, prompts for, or refuses a host outside the allowlist [by permission mode](https://code.claude.com/docs/en/sandboxing.md#hosts-outside-your-allowed-domains), unless another trusted settings file sets `true`
 * **Default**: `false`
 
 ```json settings.json theme={null}
@@ -2596,7 +2597,7 @@ Idle compaction [compacts](https://code.claude.com/docs/en/context-window.md#wha
 Idle compaction is on by default for conversations that meet all of these conditions:
 
 * **Session**: you're in an interactive terminal session, in the VS Code extension's chat panel, or in the desktop app's Code tab when the session runs on your machine or over SSH
-* **Auto-compaction**: [`autoCompactEnabled`](#autocompactenabled) is on
+* **Auto-compaction**: [`autoCompactEnabled`](#autocompactenabled) is on. In the VS Code chat panel and the desktop app, [`precomputeCompactionEnabled`](#precomputecompactionenabled) isn't set to `false`.
 * **Prompt cache**: the conversation is on the [one-hour prompt cache TTL](https://code.claude.com/docs/en/prompt-caching.md#which-ttl-each-request-gets)
 * **Size**: the conversation's context has reached the token threshold, which you can [change](#change-the-idle-compaction-threshold) from its default of 200,000
 * **Idle time**: about an hour has passed since the last request, and your computer stays awake until then
@@ -2665,6 +2666,24 @@ Claude Code stores plans in `~/.claude/plans` instead of the directory you set i
 
 * **Outside the project root**: the path resolves outside the project root, as `"../plans"` does.
 * **Backslash on macOS, Linux, and WSL**: the resolved path contains a backslash, as the Windows-style `"docs\\plans"` does. Write `"docs/plans"`, which works on Windows too.
+
+### `precomputeCompactionEnabled`
+
+With precompute compaction, Claude Code can summarize your conversation in the background before your context fills up, so that you wait less when [automatic compaction](https://code.claude.com/docs/en/context-window.md#when-your-context-fills-up) runs. Precompute compaction can run on Pro, Max, Ultra, and Team plans, in interactive terminal sessions, in [background sessions](https://code.claude.com/docs/en/agent-view.md), and in the desktop app's [local, SSH, and WSL sessions](https://code.claude.com/docs/en/desktop.md#environment-configuration). It requires [feature-flag fetching](https://code.claude.com/docs/en/env-vars.md#features-that-need-feature-flag-fetching).
+
+Each background summary counts toward your usage. To turn precompute compaction off, set `precomputeCompactionEnabled` to `false`. If you see the **Precompute compaction** row in `/config` in a terminal session, you can turn it off there.
+
+* **Scope**: [`Any file`](#scopes)
+* **Type**: Boolean
+  * `true`: Claude Code can write the summary in the background where precompute compaction is available
+  * `false`: Claude Code writes the summary when the conversation compacts. [Idle compaction](#idlecompaction) also turns off in the VS Code extension's chat panel and the desktop app.
+* **Default**: unset, so precompute compaction is on for Pro, Max, Ultra, and Team plans in the sessions where it's available. From v2.1.219 until v2.1.283, the default was `false`.
+
+```json settings.json theme={null}
+{
+  "precomputeCompactionEnabled": false
+}
+```
 
 ### `skillListingBudgetFraction`
 

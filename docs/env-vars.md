@@ -612,6 +612,7 @@ Claude Code turns some features on through feature flags it fetches from Anthrop
 * A session where you set `CLAUDE_CODE_DISABLE_FEATURE_FLAGS`, `DISABLE_TELEMETRY`, `DO_NOT_TRACK`, or `CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC`; each variable's row in the [variables table](#variables) says which values turn fetching off
 * A session on a [third-party provider](https://code.claude.com/docs/en/third-party-integrations.md), such as Amazon Bedrock, Claude Platform on AWS, Google Cloud's Agent Platform, or Microsoft Foundry, unless a host platform that embeds Claude Code sets `CLAUDE_CODE_PROVIDER_MANAGED_BY_HOST`
 * A [Claude apps gateway](https://code.claude.com/docs/en/claude-apps-gateway) session
+* A session that the VS Code extension starts while VS Code's telemetry setting is off
 
 With fetching off, you can't:
 
@@ -626,6 +627,7 @@ With fetching off, you can't:
 * Automatically sync the [skills](https://code.claude.com/docs/en/skills.md#where-synced-skills-load) and [plugins](https://code.claude.com/docs/en/plugins/loading.md#synced-plugins) enabled for your claude.ai account into your terminal sessions. If you turned fetching off with only `DISABLE_TELEMETRY` or `DO_NOT_TRACK`, you can still sync on v2.1.341 or later. Check the other sync requirements for [skills](https://code.claude.com/docs/en/skills.md#where-synced-skills-load) and [plugins](https://code.claude.com/docs/en/plugins/loading.md#sign-in-requirements-for-terminal-sync)
 * [Save an auto-compact window for cloud sessions](https://code.claude.com/docs/en/model-config.md#save-a-window-for-cloud-sessions) from the terminal or VS Code
 * Turn on the [You should know mod](https://code.claude.com/docs/en/interactive-mode.md#you-should-know-suggestions)
+* Use [channels](https://code.claude.com/docs/en/channels.md)
 * Send files to a connector with [file transfers](https://code.claude.com/docs/en/mcp.md#send-files-to-a-connector) in a local session
 * Use [the advisor tool](https://code.claude.com/docs/en/advisor.md#requirements), except with Claude Code v2.1.300 or later on Claude Platform on AWS or [Claude Models on Google Cloud (Anthropic managed)](https://code.claude.com/docs/en/feature-availability.md#availability-by-model-provider)
 * Use [MCP tasks](https://code.claude.com/docs/en/mcp.md#requirements-for-mcp-tasks) outside an interactive terminal session, or from a subagent

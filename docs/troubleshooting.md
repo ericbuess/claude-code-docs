@@ -143,7 +143,9 @@ To get the text without OSC 52:
 
 ### Search and discovery issues
 
-If the Search tool, `@file` mentions, custom agents, or custom skills aren't finding files, the bundled `ripgrep` binary may not run on your system. Install your platform's `ripgrep` package and tell Claude Code to use it instead:
+If the Search tool or `@file` mentions aren't finding files, the bundled `ripgrep` binary may not run on your system.
+
+Install your platform's `ripgrep` package and tell Claude Code to use it instead:
 
 > [tab] macOS
 >

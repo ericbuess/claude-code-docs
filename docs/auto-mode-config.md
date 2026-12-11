@@ -365,11 +365,13 @@ The command summarizes what it will remove and asks `Reset auto mode configurati
 
 ## Review denials
 
+If Claude stops and you see a prompt that says `Blocked by auto mode` for an action you intended, allow the action from that prompt so Claude can retry it. If you choose **Always allow** for a shell command, Claude Code can also add a [permission rule](https://code.claude.com/docs/en/permissions.md#manage-permissions) for that exact command.
+
 > [!NOTE]
 >
-> In the desktop app, `/permissions` has no **Recently blocked** tab. To let Claude retry an action you did intend, [name the action and its specifics](https://code.claude.com/docs/en/permission-modes.md#approvals-you-state-in-conversation) in your next message.
+> In the desktop app, `/permissions` has no **Recently blocked** tab. If you don't see a prompt in the app for a blocked action you intended, [name the action and its specifics](https://code.claude.com/docs/en/permission-modes.md#approvals-you-state-in-conversation) in your next message to let Claude retry it.
 
-To let Claude retry a blocked action, use the **Recently blocked** tab in `/permissions`:
+If you don't see the `Blocked by auto mode` prompt in the terminal, or the prompt offers no way to allow the action, use the **Recently blocked** tab in `/permissions`:
 
 **1. Open the tab**
 
@@ -387,7 +389,7 @@ Press `r` to approve the action and let Claude retry it.
 
 Press `Esc` to close the dialog and apply your approval. If Claude was working when you opened `/permissions`, send a message once Claude finishes to let Claude retry the action. Otherwise, you don't need to send anything: Claude continues now and may retry it. If it doesn't, name the action in your next message, as [Approvals you state in conversation](https://code.claude.com/docs/en/permission-modes.md#approvals-you-state-in-conversation) describes.
 
-Approving an action doesn't add a permission rule. In auto mode, a retried action goes through the check again, so it can be blocked again. To let a command through from now on, [add an `allow` rule](#fix-a-denial-with-an-allow-rule-an-environment-entry-or-a-retry).
+Approving an action on the **Recently blocked** tab doesn't add a permission rule. In auto mode, a retried action goes through the check again, so it can be blocked again. To let a command through from now on, [add an `allow` rule](#fix-a-denial-with-an-allow-rule-an-environment-entry-or-a-retry).
 
 If you don't want Claude to retry right away, you can approve an action for later, take back an approval, or close the dialog and discard your approvals:
 

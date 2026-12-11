@@ -107,7 +107,6 @@ Some features can seem similar. For a deeper walkthrough of choosing between the
 > | Aspect | CLAUDE.md | Skill |
 > | - | - | - |
 > | **Loads** | Every session, automatically | On demand |
-> | **Can include files** | Yes, with `@path` imports | Yes, with `@path` imports |
 > | **Can trigger workflows** | No | Yes, with `/<name>` |
 > | **Best for** | "Always do X" rules | Reference material, invocable workflows |
 >
