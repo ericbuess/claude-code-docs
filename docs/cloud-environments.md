@@ -37,7 +37,7 @@ Each of these surfaces can also route to a [self-hosted environment](https://cod
 
 ## The Default environment
 
-If you don't have an environment yet, onboarding sets up the **Default** environment. How depends on where you onboard:
+If you don't have an environment yet, onboarding sets up the **Default** environment, unless your organization has [turned off personal environments](#if-your-organization-turned-off-personal-environments). How depends on where you onboard:
 
 * **CLI flows such as `/web-setup`**: create **Default** for you
 * **Web onboarding on Pro, Max, and Ultra**: you get **Default** automatically
@@ -196,6 +196,30 @@ Owners choose the organization's [default environment](#the-default-environment)
 
 To let a shared environment's sessions use an API key, add a [network secret](#add-network-secrets) when you edit the environment on the **Cloud environments** page. Don't include secrets in its variables, because every member's sessions read them.
 
+### Turn off personal environments
+
+To limit what members can do in cloud sessions, such as which domains their sessions can reach, set those limits on your [shared environments](#organization-shared-environments), then turn off personal environments. A personal environment is an Anthropic-hosted environment that belongs to one person, such as their [**Default** environment](#the-default-environment). Turning them off requires a Team or Enterprise plan and an [Owner role](https://code.claude.com/docs/en/server-managed-settings.md#access-control).
+
+While they're off, new sessions, runs of [cloud scheduled tasks](https://code.claude.com/docs/en/routines.md), and [project](https://code.claude.com/docs/en/claude-projects.md) threads can't start in a personal environment, including an Owner's. A session already running in one can keep going until it's [idle](#time-limits), then can't run commands or reach its files, so ask everyone to push their work first.
+
+**1. Set up an environment for members**
+
+At [**Organization settings > Cloud environments**](https://claude.ai/admin-settings/cloud-environments), add or edit a shared environment. To limit its domains, [select **Limited** and list the domains you allow](#allow-specific-domains). You can use a [self-hosted environment](https://code.claude.com/docs/en/self-hosted-environments) instead.
+
+**2. Make it your organization's default**
+
+At [**Organization settings > Claude Code**](https://claude.ai/admin-settings/claude-code), select it in the **Default environment** list. You can't turn off personal environments without a default.
+
+**3. Turn off personal environments**
+
+At [**Organization settings > Cloud environments**](https://claude.ai/admin-settings/cloud-environments), turn off the **Allow members to create personal environments** toggle. It can take a few minutes to apply.
+
+[Code Review](https://code.claude.com/docs/en/code-review.md), [Cowork](https://claude.com/docs/cowork/overview), and projects with no environment selected can still run in built-in environments that Anthropic manages, instead of your shared ones.
+
+#### If your organization turned off personal environments
+
+If you see "Environments are managed by your organization" or "Your organization doesn't allow sessions in this environment", an Owner may have turned off personal environments. Select a [shared](#organization-shared-environments) or [self-hosted](https://code.claude.com/docs/en/self-hosted-environments) environment for your new sessions, [scheduled tasks](https://code.claude.com/docs/en/routines.md#edit-and-control-scheduled-tasks), and [projects](https://code.claude.com/docs/en/claude-projects.md#choose-an-environment-for-threads). In the CLI, use [`/remote-env`](#select-an-environment-from-the-cli). Your personal environments are still saved in [**Settings > Code**](https://claude.ai/settings/claude-code#cloud-environments).
+
 ### Set the environment a Claude Tag channel uses
 
 In [Claude Tag](https://claude.com/docs/claude-tag/overview) channels, Claude works as your organization's shared identity, not as any member, so channel sessions use organization-level environments only, either shared environments or [self-hosted environments](https://code.claude.com/docs/en/self-hosted-environments). To give a channel a toolchain that isn't [pre-installed](#installed-tools), such as .NET, an Owner can create a [shared environment](#organization-shared-environments) from the **Cloud environments** admin page with a [setup script](#setup-scripts) that installs it. Point the channel at an environment in one of two ways:
@@ -256,7 +280,7 @@ If your organization uses [artifacts](https://code.claude.com/docs/en/artifacts.
 * **Sessions in this environment open another organization's public artifacts**: Claude Code fetches those from the host directly, so add it to this list.
 * **You're configuring the local CLI or a self-hosted runner**: keep the host in that allowlist. See [network access requirements](https://code.claude.com/docs/en/network-config.md#network-access-requirements) and the self-hosted [network requirements](https://code.claude.com/docs/en/self-hosted-environments-deploy.md#network-requirements).
 
-Each environment has its own allowed-domains list; there's no organization-level allowlist that admins can push to every member's environments. No [server-managed setting](https://code.claude.com/docs/en/server-managed-settings.md) adds domains to an environment's network allowlist either. To give a team one standard list, an Owner can create an [organization-shared environment](#organization-shared-environments) with **Limited** network access and that list.
+Each environment has its own allowed-domains list; there's no organization-level allowlist that admins can push to every member's environments. No [server-managed setting](https://code.claude.com/docs/en/server-managed-settings.md) adds domains to an environment's network allowlist either. To give a team one standard list, an Owner can create an [organization-shared environment](#organization-shared-environments) with **Limited** network access and that list. To stop members from using their own lists, an Owner can [turn off personal environments](#turn-off-personal-environments).
 
 ### GitHub proxy
 
@@ -431,10 +455,10 @@ In Anthropic-hosted environments, these time limits apply to long-running work i
 
 * **Commands Claude runs**: a cloud environment doesn't set its own command timeout, so the Bash tool's defaults apply. Claude waits 2 minutes for a foreground command by default and can ask for up to 10 minutes.
 
-  When a command reaches its [timeout](https://code.claude.com/docs/en/tools-reference.md#timeout-and-output-limits), Claude Code [moves it to the background](https://code.claude.com/docs/en/tools-reference.md#foreground-commands-that-move-to-the-background) instead of stopping it, unless the command starts with `sleep`. A command moved this way can keep running for up to 30 more minutes before Claude Code stops it at its [background time limit](https://code.claude.com/docs/en/tools-reference.md#time-limit-for-background-commands). Setting `BASH_DEFAULT_TIMEOUT_MS` above `1800000` milliseconds lengthens that limit as well as the foreground default.
+  When a command reaches its [timeout](https://code.claude.com/docs/en/tools-reference.md#timeout-and-output-limits), Claude Code can [move it to the background](https://code.claude.com/docs/en/tools-reference.md#foreground-commands-that-move-to-the-background). A command moved this way can keep running until Claude Code stops it at its [background time limit](https://code.claude.com/docs/en/tools-reference.md#time-limit-for-background-commands). Setting `BASH_DEFAULT_TIMEOUT_MS` above `1800000` milliseconds lengthens that limit as well as the foreground default.
 * **SessionStart hooks**: Claude Code cancels a `command` hook after 600 seconds unless you set [`timeout`](https://code.claude.com/docs/en/hooks#common-fields), in seconds, on the hook entry. Claude Code doesn't enforce the timeout on a hook you run with [`async: true`](https://code.claude.com/docs/en/hooks#run-hooks-in-the-background).
 * **Setup script**: a script that takes longer than roughly five minutes isn't cached. [Script requirements](#script-requirements) covers how to stay under that.
-* **Idle sessions**: after a few minutes without activity, a session's VM pauses with its files saved, and a paused VM can later be reclaimed. [Set environment variables](#set-environment-variables) describes what a session picks up in each case, and [Environment expired](https://code.claude.com/docs/en/claude-code-on-the-web.md#environment-expired) covers how to reopen a session whose VM was reclaimed.
+* **Idle sessions**: after a few minutes without activity, a session's VM pauses with its files saved, and a paused VM can later be reclaimed. [Set environment variables](#set-environment-variables) describes what a session picks up in each case, and [Environment expired](https://code.claude.com/docs/en/claude-code-on-the-web.md#environment-expired) covers how to reopen a session whose VM was reclaimed. A paused VM in a personal environment can't restart if your organization [turned off personal environments](#turn-off-personal-environments).
 
 To raise the command timeouts for an environment's sessions, add [`BASH_DEFAULT_TIMEOUT_MS` and `BASH_MAX_TIMEOUT_MS`](https://code.claude.com/docs/en/env-vars#variables) to its [environment variables](#set-environment-variables). Both take milliseconds. For example, `BASH_DEFAULT_TIMEOUT_MS=600000` makes 10 minutes the default.
 

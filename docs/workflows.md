@@ -507,6 +507,8 @@ You can turn workflows off for yourself in `/config`, in your settings, or with 
 
 To turn workflows off for your whole organization, set `"disableWorkflows": true` in [managed settings](https://code.claude.com/docs/en/server-managed-settings.md), or use the toggle on the [Claude Code admin settings](https://claude.ai/admin-settings/claude-code) page.
 
+If you use only the admin settings toggle or [server-managed settings](https://code.claude.com/docs/en/server-managed-settings.md), workflows can still run when `ANTHROPIC_BASE_URL` points at an LLM gateway. For the settings to deploy, see [Keep dynamic workflows off in gateway sessions](https://code.claude.com/docs/en/llm-gateway#keep-dynamic-workflows-off-in-gateway-sessions).
+
 When workflows are disabled:
 
 * The `/workflows` progress view, the workflow commands, and the `/workflow-authoring` skill are unavailable

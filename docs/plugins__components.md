@@ -577,7 +577,7 @@ For the `when` trigger and the other fields, see [`monitors`](https://code.claud
 
 Declare the values your plugin needs from the user in the `userConfig` manifest key, so users don't edit `settings.json` themselves. Each option appears in a dialog with its `title` as the label and its `description` beneath it.
 
-Set `"sensitive": true` for a token or password. The dialog then masks the input, and the value is stored in secure storage rather than `settings.json`.
+Set `"sensitive": true` for a token or password. The dialog then masks the input, and the value is stored in [Claude Code's credential store](https://code.claude.com/docs/en/settings-reference.md#pluginconfigs) rather than `settings.json`.
 
 This manifest asks for an endpoint and a token:
 

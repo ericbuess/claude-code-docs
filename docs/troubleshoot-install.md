@@ -60,6 +60,7 @@ The following table lists install and login error messages and symptoms, with a 
 | `Invoke-Expression` or `iex` parse errors quoting HTML tags or CSS, or `ParserError` with `ParseException` | [Install script returns HTML](#install-script-returns-html-instead-of-a-shell-script) |
 | `running scripts is disabled on this system` or `PSSecurityException` | [Allow the npm shims to run](#running-scripts-is-disabled-on-this-system) |
 | `Error: claude native binary not installed` | [Complete the npm install](#native-binary-not-found-after-npm-install) |
+| `npm skipped the install script` | [Fix an npm 12 install](#fix-an-npm-12-install) |
 | `npm error code ENOTEMPTY` during update or reinstall | [Remove the leftover package directory](#npm-enotempty-during-update-or-reinstall) |
 | `'claude' is not recognized` right after an update on Windows | [Restore `claude.exe` from its backup](#claude-exe-missing-after-an-update-on-windows) |
 | On Windows, the install command prints script text and nothing installs | [Run the complete install command](#wrong-install-command-on-windows) |
@@ -1054,14 +1055,21 @@ The `@anthropic-ai/claude-code` npm package downloads the native binary as a per
 ```text theme={null}
 Error: claude native binary not installed.
 
-Either postinstall did not run (--ignore-scripts, some pnpm configs)
-or the platform-native optional dependency was not downloaded
-(--omit=optional).
+Claude Code's install script didn't run, or the binary wasn't downloaded.
+npm 12 and later skip install scripts by default. If your organization
+restricts install scripts, ask before you run these commands.
 
-Run the postinstall manually (adjust path for local vs global install):
+For a global npm install, close Claude Code and reinstall the latest version:
+  npm i -g @anthropic-ai/claude-code --allow-scripts=@anthropic-ai/claude-code
+
+With ignore-scripts on, run the script yourself:
+  node "$(npm root -g)/@anthropic-ai/claude-code/install.cjs"
+
+For a local install, run this in the folder you installed to:
   node node_modules/@anthropic-ai/claude-code/install.cjs
 
-Or reinstall without --ignore-scripts / --omit=optional.
+To fix future updates too, or for pnpm and --omit=optional, see:
+  https://code.claude.com/docs/en/troubleshoot-install#native-binary-not-found-after-npm-install
 ```
 
 On Windows, `bin/claude.exe` is that same shell-script placeholder rather than a real executable, so PowerShell and CMD report that they can't run the file instead of printing this message.
@@ -1070,7 +1078,9 @@ Check the following causes:
 
 * **npm 12 skips the postinstall step by default.** When you install or update Claude Code with npm 12, npm still finishes the install without running the step. See [Fix an npm 12 install](#fix-an-npm-12-install).
 * **Optional dependencies are disabled.** Remove `--omit=optional` from your npm install command, `--no-optional` from pnpm, or `--ignore-optional` from yarn, and check that `.npmrc` does not set `optional=false`. Then reinstall. The native binary is delivered only as an optional dependency, so there is no JavaScript fallback if it is skipped, and running `install.cjs` again can't place a binary that was never downloaded.
-* **Install scripts are disabled.** `--ignore-scripts` and some pnpm configurations skip the postinstall step but still download the platform package. Run `node node_modules/@anthropic-ai/claude-code/install.cjs` as the message suggests, or reinstall without the flag. If postinstall can't run in your environment at all, `node node_modules/@anthropic-ai/claude-code/cli-wrapper.cjs` finds the downloaded package and launches it, at the cost of an extra Node process on each start. If the wrapper prints `Could not find native binary package` instead, the platform package was never downloaded, so fix the optional-dependencies cause above first.
+* **Install scripts are disabled.** `--ignore-scripts` and some pnpm configurations skip the postinstall step but still download the platform package. Run `node node_modules/@anthropic-ai/claude-code/install.cjs`, adjusting the path for a global install, or reinstall without the flag.
+
+  If postinstall can't run in your environment at all, `node node_modules/@anthropic-ai/claude-code/cli-wrapper.cjs` finds the downloaded package and launches it, at the cost of an extra Node process on each start. If the wrapper prints `Could not find native binary package` instead, the platform package was never downloaded, so fix the optional-dependencies cause above first.
 * **Unsupported platform.** Prebuilt binaries are published for `darwin-arm64`, `darwin-x64`, `linux-x64`, `linux-arm64`, `linux-x64-musl`, `linux-arm64-musl`, `win32-x64`, and `win32-arm64`. Claude Code does not ship a binary for other platforms; see the [system requirements](https://code.claude.com/docs/en/setup.md#system-requirements). On FreeBSD, the installer reports the platform as unsupported. Before v2.1.205, it treated FreeBSD as Linux and downloaded a binary that couldn't run.
 * **Corporate npm mirror is missing the platform packages.** Ensure your registry mirrors all eight `@anthropic-ai/claude-code-*` platform packages in addition to the meta package.
 

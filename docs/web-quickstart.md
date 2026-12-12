@@ -126,7 +126,7 @@ In the Claude Code CLI, run:
 
 Confirm the prompt to send your `gh` token to your Claude account. On success, Claude Code prints `Connected as <your-github-username>` and opens [claude.ai/code](https://claude.ai/code) in your browser.
 
-If you don't have a cloud environment yet, `/web-setup` creates one with the default **Limited** network access and no setup script. You can [edit the environment or add variables](https://code.claude.com/docs/en/cloud-environments.md#configure-your-environment) afterward. Once `/web-setup` completes, you can start cloud sessions from your terminal with [`--cloud`](https://code.claude.com/docs/en/claude-code-on-the-web#from-terminal-to-cloud) or set up recurring tasks with [`/schedule`](https://code.claude.com/docs/en/routines).
+If you don't have a cloud environment yet, `/web-setup` creates one with the default **Limited** network access and no setup script, unless your organization has [turned off personal environments](https://code.claude.com/docs/en/cloud-environments.md#if-your-organization-turned-off-personal-environments). You can [edit the environment or add variables](https://code.claude.com/docs/en/cloud-environments.md#configure-your-environment) afterward. Once `/web-setup` completes, you can start cloud sessions from your terminal with [`--cloud`](https://code.claude.com/docs/en/claude-code-on-the-web#from-terminal-to-cloud) or set up recurring tasks with [`/schedule`](https://code.claude.com/docs/en/routines).
 
 #### Remove the `/web-setup` token
 
@@ -248,7 +248,9 @@ The command is also hidden in two other cases:
 
 ### "Could not create a cloud environment" or "No cloud environment available" when using `--cloud`
 
-Cloud session features create a default cloud environment automatically if you don't have one. If you see "Could not create a cloud environment", automatic creation failed. If you see "No cloud environment available", your CLI predates automatic creation. In either case, run `/web-setup` in the Claude Code CLI, or add an environment from the [environment selector](https://code.claude.com/docs/en/cloud-environments.md#configure-your-environment) at [claude.ai/code](https://claude.ai/code).
+If your organization has [turned off personal environments](https://code.claude.com/docs/en/cloud-environments.md#if-your-organization-turned-off-personal-environments), choose an [organization-shared](https://code.claude.com/docs/en/cloud-environments.md#organization-shared-environments) or [self-hosted](https://code.claude.com/docs/en/self-hosted-environments) environment.
+
+Otherwise, cloud session features create a default cloud environment automatically if you don't have one. If you see "Could not create a cloud environment", automatic creation failed. If you see "No cloud environment available", your CLI predates automatic creation. In either case, run `/web-setup` in the Claude Code CLI, or add an environment from the [environment selector](https://code.claude.com/docs/en/cloud-environments.md#configure-your-environment) at [claude.ai/code](https://claude.ai/code).
 
 ### Setup script failed
 

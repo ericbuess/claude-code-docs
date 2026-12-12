@@ -440,7 +440,6 @@ An `AGENTS.md` that Claude reads through the **Project instructions** setting di
 
 | | `CLAUDE.md` | `AGENTS.md` read through the setting |
 | :- | :- | :- |
-| [`InstructionsLoaded` hooks](https://code.claude.com/docs/en/hooks#instructionsloaded) | Fire | Fire on v2.1.345 or later, except for a file that Claude reads as it works in subdirectories |
 | Directories you add with `--add-dir` while [`CLAUDE_CODE_ADDITIONAL_DIRECTORIES_CLAUDE_MD`](#load-from-additional-directories) is set | Their `CLAUDE.md` loads | Their `AGENTS.md` doesn't load |
 | An `@path` import of a file outside your working directory | Claude Code asks you to approve [external imports](#import-additional-files) when an interactive terminal session starts | Loads only if you already approved external imports for this project, with no prompt |
 

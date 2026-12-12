@@ -391,7 +391,7 @@ The following table lists error messages and the section or step for each.
 | `Output styles are saved to local settings (.claude/settings.local.json), which this session doesn't load` | [Command-line errors](#output-styles-are-saved-to-local-settings-which-this-session-doesnt-load) |
 | `/recap only runs when you ask for it yourself in this session` | [Command-line errors](#recap-only-runs-when-you-ask-for-it-yourself) |
 | `/feedback is disabled by your organization's policy`, or the same for `/bug` or `/share` | [Command-line errors](#feedback-is-disabled-by-your-organizations-policy) |
-| `Sandbox settings not changed: <path> couldn't be updated` | [Sandboxing troubleshooting](https://code.claude.com/docs/en/sandboxing.md#%2Fsandbox-prints-sandbox-settings-not-changed) |
+| `Sandbox settings not changed: <path> couldn't be updated` | [Troubleshoot Bash sandboxing](https://code.claude.com/docs/en/sandbox-troubleshooting.md#sandbox-settings-not-changed) |
 | `Voice mode is turned off by` / `Voice mode is turned on by` | [Settings precedence](https://code.claude.com/docs/en/settings.md#settings-precedence) |
 | `` `plugin eval` is currently in early access `` / `` `plugin eval` is currently unavailable `` | [Plugin errors](#plugin-eval-is-currently-in-early-access) |
 | `credential store on this machine holds a symbolic link inside it` | [Grant tools](https://code.claude.com/docs/en/plugin-evals.md#grant-tools) |
@@ -481,14 +481,14 @@ The following table lists error messages and the section or step for each.
 | `Error: this write left the memory index at MEMORY.md at ..., over its ... read limit` | [Tool errors](#memory-index-is-over-its-read-limit) |
 | `Working directory "<dir>" no longer exists, so this command was not run` | [What persists between commands](https://code.claude.com/docs/en/tools-reference.md#what-persists-between-commands) |
 | `the settings passed with --settings or the SDK's settings option configure the sandbox but failed validation` | [Sandbox settings](https://code.claude.com/docs/en/settings-reference.md#sandbox-settings) |
-| `Sandbox is required but failed to initialize: <reason>` | [Sandboxing troubleshooting](https://code.claude.com/docs/en/sandboxing.md#commands-refused-with-sandbox-is-required) |
+| `Sandbox is required but failed to initialize: <reason>` | [Troubleshoot Bash sandboxing](https://code.claude.com/docs/en/sandbox-troubleshooting.md#commands-refused-with-sandbox-is-required) |
 | `too long for macOS, which limits their total size` / `one path in the sandbox's rules is longer than macOS accepts` | Follow the fix in the message, such as shortening a path list or removing unused git worktrees. |
-| `Sandbox is required (sandbox.failIfUnavailable) and stopped being available in this session: <reason>` | [Sandboxing troubleshooting](https://code.claude.com/docs/en/sandboxing.md#commands-refused-with-sandbox-is-required) |
+| `Sandbox is required (sandbox.failIfUnavailable) and stopped being available in this session: <reason>` | [Troubleshoot Bash sandboxing](https://code.claude.com/docs/en/sandbox-troubleshooting.md#commands-refused-with-sandbox-is-required) |
 | `could not apply the sandbox's protections to this session's worktree` | [Sandbox settings](https://code.claude.com/docs/en/settings-reference.md#sandbox-settings) |
 | `Cannot create worktree "<name>": git could write outside this repository` | [Claude Code refuses to use a worktree](https://code.claude.com/docs/en/worktrees.md#claude-code-refuses-to-use-a-worktree) |
 | `The session was not moved: <path> leads to another folder through a symlink` | [Claude Code refuses to use a worktree](https://code.claude.com/docs/en/worktrees.md#claude-code-refuses-to-use-a-worktree) |
 | `pkill: refusing to run` | [Tool errors](#pkill-pattern-matches-the-claude-code-process) |
-| `Sandbox settings can't be changed here` / `Sandbox settings are overridden by a higher-priority configuration` | [Sandboxing troubleshooting](https://code.claude.com/docs/en/sandboxing.md#sandbox-settings-overridden) |
+| `Sandbox settings can't be changed here` / `Sandbox settings are overridden by a higher-priority configuration` | [Troubleshoot Bash sandboxing](https://code.claude.com/docs/en/sandbox-troubleshooting.md#sandbox-settings-overridden) |
 | `GH_HOST names a host other than github.com` / `GH_REPO names a host other than github.com` | Ask Claude to pass `--hostname <host>` on the `gh api` command, as in `gh api --hostname ghe.example.com repos/my-org/my-repo/pulls`. For `GH_REPO`, also have Claude replace the command's `{owner}` and `{repo}` with real names. |
 | `Failed to write to <name>'s inbox — nothing was sent` | [Tool errors](#failed-to-write-to-a-teammate-inbox) |
 | `Failed to write the plan approval request to the lead's inbox — plan not submitted` | [Tool errors](#failed-to-write-to-a-teammate-inbox) |
@@ -576,6 +576,8 @@ The following table lists error messages and the section or step for each.
 | ``Couldn't start the session. Run `claude daemon stop --any` `` | [Manage sessions from the shell](https://code.claude.com/docs/en/agent-view.md#manage-sessions-from-the-shell) |
 | `daemon binary was deleted (upgrade in progress)` | [Manage sessions from the shell](https://code.claude.com/docs/en/agent-view.md#manage-sessions-from-the-shell) |
 | `Claude Code process exited with code N` | [Wrapper and IDE errors](#claude-code-process-exited-with-code-n) |
+| `This session’s branch or tag couldn’t be found`, in a self-hosted environment | [Self-hosted environment troubleshooting](https://code.claude.com/docs/en/self-hosted-environments-deploy.md#no-longer-exists-on-the-remote) |
+| `This session’s repository couldn’t be prepared` / `Claude Code couldn’t start in this self-hosted environment` | [Self-hosted environment troubleshooting](https://code.claude.com/docs/en/self-hosted-environments-deploy.md#troubleshooting) |
 | `Subprocess initialization did not complete within 60000ms` | [Wrapper and IDE errors](#subprocess-initialization-did-not-complete-within-60000ms) |
 | `Claude Code didn’t finish starting in time` / `Claude Code did not finish starting` | [Wrapper and IDE errors](#subprocess-initialization-did-not-complete-within-60000ms) |
 | `The connection to Claude Code ended. Your message may not have been processed` / `The connection to Claude Code ended before this message completed` | [Wrapper and IDE errors](#the-connection-to-claude-code-ended-before-this-message-completed) |
@@ -583,6 +585,7 @@ The following table lists error messages and the section or step for each.
 | `The last request was refused`, on the VS Code sign-in screen | Select **Cancel**, then look up the conversation's error in this table. |
 | `Plan not copied: The new session starts without a plan file.`, in VS Code | If you need the plan, ask Claude to write it again in the new session. |
 | `Cloud sessions are unavailable while CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC is set`, in VS Code | Open your cloud sessions at [claude.ai/code](https://claude.ai/code). |
+| `Voice dictation is turned off by your organization`, in VS Code | Ask your administrator whether voice dictation is available for your organization. |
 | `A message is still queued` / `A /clear is still queued`, when you rewind code in VS Code | Stop Claude, then follow the rest of the message. |
 | `Diffs didn’t load` / `Couldn’t load the diff view or code colors`, in VS Code | Click a diff to try again, or reload the window. |
 | `Settings file is empty, and another program may still be writing it: <path>`, in VS Code | Try again in a minute. If the message repeats, put `{}` in the file. |
@@ -669,8 +672,8 @@ The following table lists error messages and the section or step for each.
 | `is ignored — managed settings set allowManagedReadPathsOnly` / `is ignored — managed settings set allowManagedDomainsOnly` | [Configuration warnings](#sandbox-allow-entries-are-ignored-under-a-managed-lock) |
 | `Sandbox mask files left behind at write-deny paths` | [Configuration warnings](#stale-sandbox-mask-files-left-by-a-killed-session) |
 | `Stale sandbox mask files left by a killed session` | [Configuration warnings](#stale-sandbox-mask-files-left-by-a-killed-session) |
-| `Ubuntu's AppArmor restriction on user namespaces stops bubblewrap here` | [Sandboxing troubleshooting](https://code.claude.com/docs/en/sandboxing.md#apparmor-restriction-stops-bubblewrap) |
-| `bwrap: setting up uid map: Permission denied` / `bwrap: loopback: Failed RTM_NEWADDR: Operation not permitted` | [Sandboxing troubleshooting](https://code.claude.com/docs/en/sandboxing.md#bwrap-uid-map-permission-denied) |
+| `Ubuntu's AppArmor restriction on user namespaces stops bubblewrap here` | [Troubleshoot Bash sandboxing](https://code.claude.com/docs/en/sandbox-troubleshooting.md#apparmor-restriction-stops-bubblewrap) |
+| `bwrap: setting up uid map: Permission denied` / `bwrap: loopback: Failed RTM_NEWADDR: Operation not permitted` | [Troubleshoot Bash sandboxing](https://code.claude.com/docs/en/sandbox-troubleshooting.md#bwrap-uid-map-permission-denied) |
 | Responses seem lower quality than usual | [Response quality](#responses-seem-lower-quality-than-usual) |
 
 ## Automatic retries

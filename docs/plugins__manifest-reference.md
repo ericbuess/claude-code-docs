@@ -444,7 +444,7 @@ Each value is a strict object with these fields. An unknown key fails validation
 | `default` | No | Value used when the user provides nothing: a string, number, boolean, or array of strings |
 | `options` | No | For `string`, the values the field accepts, shown as a picker in `/config`. See [Limit a field to fixed options](#limit-a-field-to-fixed-options). Requires Claude Code v2.1.271 or later |
 | `multiple` | No | For `string`, allows an array of strings |
-| `sensitive` | No | If `true`, masks input and stores the value in secure storage instead of `settings.json` |
+| `sensitive` | No | If `true`, masks input and stores the value in [Claude Code's credential store](https://code.claude.com/docs/en/settings-reference.md#pluginconfigs) instead of `settings.json` |
 | `min` / `max` | No | Bounds for `number` |
 
 Each option of each enabled plugin also appears as a row in the `/config` panel, except `sensitive` options and `multiple` lists. The `/config` rows require Claude Code v2.1.269 or later.
@@ -495,7 +495,7 @@ If you declare `options` on any field, users on Claude Code versions before v2.1
 
 ### Where values are stored
 
-Non-sensitive values are saved under [`pluginConfigs`](https://code.claude.com/docs/en/settings-reference#pluginconfigs) in the user's `settings.json`. Sensitive values go to the platform's secure credential store instead. The [settings page](https://code.claude.com/docs/en/settings-reference.md#pluginconfigs) lists which settings files `pluginConfigs` is read from.
+Non-sensitive values are saved under [`pluginConfigs`](https://code.claude.com/docs/en/settings-reference#pluginconfigs) in the user's `settings.json`. Sensitive values go to [Claude Code's credential store](https://code.claude.com/docs/en/settings-reference.md#pluginconfigs) instead.
 
 ### Reference a saved value
 

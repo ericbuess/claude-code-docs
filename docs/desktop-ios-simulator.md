@@ -31,6 +31,7 @@ The simulator pane uses Apple's simulator tooling, which the desktop app doesn't
 * [Xcode](https://developer.apple.com/xcode/) with the iOS platform installed, which provides the simulator devices. If Xcode lists no simulators yet, see [The simulator pane says no simulators were found](#the-simulator-pane-says-no-simulators-were-found)
   * Xcode 26.x or Xcode 27 is recommended, and the pane works with either. If you have more than one Xcode installed, see [Choose which Xcode the simulator pane uses](#choose-which-xcode-the-simulator-pane-uses)
   * To test on an iPhone Duo, you need Xcode 27.1 or later. See [Test your app on an iPhone Duo](#test-your-app-on-an-iphone-duo) for what else you need.
+  * To test on an Apple TV or Apple Vision Pro simulator, see [Test a tvOS or visionOS app](#test-a-tvos-or-visionos-app) for what else you need
 
 > [!NOTE]
 >
@@ -88,9 +89,9 @@ If the pane isn't showing a device yet, click **Attach simulator**, or click the
 
 The simulator pane is interactive, not only a viewer. While Claude works, or between tasks, you can:
 
-* Tap and swipe by clicking and dragging on the device screen
-* Press hardware buttons with the same shortcuts as Apple's Simulator app: **Cmd+Shift+H** for Home, **Cmd+L** to lock, **Cmd+Up Arrow** and **Cmd+Down Arrow** for volume
-* Rotate the device a quarter turn clockwise with the rotate button or **Cmd+Right Arrow**
+* Tap and swipe on an iPhone or iPad by clicking and dragging on the device screen
+* Press hardware buttons on an iPhone or iPad with the same shortcuts as Apple's Simulator app: **Cmd+Shift+H** for Home, **Cmd+L** to lock, **Cmd+Up Arrow** and **Cmd+Down Arrow** for volume
+* Rotate an iPhone or iPad a quarter turn clockwise with the pane's rotate button or **Cmd+Right Arrow**
 * Switch which device the pane shows by clicking the device's name at the top of the pane and selecting another device. The list shows each simulator's OS version and whether it's booted
 * Save a screenshot with **Cmd+S** or a screen recording with **Cmd+R**, using the pane's capture buttons or the shortcuts; the files are saved to your Desktop
 * Stop streaming a device without shutting it down by clicking the device's name at the top of the pane and selecting **Detach simulator**, which returns the pane to its **Attach simulator** state
@@ -179,6 +180,45 @@ Run the app on the iPhone Duo simulator and check the settings screen closed, ha
 ### When Claude asks to export Xcode agent skills
 
 Before a layout check on an iPhone Duo, Claude may ask whether to export Xcode's agent skills to your [personal skills folder](https://code.claude.com/docs/en/skills.md#where-skills-live). These skills come with Xcode to guide coding agents, and once they're in that folder, Claude Code loads them in your other projects too. They include a skill for getting your app's layout ready for the iPhone Duo.
+
+## Test a tvOS or visionOS app
+
+You can test a tvOS app on an Apple TV simulator, or a visionOS app on an Apple Vision Pro simulator, in the simulator pane. In addition to the pane's [requirements](#requirements), you need the following:
+
+* Claude Desktop v18.35363.0 or later. If you see an error that ends in `isn’t supported. Use an iPhone or iPad simulator instead.`, open **Claude > Check for Updates…** to update, then restart Claude Desktop.
+* The tvOS simulator runtime for an Apple TV, or the visionOS simulator runtime for an Apple Vision Pro. If it's missing, [download it from Xcode's Components settings](https://developer.apple.com/documentation/xcode/downloading-and-installing-additional-xcode-components).
+* An Apple TV or Apple Vision Pro simulator. If you don't have one, [create it in Device Hub](https://developer.apple.com/documentation/xcode/managing-your-simulated-and-physical-devices-in-device-hub) on Xcode 27, or under **Window > Devices and Simulators** on Xcode 26 and earlier. From the **Add simulator…** item in the pane's device list, you can create only iOS simulators.
+
+To open an Apple TV or Apple Vision Pro simulator in the pane, tell Claude which simulator to use when you ask it to run your app.
+
+For example, this prompt asks Claude to build a tvOS app and check it on an Apple TV simulator:
+
+```text theme={null}
+Build the app, run it on the Apple TV simulator, and check the settings screen.
+```
+
+You can also [use the pane's controls](#control-the-simulator-yourself) to switch to an Apple TV or Apple Vision Pro simulator, save screenshots and recordings of it, and detach it.
+
+### Control an Apple TV
+
+To control your tvOS app on an Apple TV simulator, click the buttons on the remote next to the TV screen in the simulator pane. To use your keyboard, click the TV screen first. Press the arrow keys to move, **Return** to select, and **Esc** to go back. Select a text field and type to enter text.
+
+To test swipe and long-press gestures, use a physical Apple TV.
+
+### Control an Apple Vision Pro
+
+To use your visionOS app on an Apple Vision Pro simulator, click the simulator's screen in the simulator pane to tap, and type to enter text. Click and hold to pinch and hold, and drag to pinch and drag. To open Home View, click **Home** under the screen. To test a two-handed zoom, ask Claude to zoom.
+
+To look around or move through the simulated room, click an arrow on the **Look** or **Move** pad next to the simulator's screen, or use your mouse or keyboard:
+
+| Action | Mouse | Keyboard, after you click the screen |
+| :- | :- | :- |
+| Look around | Right-drag or **Control**-drag on the screen | **Option** with an arrow key |
+| Move forward, back, or sideways | Scroll on the screen | **Option+Shift** with an arrow key |
+
+To return to the starting view, click the **Reset view** arrow between the **Look** and **Move** pads.
+
+Claude can tap and type in your app, but it can't look around or move through the room. If your app's window is out of view, look or move until you see it, then ask Claude to check the app.
 
 ## Limitations
 
