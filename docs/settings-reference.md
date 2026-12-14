@@ -137,6 +137,7 @@ Every key below links to its entry. Scope lists the [files](https://code.claude.
 | [`idleCompaction`](#idlecompaction) | Stop Claude Code from compacting a long conversation that you've stepped away from | Memory and context | Any file |
 | [`includeCoAuthoredBy`](#includecoauthoredby) | Deprecated; use `attribution` to hide or change commit and PR attribution | Git and attribution | Any file |
 | [`includeGitInstructions`](#includegitinstructions) | Remove the built-in commit and PR instructions from Claude's context | Git and attribution | Any file |
+| [`inferenceIdpOidc`](#inferenceidpoidc) | Have developers sign in to your [LLM gateway](https://code.claude.com/docs/en/llm-gateway) with their company accounts | Authentication and providers | Managed |
 | [`inputNeededNotifEnabled`](#inputneedednotifenabled) | Get a [push notification](https://code.claude.com/docs/en/remote-control.md#mobile-push-notifications) when Claude is waiting on you | Remote, desktop, and notifications | Any file |
 | [`isolatePeerMachines`](#isolatepeermachines) | Ask you before Claude [messages one of your sessions on another machine](https://code.claude.com/docs/en/cross-session-messaging.md#require-approval-for-cross-machine-messages) | Agents, sessions, and worktrees | Any file |
 | [`keybindingFlavor`](#keybindingflavor) | Deprecated and has no effect; the word-editing shortcuts always [follow readline conventions](https://code.claude.com/docs/en/interactive-mode.md#make-ctrl-w-delete-back-to-whitespace) | Interface and terminal | Any file |
@@ -1348,7 +1349,7 @@ Turn on [sandboxing](https://code.claude.com/docs/en/sandboxing.md) for Bash com
 }
 ```
 
-On Linux and WSL2 the sandbox needs `bubblewrap` and `socat`; see [Set up Linux and WSL2](https://code.claude.com/docs/en/sandboxing.md#set-up-linux-and-wsl2). When the sandbox can't start, Claude Code runs commands unsandboxed unless you also set [`failIfUnavailable`](#sandbox-failifunavailable).
+On Linux and WSL2 the sandbox needs `bubblewrap` and `socat`; see [Set up Linux and WSL2](https://code.claude.com/docs/en/sandbox-setup.md#set-up-linux-and-wsl2). When the sandbox can't start, Claude Code runs commands unsandboxed unless you also set [`failIfUnavailable`](#sandbox-failifunavailable).
 
 ### `sandbox.failIfUnavailable`
 
@@ -2309,7 +2310,7 @@ Deny sandboxed commands access to hosts outside the allowlist instead of prompti
 * **Scope**: [`User or managed`](#scopes), and `--settings`. A repository can't turn it on or off.
 * **Type**: Boolean
   * `true`: Claude Code denies sandboxed commands access to hosts outside the allowlist
-  * `false`: Claude Code allows, prompts for, or refuses a host outside the allowlist [by permission mode](https://code.claude.com/docs/en/sandboxing.md#hosts-outside-your-allowed-domains), unless another trusted settings file sets `true`
+  * `false`: Claude Code allows, prompts for, or refuses a host outside the allowlist [by permission mode](https://code.claude.com/docs/en/sandbox-reference.md#hosts-outside-your-allowed-domains), unless another trusted settings file sets `true`
 * **Default**: `false`
 
 ```json settings.json theme={null}
@@ -4314,7 +4315,7 @@ The four sub-key entries below list what else each surface blocks and what still
 
 Lock the `skills` surface. Claude Code stops loading skills from `~/.claude/skills/` and `.claude/skills/`, custom commands from `~/.claude/commands/` and `.claude/commands/`, and skills and commands under `--add-dir` directories. It keeps loading bundled skills, skills in the managed policy directory, and skills from plugins other than [skills-directory plugins](https://code.claude.com/docs/en/plugins/loading.md#skills-directory-plugins-blocked-by-managed-settings).
 
-With the lock on, [skills from MCP servers](https://code.claude.com/docs/en/mcp.md#use-skills-from-mcp-servers) that users, projects, and `--mcp-config` add don't load. Skills from claude.ai connectors still load.
+The lock also blocks [skills from MCP servers](https://code.claude.com/docs/en/mcp.md#use-skills-from-mcp-servers) that users, projects, and `--mcp-config` add. Skills from claude.ai connectors still load.
 
 * **Scope**: [`Managed`](#scopes)
 * **Type**: the string `"skills"` in the [`strictPluginOnlyCustomization`](#strictpluginonlycustomization) array
@@ -4705,11 +4706,12 @@ Turn [skills from MCP servers](https://code.claude.com/docs/en/mcp.md#turn-on-sk
 
 * **Scope**: [`Managed`](#scopes). If you use several [managed sources](https://code.claude.com/docs/en/managed-settings.md#how-claude-code-combines-managed-sources), set `false` in the highest-ranked one. Claude Code ignores a `false` in the Windows HKCU registry
 * **Type**: Boolean
-  * `true`: Claude Code doesn't list or load skills from these servers. The servers keep their tools, and claude.ai connectors keep their skills
+  * `true`: turns off skills from these servers. The servers keep their tools, and claude.ai connectors keep their skills
   * `false`: on Team and Enterprise plans, allows these skills. They stay off for servers you lock out with `strictPluginOnlyCustomization`, and if your organization isn't [eligible](https://code.claude.com/docs/en/mcp.md#requirements-for-skills-from-mcp-servers). On other plans, `false` is the same as unset
-* **Default**: unset. These skills are off for Team and Enterprise members who sign in to claude.ai with `/login`. For other sign-ins, see [MCP skill availability](https://code.claude.com/docs/en/mcp.md#requirements-for-skills-from-mcp-servers)
+  * `false` on a cloud provider: allows these skills in Claude Code v2.1.347 or later. Read the [endpoint and compliance checks](https://code.claude.com/docs/en/mcp.md#mcp-skills-on-cloud-providers) first
+* **Default**: unset. These skills are off on cloud providers and for Team and Enterprise members who sign in to claude.ai with `/login`. For other sign-ins, see [MCP skill availability](https://code.claude.com/docs/en/mcp.md#requirements-for-skills-from-mcp-servers)
 
-This example allows these skills for Team and Enterprise members:
+This example allows these skills:
 
 ```json managed-settings.json theme={null}
 {
@@ -5635,6 +5637,47 @@ When several Claude Code processes that use the same command and credentials, su
 
 See [advanced credential configuration](https://code.claude.com/docs/en/google-vertex-ai.md#advanced-credential-configuration).
 
+### `inferenceIdpOidc`
+
+Have developers sign in to your [LLM gateway](https://code.claude.com/docs/en/llm-gateway) with their company accounts. See [Set up sign-in with company accounts](https://code.claude.com/docs/en/llm-gateway-rollout.md#set-up-sign-in-with-company-accounts). Requires Claude Code v2.1.347 or later.
+
+* **Scope**: [`Managed`](#scopes). Read only from a source on the machine: `managed-settings.json`, the macOS plist, or the Windows HKLM registry. Claude Code ignores it in a per-user registry policy, in server-managed settings, and in [policy helper](#policyhelper) output.
+* **Type**: object
+* **Default**: unset, so developers authenticate with a [gateway credential](https://code.claude.com/docs/en/llm-gateway-connect.md#set-the-credential-variable)
+
+This example sets the key together with the gateway's address, which must start with `https`:
+
+```json managed-settings.json theme={null}
+{
+  "env": {
+    "ANTHROPIC_BASE_URL": "https://llm-gateway.example.com"
+  },
+  "inferenceIdpOidc": {
+    "clientId": "YOUR_CLIENT_ID",
+    "issuer": "https://login.microsoftonline.com/YOUR_TENANT_ID/v2.0"
+  }
+}
+```
+
+This table lists the fields of the object.
+
+| Field | Type | Description |
+| :- | :- | :- |
+| `clientId` | string | Required. The client ID that your identity provider gave you |
+| `issuer` | string | Your identity provider's issuer URL. Required unless you set both `authorizationUrl` and `tokenUrl` |
+| `authorizationUrl` | string | Your identity provider's authorization endpoint |
+| `tokenUrl` | string | Your identity provider's token endpoint |
+| `bearerTokenType` | string | Which token Claude Code sends to the gateway: `"id_token"`, the default, whose audience is your client ID, or `"access_token"`, whose audience is your gateway |
+| `scopes` | string | The scopes to request, separated by spaces. Required when `bearerTokenType` is `"access_token"`. The default is `openid profile email offline_access` |
+| `appendOfflineAccess` | Boolean | Whether to add `offline_access` to `scopes` when `bearerTokenType` is `"access_token"`. The default is `true` |
+| `resource` | string | The gateway that the access token is for, sent as an RFC 8707 resource indicator |
+| `redirectHost` | string | The host in the [redirect address](https://code.claude.com/docs/en/llm-gateway-rollout.md#set-up-sign-in-with-company-accounts): `"127.0.0.1"`, the default, or `"localhost"` |
+| `redirectPort` | number | The port in the redirect address. By default, Claude Code picks a free port for each sign-in |
+
+In a session that uses company sign-in, Claude Code sends the gateway only that sign-in's token, and not the developer's own API key, auth token, `apiKeyHelper` output, or claude.ai login.
+
+Claude Desktop ignores this key, and reads [one of the same name](https://claude.com/docs/third-party/claude-desktop/configuration#inferenceidpoidc) from its own configuration. If you select a cloud provider through a variable such as `CLAUDE_CODE_USE_BEDROCK`, Claude Code ignores `inferenceIdpOidc`.
+
 ### `otelHeadersHelper`
 
 Run your own command to generate the headers Claude Code sends with OpenTelemetry exports, for backends whose tokens rotate. Claude Code runs it at startup and periodically after that, and expects a JSON object of string header values on stdout.
@@ -6137,6 +6180,7 @@ When the helper emits `managedSettings`, that object becomes the managed setting
 
 * **[`forceRemoteSettingsRefresh`](#forceremotesettingsrefresh)**: the startup check runs before the helper and reads any admin source
 * **[`enforceAnthropicSignIn`](#enforceanthropicsignin)**: Claude Code reads it from the MDM policy or managed settings file
+* **[`inferenceIdpOidc`](#inferenceidpoidc)**: Claude Code reads it, and the gateway address that goes with it, from the MDM policy or managed settings file that names the helper
 
 A helper that exits `0` with an envelope that omits `managedSettings` contributes no managed settings, and the other sources apply as usual.
 

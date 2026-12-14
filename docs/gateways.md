@@ -27,7 +27,7 @@ This page covers:
 
 ## How a gateway works
 
-Each developer's Claude Code sends its requests to the gateway's address and authenticates with a gateway-issued credential.
+Each developer's Claude Code sends its requests to the gateway's address and authenticates with a gateway-issued credential or the developer's [company sign-in](https://code.claude.com/docs/en/llm-gateway-rollout.md#set-up-sign-in-with-company-accounts).
 
 The gateway authenticates the developer, applies whatever access and budget rules you configure, and forwards the request to your provider with the organization's credential. The provider can be Anthropic's API or a [cloud provider](https://code.claude.com/docs/en/third-party-integrations.md) such as Amazon Bedrock, Google Cloud's Agent Platform, or Microsoft Foundry; the gateway's configuration decides. With Claude apps gateway, or another gateway that exposes a single Anthropic-format endpoint, changing provider doesn't require touching developer machines.
 
@@ -35,7 +35,7 @@ The gateway authenticates the developer, applies whatever access and budget rule
 
 Two kinds of credential are involved:
 
-* **Developer credential**: each developer holds their own, issued by the gateway. It authenticates them to the gateway and identifies them in usage tracking
+* **Developer credential**: each developer has their own, issued by the gateway or your identity provider. It authenticates them to the gateway and identifies them in usage tracking
 * **Provider credential**: the gateway holds one credential for your provider account, shared by all forwarded traffic
 
 ## Choose a gateway
@@ -60,7 +60,7 @@ If your organization already runs an LLM gateway or API gateway, you can use it 
 
 When developers connect through a gateway with a gateway credential, usage is billed to your organization's provider account at API rates, and their claude.ai subscriptions aren't used or charged. Every request forwarded under that credential is charged to the account behind the gateway's provider credential.
 
-The exception is setting only `ANTHROPIC_BASE_URL`, with no gateway credential. Requests still route through the gateway, but a saved claude.ai login stays the active credential, so the subscription's usage limits and billing apply. [Other LLM gateways](https://code.claude.com/docs/en/llm-gateway#subscriptions-and-gateways) covers that configuration and what the gateway has to forward for it to work.
+If you set only `ANTHROPIC_BASE_URL`, with no gateway credential or [company sign-in](https://code.claude.com/docs/en/llm-gateway-rollout.md#set-up-sign-in-with-company-accounts), a saved claude.ai login stays the active credential. Requests still route through the gateway, but the subscription's usage limits and billing apply. [Other LLM gateways](https://code.claude.com/docs/en/llm-gateway#subscriptions-and-gateways) covers that configuration and what the gateway has to forward for it to work.
 
 ## Configure separately from the gateway
 

@@ -250,8 +250,8 @@ oidc:
 
 session:
   jwt_secret: ${GATEWAY_JWT_SECRET}              # EKS: ${file:/secrets/jwt-secret}
-  ttl_hours: 8                                   # bounds deprovision latency; lower
-                                                 # toward 1 for tighter revocation
+  ttl_hours: 8                                   # session lifetime; lower toward 1
+                                                 # for tighter revocation
 
 store:
   postgres_url: ${GATEWAY_POSTGRES_URL}          # EKS: ${file:/secrets/postgres-url}

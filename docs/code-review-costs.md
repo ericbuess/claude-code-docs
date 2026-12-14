@@ -46,7 +46,7 @@ Before a wide rollout, run a small pilot to estimate monthly spend from your own
 
 1. Set a [monthly spend limit](#limit-your-spend) for the pilot.
 2. Turn on Code Review for a few representative repositories with **Review runs** set to **Once after PR creation** or **Manual (@claude review)**.
-3. After several reviews have run, go to [**Organization settings > Claude Ship**](https://claude.ai/admin-settings/claude-code#code-review) and click **Edit** on each repository's row in the **Repositories** table. Read its average cost per review under **Cost**.
+3. After several reviews have run, go to [claude.ai/analytics/code-review](https://claude.ai/analytics/code-review) and select the week or month when most of the pilot's reviews ran. In the [**Repository breakdown**](#view-usage) table, read each repository's **Avg \$/run** value, the estimated average cost, before credits, of the reviews that Claude posted.
 4. Multiply that average by the number of pull requests the repository opens in a month. For **After every push**, multiply again by the typical number of pushes per pull request.
 
 A repository's average moves with the size of its pull requests and with the review level you choose.

@@ -29,20 +29,21 @@ Administrators can distribute the gateway address and credential through [manage
 
 **1. Start Claude Code**
 
-Run `claude`. If it opens to the login screen instead of a session, no gateway credential was distributed; [configure it yourself](#configure-claude-code-yourself) below.
+Run `claude`. If it opens on the **Sign in to your organization's gateway** screen, press Enter and sign in with your company account. If it opens to another login screen, no gateway credential was distributed; [configure it yourself](#configure-claude-code-yourself) below.
 
 **2. Check the Status tab**
 
-If Claude Code started a session without showing the login screen, run `/status`, which opens on the **Status** tab, and check two lines:
+Once you're in a session, run `/status`, which opens on the **Status** tab, and check these lines:
 
 * `Anthropic base URL`: this line only appears when a gateway address is set. If it isn't there, Claude Code isn't pointed at the gateway; [configure it yourself](#configure-claude-code-yourself) below.
 * `Auth token` or `API key`: a line naming `ANTHROPIC_AUTH_TOKEN`, `ANTHROPIC_API_KEY`, or an `apiKeyHelper` confirms a gateway credential is active. A `Login method` line naming a claude.ai account instead means the credential wasn't distributed; [set it yourself](#set-the-credential-variable).
+* `Gateway sign-in`: this line appears when your organization has you sign in with your company account. If it says `not signed in`, run `/login`.
 
 **3. Send a test message**
 
 Close the `/status` menu and send any prompt in Claude Code. A normal response from Claude, with no error, confirms the gateway connection works.
 
-If both lines in the `/status` menu look right but the message to Claude fails, see the [troubleshooting table](#troubleshoot-gateway-errors).
+If the lines in the `/status` menu look right but the message to Claude fails, see the [troubleshooting table](#troubleshoot-gateway-errors).
 
 ## Configure Claude Code yourself
 
@@ -273,6 +274,8 @@ To restore either feature, log in with claude.ai and unset the gateway variables
 
 * Voice dictation: unset the gateway credential
 * Remote Control: unset the gateway credential and `ANTHROPIC_BASE_URL`
+
+Both features stay unavailable with [company sign-in](https://code.claude.com/docs/en/llm-gateway-rollout.md#set-up-sign-in-with-company-accounts).
 
 ## Additional configuration
 

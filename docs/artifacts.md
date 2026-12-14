@@ -66,7 +66,7 @@ If Claude responds that it can't publish, or writes a local HTML file without a 
 
 ### When Claude Code asks before publishing
 
-A new artifact that Claude publishes in response to a prompt you type can go through without a permission prompt or classifier review.
+Depending on your permission mode, a new artifact that Claude publishes in response to a prompt you type can go through without a permission prompt.
 
 Outside `bypassPermissions` mode, the publish needs your approval in cases such as these, or the classifier's review in [auto mode](https://code.claude.com/docs/en/permission-modes.md#eliminate-prompts-with-auto-mode):
 

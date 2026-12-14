@@ -109,6 +109,8 @@ Agent teams support two display modes:
 > [!NOTE]
 >
 > `tmux` has known limitations on certain operating systems and traditionally works best on macOS. Using `tmux -CC` in iTerm2 is the suggested entrypoint into `tmux`.
+>
+> If you use split panes and set usage tags with [`/tags`](https://code.claude.com/docs/en/commands), use tmux, including `tmux -CC` in iTerm2. Usage from teammates in iTerm2 panes without tmux isn't tagged.
 
 With agent teams [enabled](#enable-agent-teams), follow these steps to give each teammate its own pane:
 
