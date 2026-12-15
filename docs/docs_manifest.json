@@ -285,8 +285,8 @@
     "artifacts.md": {
       "original_url": "https://code.claude.com/docs/en/artifacts",
       "original_md_url": "https://code.claude.com/docs/en/artifacts.md",
-      "hash": "1b6cf3a1395c14a3d612c325b570840a201338c3b0765663d35d2798386752e5",
-      "last_updated": "2026-12-14T21:01:44.313488"
+      "hash": "38e0e6ba7e3e79d291071d58ca6af3ebab0b9fc6ee50b8d9ae1a4cd6f5b44c07",
+      "last_updated": "2026-12-15T00:04:26.857813"
     },
     "authentication.md": {
       "original_url": "https://code.claude.com/docs/en/authentication",
@@ -490,8 +490,8 @@
     "commands.md": {
       "original_url": "https://code.claude.com/docs/en/commands",
       "original_md_url": "https://code.claude.com/docs/en/commands.md",
-      "hash": "b5a120bd63958a6b00312bc947dc412f9b5168e0e53ac13490acfc6da4573ac7",
-      "last_updated": "2026-12-14T21:02:02.881935"
+      "hash": "73967ce89c367ecff90fdfaad38f568d115bc69969a48d68f546bc7218f67cdb",
+      "last_updated": "2026-12-15T00:04:45.373526"
     },
     "common-workflows.md": {
       "original_url": "https://code.claude.com/docs/en/common-workflows",
@@ -1359,8 +1359,8 @@
     }
   },
   "fetch_metadata": {
-    "last_fetch_completed": "2026-12-14T21:03:21.254538",
-    "fetch_duration_seconds": 123.026712,
+    "last_fetch_completed": "2026-12-15T00:06:03.256549",
+    "fetch_duration_seconds": 122.326867,
     "total_pages_discovered": 226,
     "pages_fetched_successfully": 227,
     "pages_failed": 0,
@@ -1370,7 +1370,7 @@
     "total_files": 226,
     "fetch_tool_version": "3.0"
   },
-  "last_updated": "2026-12-14T21:03:21.254569",
+  "last_updated": "2026-12-15T00:06:03.256573",
   "base_url": "https://raw.githubusercontent.com/MrMoshkovitz/claude-code-docs/main/docs/",
   "github_repository": "MrMoshkovitz/claude-code-docs",
   "github_ref": "main",

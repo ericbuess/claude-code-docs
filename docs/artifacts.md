@@ -381,32 +381,41 @@ If the repository has no earlier sync, Claude asks you to confirm a name, create
 * **Commit `.design-sync/artifact.json`**: Claude records the artifact's link in this file, so you and your teammates update the same artifact on later syncs.
 * **Let teammates sync**: on Team and Enterprise plans, make them [editors](#let-someone-edit-with-you) of the artifact so their syncs can publish to it.
 
-### Move a design system from standalone Claude Design
+### Sync to a design system that moved from standalone Claude Design
 
-If your repository synced to standalone Claude Design, the separate site at claude.ai/design, move the design system to an artifact. The site closes by December 14, 2026. If the design system has already moved, `/design-sync` follows it without asking about the move, so go to step 4.
+If your repository synced to standalone Claude Design at claude.ai/design, which has closed, find the artifact that your design system moved to and give `/design-sync` its link.
 
-**1. Get the design system's link**
+**1. Find the artifact's link**
 
-When `/design-sync` asks "Move this design system to Claude now?", select **Move it to Claude**. Claude gives you the link to the design system's page in standalone Claude Design and waits for you to say how the move went. To send this sync to standalone Claude Design and get the question again next time, select **Not now**.
+Open [**Settings > Design systems**](https://claude.ai/settings/design-systems) on claude.ai, select the design system, and copy the artifact's link. If the design system is missing or tagged **Standalone**, your next step depends on who owns it:
 
-**2. Start the move**
+* **You own it**: check [whether and how you can move it](https://support.claude.com/en/articles/17440474-move-from-standalone-claude-design-to-claude), then repeat this step.
+* **Someone else owns it**: ask for the link. If it hasn't moved, send them the [move guide](https://support.claude.com/en/articles/17440474-move-from-standalone-claude-design-to-claude).
 
-If you own the design system, open the link and [start the move](https://support.claude.com/en/articles/17440474-move-from-standalone-claude-design-to-claude). If someone else owns it, send them the link. Ask them to tell you when the move finishes and to make you an [editor](#let-someone-edit-with-you) of the artifact.
+**2. Get edit access to the artifact**
 
-**3. Sync to the moved design system**
+If someone else owns the artifact, ask them to make you an [editor](#let-someone-edit-with-you).
 
-After the move finishes, tell Claude it's done or run `/design-sync` again.
+**3. Start the sync**
 
-**4. Check the files and confirm**
+Run `/design-sync`. Claude looks up the old design system first, so complete any sign-in or consent step it asks for, such as typing `/design-login`.
+
+**4. Give Claude the artifact's link**
+
+When Claude reports that it can't reach standalone projects and asks where to sync, answer with the artifact's link. If the sync stops without asking, check the [`/design-sync` requirements](#design-sync-requirements).
+
+**5. Check the files and confirm**
 
 You can't undo this sync's changes to the artifact. When Claude shows the artifact's link and the files to replace or remove, decide whether you need the current versions of those files:
 
 * **You don't need them**: confirm.
 * **You need them or aren't sure**: decline, open the artifact's link, and select **Duplicate** in the title menu to keep a backup. If **Duplicate** is unavailable, ask the owner to duplicate the artifact. Then run `/design-sync` again and confirm.
 
+To sync to a new artifact instead, ask for a new Design System artifact when Claude asks where to sync. If the old design system has moved or moves later, you have two artifacts for one design system.
+
 ### Check why `/design-sync` didn't publish an artifact
 
-If `/design-sync` says it can't publish, offers only to build locally, or uploads to standalone Claude Design when you didn't choose that, find the requirement you're missing in this table. Fix it, start a new session, and run `/design-sync` again.
+If `/design-sync` says it can't publish, offers only to build locally, or ends by saying it can't reach standalone projects, fix whichever of these requirements you're missing. Then start a new session and run `/design-sync` again.
 
 | Check | What you need |
 | :- | :- |
