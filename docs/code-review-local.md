@@ -83,9 +83,21 @@ Claude reports the findings as text in the reply in both of these runs:
 * In a terminal session, where `/code-review` runs the review as a [forked subagent](https://code.claude.com/docs/en/skills.md#run-skills-in-a-subagent)
 * In a `-p` run with text or JSON output
 
-In a host application that requests the findings list, such as the [desktop app](https://code.claude.com/docs/en/desktop.md#review-your-code), Claude reports the review's findings through the [`ReportFindings` tool](https://code.claude.com/docs/en/tools-reference) instead. The report appears as a findings list, and each entry shows the file location, a one-sentence summary, and a category tag such as `correctness` when the finding carries one. A host request applies at every effort level.
+In a host application that requests the findings list, such as the [desktop app](https://code.claude.com/docs/en/desktop.md#review-your-code), Claude reports the review's findings through the [`ReportFindings` tool](https://code.claude.com/docs/en/tools-reference) instead. A host request applies at every effort level. When Claude fixes reported findings later in the session, it reports them again. Claude Code then marks each finding in the updated findings list as fixed, skipped, or no change needed.
 
-When Claude fixes reported findings later in the session, it reports them again. Claude Code then marks each finding in the updated findings list as fixed, skipped, or no change needed.
+A finding can have one of these severities, from most to least severe:
+
+| Severity | Meaning |
+| :- | :- |
+| Important | A bug that should be fixed before merging, because the reviewed change adds it or makes it worse |
+| Pre-existing | A bug already in the codebase that the change leaves as it was |
+| Nit | A minor issue worth fixing: code that breaks a `CLAUDE.md` rule, or a bug that harms nobody, such as a misleading log message |
+
+### Show nits and pre-existing bugs
+
+On Claude Opus 5.5 and [Fable models](https://code.claude.com/docs/en/model-config.md#work-with-fable) below `max` [effort](#tune-effort-and-arguments), `/code-review` hides pre-existing bugs and minor issues called nits by default. To include those findings, run `/code-review --include-nits --include-pre-existing`. This default applies in the terminal, and from Claude Code v2.1.347 with [`claude -p`](https://code.claude.com/docs/en/headless) and the [Agent SDK](https://code.claude.com/docs/en/agent-sdk/overview.md).
+
+A nit or pre-existing bug still appears if Claude marks it as a security problem or a [`REVIEW.md`](https://code.claude.com/docs/en/code-review-customize#use-review-md-for-review-only-rules) violation. In a `claude -p` run with text or JSON output, Claude marks these findings in the reply text with a `category` of `security` or `review-md`.
 
 ## Tune effort and arguments
 
@@ -93,6 +105,7 @@ Beyond `--fix` and `--comment`, the command takes these flags:
 
 * `--post`: on an `ultra` cloud review of a `github.com` pull request, preselects posting the finished findings to the PR in the launch dialog. See [Post findings to the pull request](https://code.claude.com/docs/en/ultrareview.md#post-findings-to-the-pull-request). Requires Claude Code v2.1.227 or later.
 * `--max-findings <n>`, `--max-findings all`, or `--max-findings default`: reports up to `n` findings in place of the review's usual limit, or lifts the limit with `all`. If the review reports through the `ReportFindings` tool, it reports at most 32. Later reviews reuse the value you typed until you pass `--max-findings default`, but a value passed in a non-interactive `-p` run isn't remembered. Requires Claude Code v2.1.288 or later.
+* `--include-nits` and `--include-pre-existing`: show the [nits and pre-existing bugs](#show-nits-and-pre-existing-bugs) that a review hides by default. Pass one or both. Requires Claude Code v2.1.339 or later.
 
 Pass an [effort level](https://code.claude.com/docs/en/model-config.md#adjust-effort-level) to trade coverage for confidence. At `low`, the review reports the findings it's most confident in, so you see fewer false positives. From `medium` through `max`, the review broadens coverage.
 

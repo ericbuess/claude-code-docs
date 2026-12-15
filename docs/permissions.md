@@ -799,7 +799,7 @@ To share that configuration across projects, use one of these approaches:
 Permissions and [sandboxing](https://code.claude.com/docs/en/sandboxing.md) work together:
 
 * **Permissions** control which tools Claude Code can use and which files or domains it can access. They apply to Bash, Read, Edit, WebFetch, MCP, and other tools. A deny or ask rule can't block [`EndConversation`](https://code.claude.com/docs/en/tools-reference#endconversation-tool-behavior) while any other tool remains.
-* **Sandboxing** provides OS-level enforcement that restricts shell commands' filesystem and network access. It applies to Bash, PowerShell, and [Monitor](https://code.claude.com/docs/en/tools-reference.md#monitor-tool) tool commands and their child processes, and it [isn't a security boundary](https://code.claude.com/docs/en/sandboxing.md#limitations).
+* **Sandboxing** provides OS-level enforcement that restricts shell commands' filesystem and network access. It applies to Bash, PowerShell, and [Monitor](https://code.claude.com/docs/en/tools-reference.md#monitor-tool) tool commands and their child processes, and it [isn't a security boundary](https://code.claude.com/docs/en/sandboxing.md).
 
 Claude Code merges paths and domains from sandbox settings and from [permission rules in your settings](https://code.claude.com/docs/en/sandbox-reference.md#permission-rules) into the final sandbox configuration.
 

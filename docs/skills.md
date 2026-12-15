@@ -338,14 +338,14 @@ In a terminal or VS Code session, a synced skill's `!` lines, `@` file reference
 
 [MCP servers can provide skills](https://code.claude.com/docs/en/mcp.md#use-skills-from-mcp-servers). Using them requires Claude Code v2.1.331 or later. Claude reads a skill's supporting files from the server as [MCP resources](https://code.claude.com/docs/en/mcp.md#use-mcp-resources). For prompts and rules, see [Approvals for MCP skills](https://code.claude.com/docs/en/mcp.md#approvals-for-mcp-skills).
 
-#### Skill features that don't apply
+#### Features Claude Code ignores in MCP skills
 
 Because the server supplies the content, you can't use these features of [local skills](#where-skills-live) in an MCP skill:
 
-* **Frontmatter fields**: Claude Code ignores `allowed-tools`, `disallowed-tools`, `hooks`, `model`, `effort`, `context`, `agent`, `background`, `shell`, `paths`, and `metadata`
-* **[`!` commands](#inject-dynamic-context)**: they don't run
-* **`@` references**: the files aren't attached
-* **`${CLAUDE_PROJECT_DIR}` and `${CLAUDE_SESSION_ID}`**: they aren't substituted
+* **Frontmatter fields**: `allowed-tools`, `disallowed-tools`, `hooks`, `model`, `effort`, `context`, `agent`, `background`, `shell`, `paths`, and `metadata`
+* [`!` commands](#inject-dynamic-context)
+* `@` file references
+* `${CLAUDE_PROJECT_DIR}` and `${CLAUDE_SESSION_ID}` substitution
 
 ### Edit a skill during a session
 

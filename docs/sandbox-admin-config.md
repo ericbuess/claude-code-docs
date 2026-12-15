@@ -43,7 +43,7 @@ To require Bash sandboxing, [deliver a policy as managed settings](https://code.
 
 > [!WARNING]
 >
-> Some tools and commands [run unsandboxed](#plan-for-what-runs-outside-the-sandbox) under your policy, and developers can exclude more commands with the [`excludedCommands`](https://code.claude.com/docs/en/settings-reference#sandbox-excludedcommands) key. Bash sandboxing [isn't a security boundary](https://code.claude.com/docs/en/sandboxing.md#limitations).
+> Some tools and commands [run unsandboxed](#plan-for-what-runs-outside-the-sandbox) under your policy, and developers can exclude more commands with the [`excludedCommands`](https://code.claude.com/docs/en/settings-reference#sandbox-excludedcommands) key. Bash sandboxing [isn't a security boundary](https://code.claude.com/docs/en/sandboxing.md).
 
 This example policy requires Bash sandboxing, sets a managed list of allowed hosts, and denies two credential paths and one environment variable. Replace the hosts and credential entries with your own.
 
