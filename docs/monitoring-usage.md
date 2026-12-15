@@ -1722,10 +1722,18 @@ The [standard attributes](#standard-attributes) on each event include the authen
 
 In a session a developer starts, MCP tool calls, Bash commands, and file edits are therefore attributed to that developer. Claude Code doesn't act under a separate service account there; the identity recorded on each event is the developer's own Claude account, or the developer's IdP identity on a [Claude apps gateway](https://code.claude.com/docs/en/claude-apps-gateway) session. In Claude Tag channel sessions, Claude works as your organization's [shared identity](https://code.claude.com/docs/en/cloud-environments.md#set-the-environment-a-claude-tag-channel-uses) instead.
 
-When Claude Code authenticates with a direct API key, or against Amazon Bedrock, Google Cloud's Agent Platform, or Microsoft Foundry, there is no Claude account in the session and only `user.id` and `session.id` are populated. In these deployments, attach user identity yourself with `OTEL_RESOURCE_ATTRIBUTES`, set per user through the [managed settings](#administrator-configuration) file or a launch wrapper. Claude apps gateway sessions need none of this: see [Standard attributes](#standard-attributes) for the identity their exports carry.
+#### Add user identity to API key and cloud provider sessions
 
-```bash theme={null}
-export OTEL_RESOURCE_ATTRIBUTES="enduser.id=jdoe@example.com,enduser.directory_id=S-1-5-21-..."
+When Claude Code authenticates with a direct API key, or against Amazon Bedrock, Google Cloud's Agent Platform, or Microsoft Foundry, the only identity attributes are `user.id` and `session.id`. To attach user identity, set `OTEL_RESOURCE_ATTRIBUTES` per user in the [managed settings](#administrator-configuration) file, with any [team attributes](#multi-team-organization-support) in the same value. Claude apps gateway sessions signed in through `/login` already include [user identity](#standard-attributes).
+
+This example adds a user's email address and directory ID to each event:
+
+```json theme={null}
+{
+  "env": {
+    "OTEL_RESOURCE_ATTRIBUTES": "enduser.id=jdoe@example.com,enduser.directory_id=S-1-5-21-..."
+  }
+}
 ```
 
 ### Audit MCP activity

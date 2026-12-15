@@ -1247,7 +1247,7 @@ Credit balance too low · Add funds: https://platform.claude.com/settings/billin
 
 ### Could not update your spend limit
 
-The server rejected a spend limit change you made from the prompt that appears when you reach your spend limit.
+The server rejected a spend limit change you made.
 
 ```text theme={null}
 Could not update your spend limit: <reason from the server>

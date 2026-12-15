@@ -14,7 +14,7 @@ agent:
 
 > Control which plugins Claude Code installs and allows across your organization through managed settings.
 
-Managed settings let you decide which plugins Claude Code installs and allows on every machine in your organization. Users can't override them. You deliver them either as [server-managed settings](https://code.claude.com/docs/en/server-managed-settings.md) from the claude.ai admin console or as endpoint-managed settings through MDM or a `managed-settings.json` file. Most controls on this page take effect only from managed settings.
+Managed settings let you decide which plugins Claude Code installs and allows on every machine in your organization. You deliver these settings either as [server-managed settings](https://code.claude.com/docs/en/server-managed-settings.md) from the claude.ai admin console or as endpoint-managed settings through MDM or a `managed-settings.json` file. Most controls on this page take effect only from managed settings.
 
 This page is for administrators, and the settings here govern Claude Code.
 

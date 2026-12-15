@@ -355,6 +355,7 @@ In Enterprise organizations with the [HIPAA configuration](https://code.claude.c
 | [Cloud sessions](https://code.claude.com/docs/en/claude-code-on-the-web.md) | ✓ | ✓ | ✓ | ✓ | ✓ <sup>[6](#fn6)</sup> |
 | [Cloud scheduled tasks](https://code.claude.com/docs/en/routines.md) | ✓ | ✓ | ✓ | ✓ | ✓ |
 | [Remote Control](https://code.claude.com/docs/en/remote-control.md) | ✓ | ✓ | ✓ | Admin-enabled | Admin-enabled |
+| Voice calls ([Desktop and claude.ai/code](https://code.claude.com/docs/en/desktop.md#talk-to-claude-in-a-voice-call)) | ✓ | ✓ | ✓ | ✓ | ✗ |
 | [Channels](https://code.claude.com/docs/en/channels.md) | ✓ | ✓ | ✓ | Admin-enabled | Admin-enabled |
 | [Skills from MCP servers](https://code.claude.com/docs/en/mcp.md#requirements-for-skills-from-mcp-servers) | ✓ | ✓ | ✓ | Admin-enabled | Admin-enabled |
 | [MCP events](https://code.claude.com/docs/en/mcp.md#mcp-events) | ✓ | ✓ | ✓ | ✗ | ✗ |

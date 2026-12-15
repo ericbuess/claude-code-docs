@@ -70,6 +70,16 @@ Type what you want Claude to do and press **Enter** to send. Claude reads your p
 
 Click the **+** button next to the prompt box for file attachments, [skills](#use-skills), [connectors](#connect-external-tools), and [plugins](#install-plugins).
 
+### Talk to Claude in a voice call
+
+To start a voice call, click the **Talk to Claude** button if you see it in the prompt box. Claude answers out loud and passes your requests to the session. Answer permission prompts, plan approvals, and multiple-choice questions on screen. To hang up, click **End call**.
+
+The **Talk to Claude** button has this icon:
+
+![Talk to Claude icon: five vertical bars, tallest in the middle](https://mintcdn.com/claude-code/4KnY2PXVwLx7T7zv/images/voice-call-icon.svg?fit=max\&auto=format\&n=4KnY2PXVwLx7T7zv\&q=85\&s=43f4ee93a8165ece34f8b98e1d32860c)
+
+Voice calls are in public beta on Pro, Max, Ultra, and Team plans. If you see the same button in a cloud session at [claude.ai/code](https://claude.ai/code), it starts a call there too.
+
 ### Accept a suggested prompt
 
 After Claude replies, the Code tab can show a suggested next prompt as gray text in the empty prompt box. Claude Code [generates each suggestion](https://code.claude.com/docs/en/interactive-mode.md#prompt-suggestions) from your conversation with a short background request that counts toward your plan's usage limits or your API costs.
@@ -206,7 +216,7 @@ Even on an approved site, Claude won't purchase items, create accounts, or bypas
 
 #### Choose between the Browser and the Chrome extension
 
-The Browser pane uses a clean browser profile, separate from your personal browser, with none of your saved logins or history. Use it for building and testing your app and for sites that don't need your identity. When you want Claude to act as you in your logged-in sessions, use the [Claude in Chrome extension](https://code.claude.com/docs/en/chrome.md) instead, which shares your browser's login state.
+The Browser pane uses a browser profile separate from your personal browser. Use it for building and testing your app and for sites that don't need your identity. When you want Claude to act as you in your logged-in sessions, use the [Claude in Chrome extension](https://code.claude.com/docs/en/chrome.md) instead, which shares your browser's login state.
 
 #### Restrict external browsing for your organization
 
@@ -1289,7 +1299,7 @@ claude.app
 *.claudemcpcontent.com
 ```
 
-Traffic is HTTPS on port 443 unless you configure a custom port for [OTLP](https://code.claude.com/docs/en/monitoring-usage.md), an LLM gateway, or an MCP server.
+Traffic other than [voice call](#talk-to-claude-in-a-voice-call) audio is HTTPS on port 443 unless you configure a custom port for [OTLP](https://code.claude.com/docs/en/monitoring-usage.md), an LLM gateway, or an MCP server.
 
 For proxy servers, custom certificate authorities, mTLS, and the domains the standalone CLI needs, see [network configuration](https://code.claude.com/docs/en/network-config.md).
 

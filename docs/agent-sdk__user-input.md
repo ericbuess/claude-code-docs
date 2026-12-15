@@ -269,7 +269,7 @@ The `ask_user` and `askUser` helpers in the following snippets stand in for your
 >         return PermissionResultDeny(message="User declined")
 >
 >     if tool_name == "Bash":
->         # User approved, but scope all commands to sandbox
+>         # User approved, but change /tmp paths to /tmp/sandbox
 >         sandboxed_input = {**input_data}
 >         sandboxed_input["command"] = input_data["command"].replace(
 >             "/tmp", "/tmp/sandbox"
@@ -285,7 +285,7 @@ The `ask_user` and `askUser` helpers in the following snippets stand in for your
 >   }
 >
 >   if (toolName === "Bash") {
->     // User approved, but scope all commands to sandbox
+>     // User approved, but change /tmp to /tmp/sandbox in the command
 >     const sandboxedInput = {
 >       ...input,
 >       command: (input.command as string).replace(/\/tmp/g, "/tmp/sandbox")

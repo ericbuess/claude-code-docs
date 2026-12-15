@@ -314,7 +314,7 @@ If your `PreToolUse` hook returns `allow` for a recognized critical-path removal
 
 #### Bypass permissions mode (`bypassPermissions`)
 
-Auto-approves tool uses without prompting, except the [actions no mode auto-approves](https://code.claude.com/docs/en/permission-modes.md#actions-no-mode-auto-approves). Hooks still execute and can block operations if needed. On Linux and macOS, Claude Code refuses to start in this mode as root or under `sudo` outside a [recognized sandbox](https://code.claude.com/docs/en/permission-modes.md#skip-all-checks-with-bypasspermissions-mode), and the query fails before the first turn.
+Auto-approves tool uses without prompting, except the [actions no mode auto-approves](https://code.claude.com/docs/en/permission-modes.md#actions-no-mode-auto-approves). Hooks still execute and can block operations if needed. To avoid a startup failure on Linux and macOS, use this mode as a [non-root user](https://code.claude.com/docs/en/permission-modes.md#skip-all-checks-with-bypasspermissions-mode).
 
 > [!WARNING]
 >
