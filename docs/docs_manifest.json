@@ -1042,8 +1042,8 @@
     "pr-steward.md": {
       "original_url": "https://code.claude.com/docs/en/pr-steward",
       "original_md_url": "https://code.claude.com/docs/en/pr-steward.md",
-      "hash": "c6b86dc522cd69bc145a8e0d59a2a769fd5dbf564d4d09ee9e87492b15cf249c",
-      "last_updated": "2026-12-11T03:03:03.698459"
+      "hash": "1fd798a907e08251dad42d87427e29767f61a14fa837c9c5be7c5a58674d85e7",
+      "last_updated": "2026-12-15T03:02:59.040924"
     },
     "pr-steward-pull-requests.md": {
       "original_url": "https://code.claude.com/docs/en/pr-steward-pull-requests",
@@ -1060,14 +1060,14 @@
     "pr-steward-setup.md": {
       "original_url": "https://code.claude.com/docs/en/pr-steward-setup",
       "original_md_url": "https://code.claude.com/docs/en/pr-steward-setup.md",
-      "hash": "d795809b58ddc4f421b838151953f447a5ec6923e98384a248cc373b1d6fe0d7",
-      "last_updated": "2026-12-11T03:03:05.391098"
+      "hash": "b37972dc5095b7dd77a20202db225bf7f35e00fd39dc60a5677172fc058cf934",
+      "last_updated": "2026-12-15T03:03:00.711862"
     },
     "pr-steward-troubleshooting.md": {
       "original_url": "https://code.claude.com/docs/en/pr-steward-troubleshooting",
       "original_md_url": "https://code.claude.com/docs/en/pr-steward-troubleshooting.md",
-      "hash": "6eab315fdbeee392ec5d75ef4d626d3b60bca4a12a4108e443382bf8cd7fded2",
-      "last_updated": "2026-12-12T03:02:58.759254"
+      "hash": "28e589bae536d98a03c64b2c755ede6e7e54bd20b6ae633bec872d69e8865248",
+      "last_updated": "2026-12-15T03:03:01.266939"
     },
     "prompt-caching.md": {
       "original_url": "https://code.claude.com/docs/en/prompt-caching",
@@ -1359,8 +1359,8 @@
     }
   },
   "fetch_metadata": {
-    "last_fetch_completed": "2026-12-15T00:06:03.256549",
-    "fetch_duration_seconds": 122.326867,
+    "last_fetch_completed": "2026-12-15T03:03:28.604391",
+    "fetch_duration_seconds": 129.225667,
     "total_pages_discovered": 226,
     "pages_fetched_successfully": 227,
     "pages_failed": 0,
@@ -1370,7 +1370,7 @@
     "total_files": 226,
     "fetch_tool_version": "3.0"
   },
-  "last_updated": "2026-12-15T00:06:03.256573",
+  "last_updated": "2026-12-15T03:03:28.604419",
   "base_url": "https://raw.githubusercontent.com/MrMoshkovitz/claude-code-docs/main/docs/",
   "github_repository": "MrMoshkovitz/claude-code-docs",
   "github_ref": "main",
