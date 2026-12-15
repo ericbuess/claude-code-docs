@@ -299,9 +299,7 @@ Telegram and Discord bootstrap the list by pairing:
 
 iMessage works differently: texting yourself bypasses the gate automatically, and you add other contacts by handle with `/imessage:access allow`.
 
-On top of that, you control which servers are enabled each session with `--channels`, and your organization controls availability with [`channelsEnabled`](#enterprise-controls) on claude.ai Team and Enterprise plans and on Console organizations that deploy managed settings.
-
-Being in `.mcp.json` isn't enough to push messages: a server also has to be named in `--channels`.
+You control which servers are enabled each session with `--channels`. Your organization controls availability with [`channelsEnabled`](#enterprise-controls) on claude.ai Team and Enterprise plans and on Console organizations that deploy managed settings. Being in `.mcp.json` isn't enough to push channel messages.
 
 The allowlist also gates [permission relay](https://code.claude.com/docs/en/channels-reference.md#relay-permission-prompts) if the channel declares it. Anyone who can reply through the channel can approve or deny tool use in your session, so only allowlist senders you trust with that authority.
 
@@ -368,10 +366,10 @@ Several Claude Code features connect to systems outside the terminal, each suite
 | - | - | - |
 | [Cloud sessions](https://code.claude.com/docs/en/claude-code-on-the-web.md) | Run tasks in a fresh cloud sandbox, cloned from GitHub | Delegating self-contained async work you check on later |
 | [Claude Tag](https://claude.com/docs/claude-tag/overview) | Spawns a cloud session from an `@Claude` mention in a channel or thread | Starting tasks directly from a team conversation |
-| Standard [MCP server](https://code.claude.com/docs/en/mcp.md) | Claude queries it during a task; nothing is pushed to the session | Giving Claude on-demand access to read or query a system |
+| Standard [MCP server](https://code.claude.com/docs/en/mcp.md) | Claude queries it during a task or [subscribes to its events](https://code.claude.com/docs/en/mcp.md#mcp-events) | Giving Claude on-demand access to read or query a system |
 | [Remote Control](https://code.claude.com/docs/en/remote-control.md) | You drive your local session from claude.ai or the Claude mobile app | Steering an in-progress session while away from your desk |
 
-Channels fill the gap in that list by pushing events from non-Claude sources into your already-running local session.
+Channels push messages from non-Claude sources into your already-running local session.
 
 * **Chat bridge**: ask Claude something from your phone via Telegram, Discord, or iMessage, and the answer comes back in the same chat while the work runs on your machine against your real files.
 * **[Webhook receiver](https://code.claude.com/docs/en/channels-reference.md#example-build-a-webhook-receiver)**: a webhook from CI, your error tracker, a deploy pipeline, or other external service arrives where Claude already has your files open and remembers what you were debugging.

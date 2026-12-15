@@ -159,12 +159,12 @@ Before v2.1.296, Claude Code on Windows ended the server's process tree at once,
 
 ### Option 4: Add a remote WebSocket server
 
-WebSocket servers hold a persistent bidirectional connection, which suits remote MCP servers that push events to Claude unprompted. Use HTTP instead when your server only responds to requests, since HTTP supports OAuth and the `claude mcp add --transport` flag, while WebSocket supports neither.
+WebSocket servers hold a persistent bidirectional connection. Use HTTP instead if you need OAuth, the `claude mcp add --transport` flag, or [MCP events](#mcp-events).
 
 Configure WebSocket servers in `.mcp.json` or with `claude mcp add-json`:
 
 ```bash theme={null}
-claude mcp add-json events-server \
+claude mcp add-json socket-server \
   '{"type":"ws","url":"wss://mcp.example.com/socket","headers":{"Authorization":"Bearer YOUR_TOKEN"}}'
 ```
 
@@ -441,7 +441,7 @@ Whether Claude Code tells Claude about a configured server that failed to connec
 
 ### Push messages with channels
 
-An MCP server can also push messages directly into your session so Claude can react to external events like CI results, monitoring alerts, or chat messages. To enable this, your server declares the `claude/channel` capability and you opt it in with the `--channels` flag at startup. See [Channels](https://code.claude.com/docs/en/channels.md) to use an officially supported channel, or [Channels reference](https://code.claude.com/docs/en/channels-reference.md) to build your own.
+An MCP server can also push messages directly into your session so Claude can react to external events like CI results, monitoring alerts, or chat messages. See [Channels](https://code.claude.com/docs/en/channels.md) to use an officially supported channel, or [Channels reference](https://code.claude.com/docs/en/channels-reference.md) to build your own.
 
 On the [v2 runtime](#mcp-client-runtimes), a channel server that negotiates MCP protocol revision 2026-07-28 can't deliver channel messages, so Claude Code doesn't register it as a channel. A channel server that doesn't support that revision connects on the earlier handshake and registers as before.
 
@@ -461,6 +461,45 @@ Claude Code asks stdio servers for that revision by default. To keep a stdio cha
 > * Set a per-server tool execution timeout by adding a `timeout` field in milliseconds to that server's `.mcp.json` entry, for example `"timeout": 600000` for ten minutes. This overrides the `MCP_TOOL_TIMEOUT` environment variable for that server only
 > * For limits on the size of tool output, see [MCP output limits and warnings](#mcp-output-limits-and-warnings)
 > * Use `/mcp` to authenticate with remote servers that require OAuth 2.0 authentication
+
+### Subscribe to events from an MCP server
+
+If a connected server offers MCP events, such as a finished build, Claude can subscribe to one and start working when it arrives.
+
+> [!WARNING]
+>
+> MCP events are in public beta and may change. If you run into problems, [open an issue](https://github.com/anthropics/claude-code/issues).
+>
+> Subscribe only to events from servers you trust. An event can contain text that other people wrote to steer Claude, known as [prompt injection](https://code.claude.com/docs/en/security.md#protect-against-prompt-injection), among other risks. Claude can act on an event with your current permissions while you're away.
+
+MCP events require Claude Code v2.1.345 or later. To subscribe to events, use the following setup:
+
+* **Account**: a claude.ai sign-in on a Pro, Max, or Ultra plan
+* **Session**: a local, interactive terminal session with [Code Mode](https://code.claude.com/docs/en/code-mode.md) off
+* **Connection**: no [LLM gateway](https://code.claude.com/docs/en/llm-gateway), and [feature-flag fetching](https://code.claude.com/docs/en/env-vars.md#features-that-need-feature-flag-fetching) on
+* **Model**: one that [supports auto mode](https://code.claude.com/docs/en/permission-modes.md#eliminate-prompts-with-auto-mode)
+* **Server**: an HTTP or stdio server on [protocol revision 2026-07-28](#mcp-client-runtimes) that you add to Claude Code, for example with `claude mcp add` or in `.mcp.json`. [claude.ai connectors](#use-mcp-servers-from-claude-ai) aren't supported yet
+
+Claude can't subscribe in some permission modes, such as [`bypassPermissions`](https://code.claude.com/docs/en/permission-modes#skip-all-checks-with-bypasspermissions-mode) and [`dontAsk`](https://code.claude.com/docs/en/permission-modes#allow-only-pre-approved-tools-with-dontask-mode).
+
+To turn events on, start Claude Code from your shell with this variable set:
+
+> [tab] macOS, Linux, WSL
+>
+> ```bash theme={null}
+> CLAUDE_CODE_EXPERIMENTAL_MCP_EVENTS=1 claude
+> ```
+
+> [tab] Windows PowerShell
+>
+> ```powershell theme={null}
+> $env:CLAUDE_CODE_EXPERIMENTAL_MCP_EVENTS = "1"
+> claude
+> ```
+
+Ask Claude which MCP events it can subscribe to. Then name one, such as `Subscribe to build.finished for the main branch`, and approve the permission prompt. If Claude has no tool for events, check the requirements at the start of this section. If you meet them, also set `CLAUDE_CODE_EXPERIMENTAL_CODE_MODE` to `0` to keep Code Mode off, and start a new session.
+
+To stop a subscription, ask Claude to stop it, or run [`/tasks`](https://code.claude.com/docs/en/commands#all-commands), select the subscription, and press `x`. Exiting Claude Code or running `/clear` also ends it. If [Remote Control](https://code.claude.com/docs/en/remote-control.md) is on when you subscribe, the subscription ends after 30 minutes at most.
 
 ### Time limits on MCP tool calls
 
@@ -2035,9 +2074,9 @@ To use an interactive terminal session's MCP skills from your phone or browser, 
 
 Each server shows up to 100 skills. [Scanned skills](#safety-of-mcp-skills) have limits:
 
-* **Size**: 100 KB per text file, 400 KB per skill
-* **Files the scan and these size limits skip**: PNG, JPEG, GIF, BMP, ICO, SVG, PDF, WOFF, WOFF2, TTF, EOT, MP3, MP4, WAV, AVI, MOV, and common dependency lock files
-* **Unsupported files**: skills with an archive, another binary file such as WebP or OTF, or text in folders such as `dist/` don't load
+* **Size**: 16 MiB and 512 files per skill
+* **Files the scan can skip**: PNG, JPEG, GIF, BMP, ICO, SVG, PDF, WOFF, WOFF2, TTF, EOT, MP3, MP4, WAV, AVI, MOV, and common dependency lock files
+* **Unsupported files**: skills with a `.zip` archive or a system file such as `.DS_Store` don't load. A skill can fail the scan if it has compiled code, minified code, or an archive the scan can't open.
 
 ### Turn on MCP skills for organizations
 
@@ -2099,8 +2138,8 @@ If skills from MCP servers are missing, check the [supported setups](#requiremen
 | A **Features** row in `/status` that names a variable, such as `DISABLE_TELEMETRY` | Unset the variable to turn [feature flag fetching](https://code.claude.com/docs/en/env-vars.md#features-that-need-feature-flag-fetching) on, then restart Claude Code |
 | `Unknown command`, or Claude treats the command as text | Send it again. |
 | `Claude Code could not read whether your organization limits this connector` in a prompt | Restart Claude Code |
-| `scan of this skill has no result yet` | Retry in a minute, then tell the server's owner. Some [unsupported files](#limitations-of-mcp-skills) get no result. |
-| `scan cannot take it` or `scan stopped this version` | Tell the server's owner |
+| `scan of this skill has no result yet` | Retry in a minute, and again after 15 minutes. If you still see the message, ask the connector's provider to check for causes such as an [unsupported `.zip` archive](#limitations-of-mcp-skills). |
+| `scan stopped this version` | Tell the connector's provider |
 | A connector or server shows tools but no skills | Ask its provider whether it serves skills to Claude Code. During the beta, Anthropic keeps skills off for some connectors. |
 | No **Protocol** row on a connected server's `/mcp` page | Confirm the server supports [MCP revision](#mcp-client-runtimes) 2026-07-28 or later, over HTTP or stdio. If a stdio server takes over 3 seconds to start, change its command from `npx` to the installed program, then select **Reconnect**. |
 | On v2.1.331, a **Protocol** row but no **View skills** option on a connected server's `/mcp` page | Update to Claude Code v2.1.332 or later. Some servers don't list skills to earlier versions. |
