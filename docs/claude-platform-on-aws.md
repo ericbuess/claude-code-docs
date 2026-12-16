@@ -173,9 +173,9 @@ Run `/status` to see the resolved provider and any explicitly configured workspa
 
 ### `403 Forbidden` or `AccessDenied` on every request
 
-The IAM principal Claude Code resolved likely lacks permission to invoke the Anthropic service in your workspace. Check the role attached to your AWS profile or the runner that started Claude Code, and verify it has the `aws-external-anthropic` actions documented in the [IAM action reference](https://platform.claude.com/docs/en/api/claude-platform-on-aws-iam-actions).
+The IAM principal Claude Code resolved likely lacks permission to invoke the Anthropic service in your workspace. Check the role attached to your AWS profile or the runner that started Claude Code. Verify that it has the `aws-external-anthropic` actions documented in the [IAM action reference](https://platform.claude.com/docs/en/api/claude-platform-on-aws-iam-actions) and the [AWS STS actions](https://platform.claude.com/docs/en/build-with-claude/claude-platform-on-aws#iam-policies) that API calls also require.
 
-If you set `ANTHROPIC_AWS_API_KEY`, the key takes precedence over SigV4 and a stale key produces the same error. Regenerate the key in the AWS Console under **Claude Platform on AWS → API keys** or unset the variable to fall back to your AWS credentials.
+If you set `ANTHROPIC_AWS_API_KEY`, the key takes precedence over SigV4, and the principal that uses it also needs the [`aws-external-anthropic:CallWithBearerToken` action](https://platform.claude.com/docs/en/build-with-claude/claude-platform-on-aws#api-key-authentication). If the key is stale, regenerate it in the AWS Console under **Claude Platform on AWS → API keys**. To fall back to your AWS credentials, unset the variable.
 
 ### Requests fail with a missing-workspace error
 

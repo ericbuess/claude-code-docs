@@ -800,13 +800,13 @@ Incremented after each API request.
 
 #### Code edit tool decision counter
 
-Incremented when user accepts or rejects Edit, Write, or NotebookEdit tool usage.
+Incremented on Edit, Write, and NotebookEdit permission decisions, including those by a permission mode, rule, or hook. Most Edit and Write calls that a `Read` or `Edit` deny rule refuses don't increment it.
 
 **Attributes**:
 
 * All [standard attributes](#standard-attributes)
 * `tool_name`: Tool name (`"Edit"`, `"Write"`, `"NotebookEdit"`)
-* `decision`: User decision (`"accept"`, `"reject"`)
+* `decision`: Either `"accept"` or `"reject"`
 * `source`: Where the decision came from. One of `"config"`, `"hook"`, `"user_permanent"`, `"user_temporary"`, `"user_abort"`, or `"user_reject"`. See the [Tool decision event](#tool-decision-event) for what each value means.
 * `language`: Programming language of the edited file, such as `"TypeScript"`, `"Python"`, `"JavaScript"`, or `"Markdown"`. Returns `"unknown"` for unrecognized file extensions.
 
@@ -1049,7 +1049,7 @@ In file mode (`OTEL_LOG_RAW_API_BODIES=file:<dir>`), Claude Code also appends on
 
 #### Tool decision event
 
-Logged when a tool permission decision is made (accept/reject).
+Logged when a tool permission decision is made (accept/reject). Most Read, Write, and Edit calls that a `Read` or `Edit` deny rule refuses are still refused but don't send it.
 
 **Event Name**: `claude_code.tool_decision`
 
@@ -1134,7 +1134,7 @@ Claude Code has stopped sending `claude_code.safety_event`:
 * **v2.1.312 and later**: these versions don't send the event, and no setting turns it on
 * **v2.1.307 through v2.1.311**: a session stops sending the event at its next feature-flag refresh. A session that doesn't [fetch feature flags](https://code.claude.com/docs/en/env-vars.md#features-that-need-feature-flag-fetching), such as on Amazon Bedrock, Google Cloud's Agent Platform, or Microsoft Foundry, can keep sending it.
 
-To see refused tool calls, query [`tool_decision`](#tool-decision-event) events, which show that a call was refused but not always which check refused it.
+For refused tool calls, use the [Tool decision event](#tool-decision-event).
 
 The event details here describe events from v2.1.307 through v2.1.311, where a safety event records [cases](#safety-event-categories) such as these:
 
@@ -1785,7 +1785,7 @@ For detection rules, the following table lists signals with the event and attrib
 | Login, logout, and authentication failure | `auth` | `action`, `success`, `error_category` |
 | MCP server connect or failure | `mcp_server_connection` | `status`, `server_name`, `is_plugin`, `error_code` |
 | Plugin installed and its source | `plugin_installed` | `plugin.name`, `marketplace.name`, `marketplace.is_official` |
-| Commands run and files touched | `tool_result` (executed) or `tool_decision` (rejected) with `OTEL_LOG_TOOL_DETAILS=1` | `tool_parameters`; `tool_input` (`tool_result` only) |
+| Commands run and files touched | `tool_result` (executed) or [`tool_decision`](#tool-decision-event) (rejected Bash commands) with `OTEL_LOG_TOOL_DETAILS=1` | `tool_parameters`; `tool_input` (`tool_result` only) |
 | Which managed settings sources a machine runs on, whether its policy helper is healthy, and why a machine refused to start | `managed_settings_resolved` | `managed_settings.trigger`, `managed_settings.sources`, `managed_settings.source_behavior`, `managed_settings.helper.state`, `error.type`; `managed_settings.settings` and `managed_settings.resolved_sha256` with `OTEL_LOG_MANAGED_SETTINGS=1` |
 
 Claude Code emits the raw event stream only. Anomaly detection, baselining, correlation across sessions, and alerting are the responsibility of your SIEM or observability backend.

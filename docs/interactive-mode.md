@@ -880,7 +880,7 @@ Claude Code builds the link for the host of the repository it identifies from yo
 
 | Your repository's host | Where `owner/repo#123` links |
 | :- | :- |
-| github.com, a GitHub Enterprise host, or any host not listed below | `https://<host>/owner/repo/issues/123` |
+| github.com or a GitHub Enterprise host | `https://<host>/owner/repo/issues/123` |
 | gitlab.com | `https://gitlab.com/owner/repo/-/issues/123` |
 | bitbucket.org, codeberg.org, or gitea.com | No link; the reference stays plain text |
 

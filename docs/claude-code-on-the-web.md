@@ -298,7 +298,8 @@ To disconnect your computer on claude.ai or in Desktop, select its label at the 
 
 After Claude pushes its changes to a branch, the **Changes** card in the panel beside the chat shows the lines added and removed, such as `+42 -18`. Click the line counts on the **Changes** card to open the diff view.
 
-* To show the panel when it's hidden, click **Activity panel** or **Show session rail** in the session's title bar. If you don't see either button, select **Show session rail** under **View options** in the bar's **⋯** menu.
+* To show the panel when it's hidden, click **Activity panel** or **Show session rail** in the session's title bar.
+  * If you don't see either button, open the title bar's **⋯** menu. Select **View options** or **More > View options**, then select **Show session rail**.
 * You can also [open **Changes** as a pane](https://code.claude.com/docs/en/desktop.md#arrange-your-workspace).
 
 In the diff view, you can comment on lines and compare against another branch:
@@ -391,7 +392,7 @@ To see your archived sessions, go to the [archived sessions list](https://claude
 
 ### Delete sessions
 
-Deleting a session permanently removes the session and its data. This action can't be undone. Delete a session from the sidebar, from the session menu, or from the **Archived** tab if you've already archived it:
+Deleting a session permanently removes the session and its data. This action can't be undone. Delete a session from the sidebar, from the session menu, or from the archived sessions list:
 
 * **From the sidebar**: hover over the session, open its **⋯** menu, and select **Delete**
 * **From the session menu**: open a session, open the **⋯** menu next to the session title, and select **Delete**

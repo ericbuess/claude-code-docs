@@ -445,7 +445,7 @@ The job's exit code tells you what happened:
 | Exit code | Meaning |
 | :- | :- |
 | 0 | The suite passed: every case scored at or above `--threshold` and nothing else failed the run |
-| 1 | A case scored below the threshold, a case file failed to load, no cases were found, a run couldn't be started, or a run [ended on an API error](#runs-ended-on-an-api-error). Also returned when the plugin directory isn't trusted and `--trust-plugin` wasn't passed, an option was invalid, or the `--json` result couldn't be written |
+| 1 | The suite failed. For example, a case scored below the threshold, a case file failed to load, or a run failed to start or [ended on an API error](#runs-ended-on-an-api-error). Other causes include no cases found, no way to ask you to trust the plugin directory, an invalid option, and a failed `--json` write |
 | 2 | Partial run: the `--max-cost-usd` ceiling was hit, or your credential was rejected before or at the first run. `results.json` is still written with `partial: true` and the reason |
 | 130 | Interrupted. Partial results are written |
 | 143 | Terminated, such as by a CI timeout |

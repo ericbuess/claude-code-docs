@@ -306,9 +306,9 @@ These calls are denied even when an allow rule matches:
 * Tools that require user interaction, such as `AskUserQuestion` and MCP tools whose server sets [`_meta["anthropic/requiresUserInteraction"]`](https://code.claude.com/docs/en/mcp#require-approval-for-a-specific-tool)
 * Custom tools whose `permission_policy` your application sets to [`always_ask`](https://code.claude.com/docs/en/agent-sdk/custom-tools#require-approval-for-specific-tools)
 * [Reads from network paths](https://code.claude.com/docs/en/permissions.md#network-paths)
-* Recognized [critical-path removals](https://code.claude.com/docs/en/permission-modes.md#critical-paths)
+* Recognized [critical-path removals](https://code.claude.com/docs/en/permission-modes.md#critical-paths), apart from some removals in [inline scripts](https://code.claude.com/docs/en/permission-modes.md#removals-inside-nested-commands-and-inline-scripts) under the sandbox's [auto-allow mode](https://code.claude.com/docs/en/sandbox-setup.md#auto-allow-mode)
 
-If your `PreToolUse` hook returns `allow` for a recognized critical-path removal, a read from a network path, or a call to a tool marked `always_ask`, the call is still denied. The check that recognizes these removals [can miss some commands](https://code.claude.com/docs/en/permission-modes.md#critical-paths).
+A `PreToolUse` hook's `allow` doesn't approve a recognized critical-path removal, a file-reading tool's read from a network path, or a call to a tool marked `always_ask`. The check that recognizes these removals [can miss some commands](https://code.claude.com/docs/en/permission-modes.md#critical-paths).
 
 **Use when:** you run a headless agent and want a hard deny for each call that would otherwise prompt.
 
@@ -324,6 +324,7 @@ Auto-approves tool uses without prompting, except the [actions no mode auto-appr
 >
 > * Deny rules, explicit `ask` rules, and hooks are evaluated before the mode check and can still block a tool.
 > * Connector tools [your organization set to `ask`](https://code.claude.com/docs/en/mcp#organization-controls-on-connector-tools), tools that require user interaction, recognized [critical-path removals](https://code.claude.com/docs/en/permission-modes.md#critical-paths), and Bash commands flagged [`Dangerous rm operation not ruled out`](https://code.claude.com/docs/en/permission-modes#dangerous-rm-operation-not-ruled-out) still fall through to your `canUseTool` callback. The check that recognizes critical-path removals [can miss some commands](https://code.claude.com/docs/en/permission-modes.md#critical-paths), and you can [turn off the critical-path removal prompt](https://code.claude.com/docs/en/permission-modes.md#turn-off-the-critical-path-removal-prompt-in-bypasspermissions-mode). Outside a [cloud session](https://code.claude.com/docs/en/claude-code-on-the-web.md), calls to custom tools your application [marks `always_ask`](https://code.claude.com/docs/en/agent-sdk/custom-tools#require-approval-for-specific-tools) fall through to the callback too.
+>   * Under the sandbox's auto-allow mode, some critical-path removals in [inline scripts](https://code.claude.com/docs/en/permission-modes.md#removals-inside-nested-commands-and-inline-scripts) run without reaching the callback.
 > * The [cross-session messaging safeguards](https://code.claude.com/docs/en/permission-modes.md#skip-all-checks-with-bypasspermissions-mode) still apply.
 
 #### Plan mode (`plan`)

@@ -114,7 +114,7 @@ Check the manifest and the skill's frontmatter before you run anything:
 claude plugin validate ./my-first-plugin
 ```
 
-The command prints the manifest path it checked and `✔ Validation passed`. If it prints `✘ Validation failed` instead, each line above that result line names the field to fix. Look up each message under [`claude plugin validate` reports errors](https://code.claude.com/docs/en/plugins/troubleshooting#claude-plugin-validate-reports-errors).
+The command prints the manifest path it checked and `✔ Validation passed`. If it prints `✘ Validation failed` instead, fix the errors it lists and run it again. For fixes to some messages, see [`claude plugin validate` reports errors](https://code.claude.com/docs/en/plugins/troubleshooting#claude-plugin-validate-reports-errors).
 
 **5. Run Claude Code with the plugin**
 

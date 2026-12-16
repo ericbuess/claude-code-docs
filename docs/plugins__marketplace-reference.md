@@ -36,7 +36,7 @@ You can look up the marketplace file, sources, and validation output in these se
 
 ## Marketplace file
 
-Save the marketplace file at `.claude-plugin/marketplace.json` in your marketplace's directory. If you keep the file somewhere else in the repository, users have to declare the marketplace in [`extraKnownMarketplaces`](https://code.claude.com/docs/en/settings-reference#extraknownmarketplaces) with `path` set on its source, because `claude plugin marketplace add` has no option for it.
+Save the marketplace file at `.claude-plugin/marketplace.json` in your marketplace's directory.
 
 The directory that contains `.claude-plugin/` is called the marketplace root, and every relative plugin source resolves from it, not from `.claude-plugin/`.
 
@@ -253,7 +253,7 @@ A bare name is a single directory name with no `/`, such as `"formatter"`. To wr
 
 ### git-subdir plugin source
 
-`url` accepts a full git URL or GitHub `owner/repo` shorthand. `path` is the subdirectory that holds the plugin, and Claude Code checks out only that subdirectory. Over an `https` or SSH URL, Claude Code asks the server for a partial clone, so from a host that supports partial clones, a plugin in a large monorepo installs without downloading the rest of the repository.
+The `url` field accepts a full git URL or GitHub `owner/repo` shorthand. The `path` field is the subdirectory that contains the plugin, and Claude Code installs only that subdirectory. With an `https` or SSH URL and a host that supports [partial clones](https://git-scm.com/docs/partial-clone), a plugin in a large monorepo can install without downloading most of the repository's other files.
 
 ```json theme={null}
 {
@@ -473,9 +473,7 @@ An `extraKnownMarketplaces` value is a map from marketplace name to an object wi
 
 `claude plugin validate <path>` takes the marketplace root or the marketplace file itself. To have that file [validated as a marketplace](https://code.claude.com/docs/en/plugins/cli-reference.md#validate-a-manifest-file) rather than a plugin manifest, name it `marketplace.json`. For exit codes and `--strict`, see [plugin validate](https://code.claude.com/docs/en/plugins/cli-reference.md#plugin-validate).
 
-A message names a plugin entry by its index, written as `plugins.1.source` or `plugins[1].source`.
-
-A message prefixed with an entry index and `plugin.json →`, such as `plugins[2] plugin.json →`, is about that plugin's own files. [`claude plugin validate` reports errors](https://code.claude.com/docs/en/plugins/troubleshooting#claude-plugin-validate-reports-errors) lists those messages with their fixes.
+A message names a plugin entry by its index, written as `plugins.1.source` or `plugins[1].source`. A message prefixed with an entry index and `plugin.json →`, such as `plugins[2] plugin.json →`, is about that plugin's files. For fixes to some of those messages, see [`claude plugin validate` reports errors](https://code.claude.com/docs/en/plugins/troubleshooting#claude-plugin-validate-reports-errors).
 
 Warnings that mention Claude Desktop flag names that Claude Desktop rejects.
 

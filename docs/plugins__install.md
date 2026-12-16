@@ -160,7 +160,7 @@ The terminal, the desktop app's local sessions, and the VS Code extension on one
 Some places you run Claude Code have no plugin browser of their own:
 
 * **JetBrains IDEs**: the JetBrains plugin runs Claude Code in the IDE's terminal, so use the **Terminal** tab's steps there.
-* **`claude -p` and other non-interactive runs**: `/plugin` doesn't run, and Claude replies `/plugin isn't available in this environment.` Plugins you already installed do load. Install and manage them from your shell with [`claude plugin` commands](#install-from-your-shell).
+* **`claude -p`**: `/plugin` doesn't run, and Claude replies `/plugin isn't available in this environment.` Plugins you already installed do load. Install and manage them from your shell with [`claude plugin` commands](#install-from-your-shell).
 * **Agent SDK**: load plugins through the SDK's plugin option. See [Load plugins in the Agent SDK](https://code.claude.com/docs/en/agent-sdk/plugins.md).
 
 If Claude Code reports that a plugin enabled in the repository's `.claude/settings.json` isn't installed, see [Enabled in project settings but not installed](https://code.claude.com/docs/en/plugins/loading.md#enabled-in-project-settings-but-not-installed).
@@ -297,7 +297,9 @@ The `From claude.ai:` section can also list git-based marketplaces shared throug
 
 ## Manage installed plugins
 
-The **Installed** tab in `/plugin` lists your plugins with actions to enable, disable, update, or uninstall each one. In a Claude Code session, run `/plugin` and press **Tab** to reach it, or run `/plugin enable`, `/plugin disable`, or `/plugin uninstall` to open the panel and make that change there. Disabled plugins are grouped under a collapsed header at the bottom of the list. Use these keys on the list:
+The **Installed** tab in `/plugin` lists your plugins with actions to enable, disable, update, or uninstall each one. In a Claude Code session, run `/plugin` and press **Tab** to reach it, or run `/plugin enable`, `/plugin disable`, or `/plugin uninstall` to open the panel and make that change there.
+
+Disabled plugins other than your favorites are grouped under a collapsed header at the bottom of the list. Use these keys on the list:
 
 * Type to filter by name or description.
 * Press **Space** to enable or disable the selected plugin, and **f** to favorite it.
@@ -321,7 +323,7 @@ The **Installed** tab in `/plugin` also lists the [plugins synced from your clau
 * **Enable or disable**: use the **Installed** tab, unless your organization marked the plugin as required.
 * **Remove**: turn the plugin off on claude.ai.
 
-When Claude Code syncs an added, updated, or removed plugin into an interactive session, you see `Plugins changed. Run /reload-plugins to activate.` Run `/reload-plugins` to load the change in that session, or leave it for the next time you start Claude Code.
+When Claude Code syncs an added, updated, or removed plugin into an interactive session, you can see `Plugins changed. Run /reload-plugins to activate.` in that session. Run `/reload-plugins` there to load the change, or leave it for the next time you start Claude Code.
 
 ### Uninstall a plugin the project enables
 
@@ -336,7 +338,7 @@ In your shell, run `claude plugin details <name>` for an installed plugin. The `
 
 ### Find plugins you no longer use
 
-On the **Installed** tab in `/plugin`, plugins you installed yourself and haven't used recently appear under a **Not used recently** header. Use that header to find plugins that still add startup and context cost, then disable or uninstall them.
+On the **Installed** tab in `/plugin`, check the [**Not used recently** header](https://code.claude.com/docs/en/plugins/measure.md#not-used-recently-in-/plugin) for unused plugins that still add startup and context cost, then disable or uninstall them.
 
 ### Plugins with dependencies
 
@@ -373,7 +375,7 @@ When you see `Plugin updated: <name> · Run /reload-plugins to apply`, run [`/re
 These are the auto-update defaults for each kind of marketplace:
 
 * **On by default**: `claude-plugins-official` and the other [official marketplace names](https://code.claude.com/docs/en/plugins/security.md#official-marketplace-names) except `knowledge-work-plugins` and `first-party-plugins`, plus [marketplaces added from claude.ai](#add-from-claude-ai).
-* **Off by default**: every other marketplace, including the community marketplace, third-party marketplaces, and local development marketplaces.
+* **Off by default**: most other marketplaces, including the community marketplace, third-party marketplaces, and local development marketplaces.
 
 For when auto-update runs, which plugins it skips, and the environment variables that turn it off, see [When auto-update runs](https://code.claude.com/docs/en/plugins/loading.md#when-auto-update-runs).
 

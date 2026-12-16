@@ -529,7 +529,7 @@ The exit code reports how the run ended. To act on it in a pipeline, see [Run ev
 | Exit code | Meaning |
 | :- | :- |
 | `0` | The suite passed: every case meets the threshold and nothing else failed the run |
-| `1` | A failing case, a load error, an untrusted plugin directory, a run that [ended on an API error](https://code.claude.com/docs/en/plugin-evals.md#runs-ended-on-an-api-error), or another cause listed under [Run evals in CI](https://code.claude.com/docs/en/plugin-evals.md#run-evals-in-ci) |
+| `1` | A failing case, a load error, an untrusted plugin directory, a run that [ended on an API error](https://code.claude.com/docs/en/plugin-evals.md#runs-ended-on-an-api-error), or another failure |
 | `2` | A partial run |
 | `130` | Interrupted |
 | `143` | Terminated |
@@ -880,7 +880,7 @@ Claude Code prints `Successfully updated marketplace: your-marketplace`. When yo
 
 Inside an interactive session, `/plugin` opens the plugin panel. Each subcommand opens the panel on a tab, runs an action there, or prints a result inline. `/plugins` and `/marketplace` are aliases for `/plugin`.
 
-You can run these commands only in an interactive terminal session. In a non-interactive run such as `claude -p`, Claude Code replies that `/plugin` isn't available in this environment.
+You can run these commands only in an interactive terminal session. In a `claude -p` run, Claude Code replies that `/plugin` isn't available in this environment.
 
 For which surfaces have `/plugin`, how to install without it, and what each panel tab shows, see [Install and manage plugins](https://code.claude.com/docs/en/plugins/install.md).
 
@@ -903,7 +903,7 @@ The table below lists the session forms. The shell subcommands `init`, `update`,
 | `/plugin disable <plugin>` | | Opens the plugin on the **Installed** or **Built-in** tab and disables it |
 | `/plugin uninstall <plugin>` | | Opens the **Installed** tab at the plugin and uninstalls it |
 | `/plugin configure <plugin>` | `config` | Opens the plugin's [`userConfig`](https://code.claude.com/docs/en/plugins/manifest-reference) dialog, or reports that the plugin declares none |
-| `/plugin validate <path>` | | Prints the same report as `claude plugin validate`, inline |
+| `/plugin validate <path>` | | Prints the validation result inline |
 | `/plugin tag [path] [--push] [--dry-run] [--force]` | | Creates the release tag as `claude plugin tag` does. Accepts `--push`, `--dry-run`, and `--force` or `-f`; with any other flag or an extra argument, Claude Code prints usage instead |
 | `/plugin marketplace` | `market` | Does nothing visible. Pass `add`, `list`, `update`, or `remove` |
 | `/plugin marketplace add [source]` | `market add` | With a source, adds it and reports the result. Without one, opens the **Add marketplace** input |

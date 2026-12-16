@@ -110,7 +110,7 @@ When a user adds, installs from, or updates your marketplace, Claude Code runs `
 
 You choose whether the clone runs over SSH or HTTPS by the form of the add command you send users:
 
-* **GitHub `owner/repo`**: Claude Code probes `ssh -T git@github.com` and clones over SSH when the probe succeeds. If the probe fails, or the SSH clone itself fails, it clones over HTTPS. Users on machines without a GitHub SSH key can set `CLAUDE_CODE_PLUGIN_PREFER_HTTPS=1` to skip the probe and clone over HTTPS.
+* **GitHub `owner/repo`**: Claude Code probes `ssh -T git@github.com` and clones over SSH when the probe succeeds. If the probe fails, or the SSH clone itself fails, it usually clones over HTTPS. Users on machines without a GitHub SSH key can set `CLAUDE_CODE_PLUGIN_PREFER_HTTPS=1` to skip the probe and clone over HTTPS.
 * **`git@host:path.git`**: SSH.
 * **`https://example.com/repo.git`**: HTTPS.
 

@@ -133,7 +133,7 @@ After the effort level and flags, Claude Code reads the rest of the line as the 
 
 To make the review run in the foreground, do one of these:
 
-* Run it in non-interactive mode, with the `-p` flag or the Agent SDK. Claude Code waits for the review and includes the findings in the response, except for `ultra`, which [doesn't wait for the cloud review](https://code.claude.com/docs/en/ultrareview.md#run-ultrareview-non-interactively).
+* Run it in non-interactive mode, with the `-p` flag or the Agent SDK. Claude Code waits for a local review and includes the findings in the response. For a cloud review, see [Run ultrareview non-interactively](https://code.claude.com/docs/en/ultrareview.md#run-ultrareview-non-interactively).
 * Set [`CLAUDE_CODE_DISABLE_BACKGROUND_TASKS`](https://code.claude.com/docs/en/env-vars) to `1`, which also turns off other background task features
 * Run `/code-review` again while an earlier review is still in progress
 
@@ -170,7 +170,9 @@ When the target is a `github.com` pull request, you can have Claude [post the fi
 
 > [!NOTE]
 >
-> Ultrareview requires authentication with a claude.ai account. It isn't available on Amazon Bedrock, Google Cloud's Agent Platform, or Microsoft Foundry, or to organizations with Zero Data Retention enabled or with the [HIPAA configuration](https://code.claude.com/docs/en/hipaa-setup.md) applied. In these cases, `/code-review ultra` runs a local review in your session instead. Organizations that use [customer-managed encryption keys](https://platform.claude.com/docs/en/manage-claude/cmek) (CMEK) can't run ultrareview. To review your changes locally, run `/code-review`.
+> Ultrareview requires authentication with a claude.ai account, among [other requirements](https://code.claude.com/docs/en/ultrareview.md#requirements). You can't run it if your organization has enabled Zero Data Retention, has the [HIPAA configuration](https://code.claude.com/docs/en/hipaa-setup.md) applied to Claude Code and Cowork, or uses [customer-managed encryption keys](https://platform.claude.com/docs/en/manage-claude/cmek) (CMEK). To review your changes locally, run `/code-review`.
+>
+> Ultrareview isn't available on Amazon Bedrock, Google Cloud's Agent Platform, or Microsoft Foundry. If you run `/code-review ultra` on those providers, Claude Code runs a local review in your session instead.
 
 To run a cloud review from a script or CI job, use the [`claude ultrareview` subcommand](https://code.claude.com/docs/en/ultrareview#run-ultrareview-non-interactively), which waits for the findings and prints them to stdout.
 
@@ -180,7 +182,7 @@ To find out which of your repository's past bugs `/code-review` catches, or to t
 
 ## Change or build on the review
 
-`/code-review` is a [bundled skill](https://code.claude.com/docs/en/skills.md#bundled-skills): its instructions are built into Claude Code, so there is no `SKILL.md` file on disk to open or edit. To give every review project rules to follow, add them to your `CLAUDE.md`. To go further, start from one of these pages:
+`/code-review` is a [bundled skill](https://code.claude.com/docs/en/skills.md#bundled-skills): its instructions are built into Claude Code, so there is no `SKILL.md` file on disk to open or edit. To give reviews project rules to follow, add them to a [`REVIEW.md` file](#what-the-review-reads-and-edits). To go further, start from one of these pages:
 
 * **Replace the command**: write a project or personal skill named `code-review` to replace `/code-review`. See [Resolve skills that share a name](https://code.claude.com/docs/en/skills.md#resolve-skills-that-share-a-name).
 * **Build your own reviewer**: write a reviewer [subagent](https://code.claude.com/docs/en/sub-agents.md) or a review [skill](https://code.claude.com/docs/en/skills.md)
