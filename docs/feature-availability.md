@@ -62,6 +62,7 @@ These require signing in with a claude.ai account and are not reachable with an 
 * [PR Steward](https://code.claude.com/docs/en/pr-steward.md): Team and Enterprise plans
 * [Claude Approvals](https://code.claude.com/docs/en/approvals.md): Team and Enterprise plans
 * [Remote Control](https://code.claude.com/docs/en/remote-control.md)
+* [MCP events](https://code.claude.com/docs/en/mcp.md#mcp-events)
 * [Chrome extension](https://code.claude.com/docs/en/chrome.md)
 * [Computer use](https://code.claude.com/docs/en/computer-use.md)
 * [Artifacts](https://code.claude.com/docs/en/artifacts.md): Pro, Max, Ultra, Team, and Enterprise plans
@@ -353,9 +354,11 @@ In Enterprise organizations with the [HIPAA configuration](https://code.claude.c
 | :- | :- | :- | :- | :- | :- |
 | [Cloud sessions](https://code.claude.com/docs/en/claude-code-on-the-web.md) | ✓ | ✓ | ✓ | ✓ | ✓ <sup>[6](#fn6)</sup> |
 | [Cloud scheduled tasks](https://code.claude.com/docs/en/routines.md) | ✓ | ✓ | ✓ | ✓ | ✓ |
-| [Remote Control](https://code.claude.com/docs/en/remote-control.md) | ✓ | ✓ | ✓ | Admin-enabled | Admin-enabled |
+| [Remote Control](https://code.claude.com/docs/en/remote-control.md) | ✓ | ✓ | ✓ | Owner-enabled | Owner-enabled |
+| Voice calls ([Desktop and claude.ai/code](https://code.claude.com/docs/en/desktop.md#talk-to-claude-in-a-voice-call)) | ✓ | ✓ | ✓ | ✓ | ✗ |
 | [Channels](https://code.claude.com/docs/en/channels.md) | ✓ | ✓ | ✓ | Admin-enabled | Admin-enabled |
 | [Skills from MCP servers](https://code.claude.com/docs/en/mcp.md#requirements-for-skills-from-mcp-servers) | ✓ | ✓ | ✓ | Admin-enabled | Admin-enabled |
+| [MCP events](https://code.claude.com/docs/en/mcp.md#mcp-events) | ✓ | ✓ | ✓ | ✗ | ✗ |
 | Computer use ([CLI](https://code.claude.com/docs/en/computer-use.md)) | ✓ | ✓ | ✓ | Owner-enabled | Owner-enabled |
 | [Code Review](https://code.claude.com/docs/en/code-review.md) | ✗ | ✗ | ✗ | ✓ | ✓ |
 | [PR Steward](https://code.claude.com/docs/en/pr-steward.md) | ✗ | ✗ | ✗ | ✓ | ✓ |

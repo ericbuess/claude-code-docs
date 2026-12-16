@@ -344,7 +344,7 @@ Claude Code validates the list at `/login` before it contacts any gateway:
 
 Blocks from `managed-settings.json` and its `managed-settings.d/` drop-in files combine into one list, and these limits apply to the combined list. To narrow a block, replace its entry rather than add a second, overlapping one in a drop-in; `/login` refuses the overlap.
 
-If an entry breaks a rule, or the value isn't a list of strings, Claude Code refuses every new gateway sign-in on that machine and names the problem in the message. Sign-in to a gateway on a private address fails too, and existing sign-ins keep working. Try the value on one machine before you deploy it. Claude Code also lists a wrongly typed value among the [invalid managed settings it reports](https://code.claude.com/docs/en/managed-settings.md#keys-that-fail-closed).
+If an entry breaks a rule, or the value isn't a list of strings, Claude Code refuses new gateway sign-ins on that machine. Try the value on one machine before you deploy it. Claude Code also lists a wrongly typed value among the [invalid managed settings it reports](https://code.claude.com/docs/en/managed-settings.md#keys-that-fail-closed).
 
 With a valid list, `/login` applies three checks to a gateway whose address is inside a listed block:
 
@@ -414,7 +414,10 @@ Machines that only run Claude Desktop need it. Claude Desktop applies the model 
 
 A plugin marketplace allowlist also reaches embedded sessions only as parent settings. When you turn user-added plugin marketplaces off in Claude Desktop's managed configuration, Claude Desktop 2.16120.0 or later hides marketplaces your organization didn't provision and refuses installs from them. To stop embedded sessions from loading plugins already installed from those marketplaces, it sends them a `strictKnownMarketplaces` list as parent settings. Without the opt-in, Claude Code ignores that list, and those plugins keep loading.
 
-Machines where developers sign in through `/login` don't need it; each Claude Code session fetches its policy from the gateway.
+On a machine with client-side managed settings, the opt-in depends on the session type:
+
+* **Cowork sessions, and Code tab sessions under a [`cli` policy](https://code.claude.com/docs/en/claude-apps-gateway-config#choose-cli-or-code)**: set the opt-in. For a Code tab session over SSH, set it on the remote host.
+* **Sessions that developers sign in to through `/login`**: each one fetches its policy from the gateway without the opt-in.
 
 Fleets whose [`policyHelper`](https://code.claude.com/docs/en/settings-reference#policyhelper) supplies managed settings can't use it: Claude Code never merges parent settings on those fleets, because it reads managed settings from the helper's output alone.
 
@@ -530,7 +533,7 @@ Passing these keys in `managedSettings` requires Claude Code v2.1.309 or later, 
 
 [Claude Desktop](https://code.claude.com/docs/en/desktop.md) connects to the same gateway through a different MDM key: set `bootstrapUrl` in Claude Desktop's [managed configuration](https://claude.com/docs/third-party/claude-desktop/configuration) to `<listen.public_url>/user/bootstrap`, and opt the user's policy in with a `desktop` key. [Claude Desktop overlay](https://code.claude.com/docs/en/claude-apps-gateway-config.md#claude-desktop-overlay) covers both halves. Requires Claude Code v2.1.203 or later on the gateway server. Once connected, Claude Desktop sends model requests from every enabled tab through the gateway.
 
-Claude Desktop signs the developer in through the gateway's identity provider with the same browser SSO step, then fetches its configuration from the gateway instead of from Anthropic. Model access and policy follow the same per-group rules as the CLI. A developer who uses both the CLI and Claude Desktop signs in to each separately.
+Claude Desktop signs the developer in through the gateway's identity provider with the same browser SSO step, then fetches its configuration from the gateway. Model access follows the same [per-group rules](https://code.claude.com/docs/en/claude-apps-gateway-config.md#managed) as the CLI. A developer who uses both the CLI and Claude Desktop signs in to each separately.
 
 ### CI pipelines and remote machines
 

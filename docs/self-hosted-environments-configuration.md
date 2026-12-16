@@ -316,7 +316,7 @@ Always `exec` the runner's own binary rather than a PATH-resolved `claude`; othe
 
 Instead of running a fixed fleet, you can boot one runner per session. The orchestrator is a separate, stateless subcommand that polls Anthropic for spawn requests, one per session that's queued with no runner available, and runs your `spawn-runner` hook for each. Your hook submits a workload to your platform: a Kubernetes Job, an EC2 instance, a Nomad dispatch.
 
-On-demand runners improve credential hygiene. On a fixed fleet, the environment secret lives on every runner host, which is the same host that runs user sessions. With the orchestrator, the environment secret stays only on the orchestrator host, which never runs user code; each spawned runner receives a single-use work order that registers exactly one runner and then expires.
+On-demand runners improve credential hygiene. On a fixed fleet, every runner host has the environment secret and runs user sessions. When your hook starts each runner on a different host from the orchestrator, the environment secret stays only on the orchestrator host, away from user sessions. Each spawned runner receives a single-use work order that registers exactly one runner and then expires.
 
 To start the orchestrator, pass the environment secret and a hooks directory containing an executable `spawn-runner` script:
 
@@ -535,7 +535,7 @@ claude self-hosted-runner orchestrator \
 
 The orchestrator exits once the poll already sent and every hook have finished. When the `--shutdown-drain-sec` seconds are up, hooks still running get `SIGTERM` and the orchestrator exits. A second `SIGTERM` or any `SIGINT` does the same without waiting. The log line containing `[runner:orchestrator] stop summary:` counts hooks and spawn requests by how each one ended.
 
-Without `--shutdown-drain-sec`, the orchestrator stops immediately on `SIGTERM` or `SIGINT`. Each running hook gets `SIGTERM`, and Anthropic is told nothing. A session whose runner never got started can then sit in the queue until Anthropic [re-requests it](#the-spawn-runner-hook), which happens once `--expected-spawn-seconds` has passed, 120 seconds by default.
+If you send `SIGTERM` or `SIGINT` to an orchestrator without `--shutdown-drain-sec`, each running hook gets `SIGTERM` immediately, and Anthropic isn't told that the hook was stopped. A session whose runner didn't get started can then sit in the queue until Anthropic [re-requests it](#the-spawn-runner-hook), which happens once `--expected-spawn-seconds` has passed, 120 seconds by default.
 
 > [!NOTE]
 >
@@ -708,7 +708,7 @@ To turn off the whole server, add a [server-level deny rule](https://code.claude
 
 A rule that names the whole server covers tools the server gains later too. To turn off one tool and keep the rest, append two more underscores and the tool name to each rule, as in `mcp__Claude_Code_Remote__add_repo`. To block the server from connecting at all rather than removing its tools, add the three names without the `mcp__` prefix as `serverName` entries under [`deniedMcpServers`](https://code.claude.com/docs/en/managed-mcp#policy-based-control-with-allowlists-and-denylists) instead.
 
-Put the rules in [server-managed settings](https://code.claude.com/docs/en/server-managed-settings.md) to reach sessions with no change to the runner, or in `~/.claude/settings.json` on the runner. On a runner that [sends model requests to Bedrock or Agent Platform](#send-model-requests-to-bedrock-or-agent-platform), use that file, because server-managed settings don't reach those sessions. [Permissions and tool approval](#permissions-and-tool-approval) explains how settings on the runner reach sessions.
+Put the rules in [server-managed settings](https://code.claude.com/docs/en/server-managed-settings.md) to reach sessions with no change to the runner, or in `~/.claude/settings.json` on the runner. On a runner that [sends model requests to Bedrock or Agent Platform](#send-model-requests-to-bedrock-or-agent-platform) or serves Claude Tag channel sessions, use that file, because server-managed settings don't reach those sessions. [Permissions and tool approval](#permissions-and-tool-approval) explains how settings on the runner reach sessions.
 
 To confirm the rules took effect, start a session on the environment and ask Claude to list its MCP tools. Claude Code removes a denied tool from Claude's context, so the denied tools are absent from its answer.
 
@@ -872,7 +872,7 @@ exec "$CLAUDE_RUNNER_CLAUDE_BIN" "$@" --permission-mode auto
 
 Once a client sets a mode, your appended mode no longer applies, even after the session restarts on the runner. claude.ai/code, for example, sets one with the session's first message when its mode dropdown shows Auto, or when someone picked a mode there.
 
-In auto mode, a separate classifier model reviews actions before they run and blocks the ones it rejects. An explicit ask rule still forces a prompt. A call that a [deny rule](https://code.claude.com/docs/en/permissions.md#manage-permissions) blocks stays blocked in every mode.
+In auto mode, a classifier model reviews actions before they run and blocks the ones it rejects. A call that a [deny rule](https://code.claude.com/docs/en/permissions.md#manage-permissions) blocks stays blocked in every mode.
 
 ### Pre-approve specific tools
 
@@ -906,6 +906,14 @@ When a person starts their own session, Claude Code downloads the [skills enable
 Outside [Claude Tag](https://claude.com/docs/claude-tag/overview) sessions, a session in a self-hosted environment runs with [auto memory](https://code.claude.com/docs/en/memory.md#auto-memory) off by default. For instructions that should carry across sessions, use the `CLAUDE.md` in your runner image or in the repository.
 
 The runner's snapshot of the host's `~/.claude/` leaves out the `projects/` directory. Auto memory's default storage location is under that directory. If you put memory files there, the runner doesn't seed them into sessions, and they don't turn auto memory on.
+
+#### Seed from a Kubernetes ConfigMap or Secret
+
+To seed sessions from a Kubernetes ConfigMap or Secret on Linux, mount it read-only at the runner's [host config directory](https://code.claude.com/docs/en/self-hosted-environments-reference.md#environment-variable-only-settings), `~/.claude` by default. You can also mount it at or below a Claude Code folder there, such as `hooks/` or `skills/`. Requires Claude Code v2.1.339 or later. For hook scripts, set `defaultMode: 0755` on the volume. Keep credentials out of the volume, because sessions can read its files.
+
+> [!WARNING]
+>
+> Before you update to v2.1.339 or later, review any ConfigMap or Secret you mount at or below the host config directory. After you update, sessions use the settings, rules, hooks, and `env` in it. If your wrapper script or a hook copies or links files from the volume into a session's `CLAUDE_CONFIG_DIR`, have it add only the files missing there.
 
 ### Stop sessions that fail to fetch server-managed settings
 

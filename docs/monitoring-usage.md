@@ -240,13 +240,11 @@ In Agent SDK and non-interactive sessions started with `-p`, Claude Code also re
 
 The inbound trace context also applies to [events](#events). In Agent SDK and `-p` sessions with `TRACEPARENT` set, each OTLP event log record carries `trace_id` and `span_id` values that join it to your application's trace, even when the traces exporter isn't configured, so your logging backend can correlate events with the rest of the trace.
 
-A record emitted while an interaction is active carries the interaction span's IDs, even when Claude Code emits it outside the span's async context, such as in a permission prompt callback or for a record buffered during startup and exported later. A record emitted with no active interaction span carries the inbound `TRACEPARENT` IDs directly.
-
 #### Span hierarchy
 
 A user prompt that starts a turn opens a `claude_code.interaction` root span. API calls, tool calls, and hook executions are recorded as that span's children.
 
-Tool spans have two child spans of their own: one for the time spent waiting on a permission decision and one for the execution itself. When the Agent tool, or legacy Task tool, spawns a subagent, the subagent's API and tool spans nest under the parent's `claude_code.tool` span.
+Tool spans have two child spans of their own: one for the time spent waiting on a permission decision and one for the execution itself. When the Agent tool, or legacy Task tool, spawns a subagent, the subagent's API and tool spans nest under that tool call's `claude_code.tool.execution` span.
 
 In Code Mode, [calls from code](https://code.claude.com/docs/en/code-mode.md#trace-calls-from-code) nest under the `REPL` tool's `claude_code.tool.execution` span.
 
@@ -256,13 +254,26 @@ claude_code.interaction
 ├── claude_code.hook                    (requires detailed beta tracing)
 └── claude_code.tool
     ├── claude_code.tool.blocked_on_user
-    ├── claude_code.tool.execution
-    └── (Agent tool) subagent claude_code.llm_request / claude_code.tool spans
+    └── claude_code.tool.execution
+        └── (Agent tool) subagent claude_code.llm_request / claude_code.tool spans
 ```
 
 In Agent SDK and `claude -p` sessions, `claude_code.interaction` itself becomes a child of the caller's span when `TRACEPARENT` is set in the environment.
 
 When a `PreToolUse` hook [defers a tool call](https://code.claude.com/docs/en/hooks.md#defer-a-tool-call-for-later), Claude Code saves the trace context of the turn that deferred it. When you resume the session and the tool re-runs, the tool's spans join that earlier turn's trace as children of the turn's `claude_code.interaction` span.
+
+#### Span IDs on events
+
+To match a [`tool_decision`](#tool-decision-event) or [`tool_result`](#tool-result-event) event to its `claude_code.tool` span, join on the `tool_use_id` attribute.
+
+With [tracing](#traces-beta) on, an [event](#events) emitted while a span is active carries that span's `trace_id` and `span_id`.
+
+For example, these events carry the following spans' IDs:
+
+* **`tool_decision`**: the tool call's `claude_code.tool.blocked_on_user` span, when a permission rule, the permission mode, an answer to a permission prompt in the terminal, or an Agent SDK [`canUseTool` callback](https://code.claude.com/docs/en/agent-sdk/user-input) decides the call
+* **`tool_result` in the main session, outside [subagents](https://code.claude.com/docs/en/sub-agents.md) and [Code Mode](https://code.claude.com/docs/en/code-mode.md)**: the `claude_code.interaction` span
+
+In Agent SDK and `claude -p` sessions with `TRACEPARENT` set in the environment, an event emitted with no active span carries the IDs from that variable.
 
 #### Span attributes
 
@@ -501,9 +512,9 @@ Each custom key becomes a label on every metric series, so high-cardinality valu
 
 ### Attribute telemetry to Desktop SSH sessions
 
-To see which remote machine a [Desktop SSH session](https://code.claude.com/docs/en/desktop.md#ssh-sessions) ran on, either set [`OTEL_RESOURCE_INCLUDE_HOST=1`](#identify-the-machine-a-session-ran-on) or [name each machine in a custom attribute](#name-each-remote-machine-in-a-custom-attribute). Choose the custom attribute if you need the name on metric datapoints: with `OTEL_RESOURCE_INCLUDE_HOST=1`, `host.name` appears in the resource block only.
+To see which remote machine a [Desktop SSH session](https://code.claude.com/docs/en/desktop-ssh.md) ran on, either set [`OTEL_RESOURCE_INCLUDE_HOST=1`](#identify-the-machine-a-session-ran-on) or [name each machine in a custom attribute](#name-each-remote-machine-in-a-custom-attribute). Choose the custom attribute if you need the name on metric datapoints: with `OTEL_RESOURCE_INCLUDE_HOST=1`, `host.name` appears in the resource block only.
 
-Set `OTEL_RESOURCE_INCLUDE_HOST` on the remote machine, in the `env` block that turns telemetry on, in the [managed settings file the session reads](https://code.claude.com/docs/en/desktop.md#managed-settings). The [copy of Claude Code that the session runs](https://code.claude.com/docs/en/desktop.md#files-and-processes-on-the-remote-machine) must be v2.1.326 or later. If `host.name` and `host.id` don't arrive, see [Troubleshoot missing host attributes](#troubleshoot-missing-host-attributes).
+Set `OTEL_RESOURCE_INCLUDE_HOST` on the remote machine, in the `env` block that turns telemetry on, in the [managed settings file the session reads](https://code.claude.com/docs/en/desktop.md#managed-settings). The [copy of Claude Code that the session runs](https://code.claude.com/docs/en/desktop-ssh-admin.md#files-and-processes-on-the-remote-machine) must be v2.1.326 or later. If `host.name` and `host.id` don't arrive, see [Troubleshoot missing host attributes](#troubleshoot-missing-host-attributes).
 
 #### Name each remote machine in a custom attribute
 
@@ -1722,10 +1733,18 @@ The [standard attributes](#standard-attributes) on each event include the authen
 
 In a session a developer starts, MCP tool calls, Bash commands, and file edits are therefore attributed to that developer. Claude Code doesn't act under a separate service account there; the identity recorded on each event is the developer's own Claude account, or the developer's IdP identity on a [Claude apps gateway](https://code.claude.com/docs/en/claude-apps-gateway) session. In Claude Tag channel sessions, Claude works as your organization's [shared identity](https://code.claude.com/docs/en/cloud-environments.md#set-the-environment-a-claude-tag-channel-uses) instead.
 
-When Claude Code authenticates with a direct API key, or against Amazon Bedrock, Google Cloud's Agent Platform, or Microsoft Foundry, there is no Claude account in the session and only `user.id` and `session.id` are populated. In these deployments, attach user identity yourself with `OTEL_RESOURCE_ATTRIBUTES`, set per user through the [managed settings](#administrator-configuration) file or a launch wrapper. Claude apps gateway sessions need none of this: see [Standard attributes](#standard-attributes) for the identity their exports carry.
+#### Add user identity to API key and cloud provider sessions
 
-```bash theme={null}
-export OTEL_RESOURCE_ATTRIBUTES="enduser.id=jdoe@example.com,enduser.directory_id=S-1-5-21-..."
+When Claude Code authenticates with a direct API key, or against Amazon Bedrock, Google Cloud's Agent Platform, or Microsoft Foundry, the only identity attributes are `user.id` and `session.id`. To attach user identity, set `OTEL_RESOURCE_ATTRIBUTES` per user in the [managed settings](#administrator-configuration) file, with any [team attributes](#multi-team-organization-support) in the same value. Claude apps gateway sessions signed in through `/login` already include [user identity](#standard-attributes).
+
+This example adds a user's email address and directory ID to each event:
+
+```json theme={null}
+{
+  "env": {
+    "OTEL_RESOURCE_ATTRIBUTES": "enduser.id=jdoe@example.com,enduser.directory_id=S-1-5-21-..."
+  }
+}
 ```
 
 ### Audit MCP activity

@@ -40,8 +40,6 @@ For a branch review, Claude Code bundles the repository state and uploads it to 
 
 In an interactive terminal session, Claude Code shows a confirmation dialog before launching, with the review scope and your remaining free runs or the estimated cost. For a branch review, the scope includes the file and line count. After you confirm, the review continues in the background while you keep using your session.
 
-The command runs only when you invoke it with `/code-review ultra`; Claude doesn't start an ultrareview on its own.
-
 ### Review against a different base
 
 To compare against a base other than the default branch, pass the branch name. This example reviews your current branch against `develop` instead:

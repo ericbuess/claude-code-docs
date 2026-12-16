@@ -290,7 +290,7 @@ Start a new cloud session and send a request such as "Run the Xcode build on my 
 
 * **Which files Claude uses**: Claude uses the files in that folder, which are separate from the session's cloud copy of your repository. If the folder is a clone of a GitHub repository the session can push to, ask Claude to push its cloud changes and pull them into the folder.
 * **What Claude can reach**: commands start in the folder, but Claude can reach files outside it. In [auto mode](https://code.claude.com/docs/en/permission-modes.md#eliminate-prompts-with-auto-mode) it runs commands and edits files without asking first, and in [plan mode](https://code.claude.com/docs/en/permission-modes.md#analyze-before-you-edit-with-plan-mode) it can run commands without asking. To limit Claude, add [deny rules](https://code.claude.com/docs/en/permissions.md#manage-permissions) to `~/.claude/settings.json` on your computer and turn on the [sandbox](https://code.claude.com/docs/en/sandboxing.md) for shell commands.
-* **Sharing and sign-in**: you can't share the session, and it opens only on [trusted devices](https://code.claude.com/docs/en/remote-control.md#trusted-devices), so a browser or Desktop app that isn't trusted yet asks you to sign in again. Both limits stay on the session after you disconnect.
+* **Sharing and sign-in**: you can't share the session, and it opens only on [trusted devices](https://code.claude.com/docs/en/remote-control.md#trusted-devices), so a browser or Desktop app that isn't trusted yet can ask you to sign in again. Both limits stay on the session after you disconnect.
 
 To disconnect your computer on claude.ai or in Desktop, select its label at the top of the session, then the **Disconnect** button.
 

@@ -62,7 +62,7 @@ The following table shows what to type for common targets:
 | A pull request by number | `/code-review 1234` |
 | A file or directory path | `/code-review src/auth` |
 
-With no target, `/code-review` reviews your branch's commits ahead of its upstream branch plus your uncommitted changes. If the branch has no upstream, Claude compares against `main`, or against the previous commit.
+With no target, `/code-review` reviews your branch's commits ahead of your `origin` remote's default branch, plus your uncommitted changes to tracked files. On a branch stacked with Graphite or git-town, Claude Code v2.1.347 or later compares against the parent branch.
 
 With `ultra`, Claude Code reads the target differently, as [Text after the effort level and flags](#text-after-the-effort-level-and-flags) describes.
 
@@ -155,8 +155,6 @@ To stop both Claude and scheduled tasks from starting the review while keeping `
   }
 }
 ```
-
-Before v2.1.246, Claude started `/code-review` on its own only where a feature flag fetched from Anthropic turned it on. In [sessions that don't fetch feature flags](https://code.claude.com/docs/en/env-vars.md#features-that-need-feature-flag-fetching), `/code-review` ran only when you typed it, and a scheduled `/code-review` reached Claude as plain text.
 
 ## Escalate to ultrareview
 

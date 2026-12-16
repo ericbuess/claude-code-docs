@@ -80,7 +80,7 @@ After you install a missing binary, Claude Code tries again the next time Claude
 With a language server running, Claude gains diagnostics and code navigation:
 
 * **Diagnostics after edits**: each time Claude edits or writes a file the server handles, Claude gets the errors and warnings the server reports. It sees a type error, missing import, or syntax error it introduced without running a compiler.
-* **Code navigation**: Claude gets an `LSP` tool that looks up symbols through the server instead of searching text for them. The tool is read-only. For what Claude can look up with the tool and how permissions apply to it, see [LSP tool behavior](https://code.claude.com/docs/en/tools-reference.md#lsp-tool-behavior).
+* **Code navigation**: Claude has an `LSP` tool that looks up symbols through the server. The tool is read-only. For what Claude can look up with the tool, see [LSP tool behavior](https://code.claude.com/docs/en/tools-reference.md#lsp-tool-behavior).
 
 ### Read the diagnostics yourself
 

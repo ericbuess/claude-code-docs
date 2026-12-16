@@ -79,11 +79,11 @@ Configure your cloud to trust the OIDC token that GitHub issues to the workflow,
 
 > [tab] Google Cloud's Agent Platform
 >
-> Create the federation resources in your Google Cloud project, following the [Workload Identity Federation documentation](https://cloud.google.com/iam/docs/workload-identity-federation):
+> Set up the trust configuration in a Google Cloud project dedicated to Claude Code, following the [Workload Identity Federation documentation](https://cloud.google.com/iam/docs/workload-identity-federation):
 >
-> * Enable three APIs: IAM Credentials, Security Token Service (STS), and the Agent Platform API, whose service name is `aiplatform.googleapis.com`
+> * Enable the IAM, Resource Manager, Service Account Credentials, Security Token Service, and [Agent Platform](https://code.claude.com/docs/en/google-vertex-ai.md#1-enable-agent-platform-api) APIs. Then [request model access](https://code.claude.com/docs/en/google-vertex-ai.md#2-request-model-access) in that project.
 > * Create a Workload Identity Pool with a GitHub OIDC provider whose issuer is `https://token.actions.githubusercontent.com`, and add an attribute condition that limits the pool to your repository
-> * Create a dedicated service account with only the `Vertex AI User` role, which is `roles/aiplatform.user`, and allow the pool to impersonate it
+> * Create a dedicated service account with a [custom role](https://code.claude.com/docs/en/google-vertex-ai.md#iam-configuration) that has only the `aiplatform.endpoints.predict` permission, and allow the pool to impersonate it
 >
 > Note the provider's full resource name and the service account's email address. You add them as secrets in the next step.
 

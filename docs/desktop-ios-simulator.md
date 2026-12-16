@@ -37,7 +37,7 @@ The simulator pane uses Apple's simulator tooling, which the desktop app doesn't
 >
 > On this page, "device" refers to a simulated iPhone or iPad, not physical hardware. You manage these simulator devices in Device Hub on Xcode 27, or under **Window > Devices and Simulators** on Xcode 26 and earlier.
 
-The simulator pane is available in local sessions only. In [cloud](https://code.claude.com/docs/en/desktop.md#run-long-running-tasks-in-the-cloud) and [SSH](https://code.claude.com/docs/en/desktop.md#ssh-sessions) sessions, Claude runs on a machine that can't reach the simulators on your Mac.
+The simulator pane is available in local sessions only. In [cloud](https://code.claude.com/docs/en/desktop.md#run-long-running-tasks-in-the-cloud) and [SSH](https://code.claude.com/docs/en/desktop-ssh.md) sessions, Claude runs on a machine that can't reach the simulators on your Mac.
 
 ### Choose which Xcode the simulator pane uses
 
@@ -105,17 +105,32 @@ You and Claude drive the same device, so your taps change the app state Claude s
 You can minimize or close the simulator pane, and Claude can still use the device either way.
 
 * If you minimize the pane, the device stays in view at a small size. To minimize the pane or expand it again, see [Minimize a pane](https://code.claude.com/docs/en/desktop.md#minimize-a-pane).
-* If you close the full-size or minimized pane, the device stays attached and running. To show the device again, [reopen the pane](#open-the-simulator-pane-yourself).
+* If you close the full-size or minimized pane, the device stays attached and running unless it goes [unused long enough to shut down](#when-simulators-shut-down). To show the device again, [reopen the pane](#open-the-simulator-pane-yourself).
 
 ## How sessions manage devices
 
-If your prompt doesn't name a simulator, Claude uses one that's already running, even if another [parallel session](https://code.claude.com/docs/en/desktop.md#work-in-parallel-with-sessions) opened it. To give each session its own simulator, name a different one in each session's prompt.
+When you run [parallel sessions](https://code.claude.com/docs/en/desktop.md#work-in-parallel-with-sessions), the simulator Claude uses in each one depends on whether your prompt names a simulator:
+
+* **Your prompt doesn't name one**: Claude picks a running simulator that no other session is using. Once Claude finishes responding in one session, another session can install its build on the same simulator. Skipping a simulator that another session is using requires Claude Desktop v18.35363.0 or later.
+* **Your prompt names one**: if another session is using that simulator, Claude uses it anyway. To give each session its own simulator, name a different one in each session's prompt, such as iPhone 17 and iPhone 17 Pro.
+
+### When every running simulator is in use
+
+If other sessions are using every running simulator, what happens next depends on a limit of about one running simulator per 8 GB of your Mac's memory:
+
+* **Below the limit**: Claude boots another simulator
+* **At the limit**: Claude boots a shut-down simulator that you named, or one whose device model or iOS version the task needs. Otherwise, if none comes free while Claude does other work, it asks you before booting another.
+
+Asking at the limit requires Claude Desktop v18.35363.0 or later.
+
+### When simulators shut down
 
 Claude Code Desktop shuts down the simulators it booted once they're no longer in use:
 
 * When you quit the app
-* When you archive the session
+* When you archive every session that attached the simulator
 * 10 minutes after you detach a device from its pane
+* After about 60 minutes without use, once Claude is idle in every local session. Use includes a pane showing the device on screen. If attached devices reach one per 8 GB of your Mac's memory, any but the most recently used one can shut down after about 10 minutes without use. Requires Claude Desktop v19.9903.0 or later.
 
 If Device Hub or Apple's Simulator app is running at any of these times, Claude Code Desktop leaves the devices it booted running. When only Device Hub was running and Claude Code Desktop is still open, the devices shut down after Device Hub quits. If Apple's Simulator app was running or you quit Claude Code Desktop before Device Hub quits, Claude Code Desktop doesn't shut them down.
 
