@@ -758,6 +758,18 @@ To confirm that the runner uses your clone, start it with [`--log-level debug`](
 
 If the runner finds your clone and sessions still start slowly, check whether the clone is shallow.
 
+## Prepare your runners for a Claude Code update
+
+Before you update runners to Claude Code v2.1.345 or later, update one runner in a [test environment](https://code.claude.com/docs/en/self-hosted-environments-quickstart.md#set-up-an-environment-and-runner), and check that a session can commit, push, and resume. Make the changes that match your setup before you update the rest:
+
+* **Company root certificates**: v2.1.347 checks them more strictly. If your test runner can't register, get the certificate reissued and replace the old copy.
+* **Unsaved work**: save it in your `post-session` hook for [every exit reason](https://code.claude.com/docs/en/self-hosted-environments-configuration.md#post-session). If you use [`--push-outcome-on-release`](https://code.claude.com/docs/en/self-hosted-environments-reference#runner-cli-flags), give each session a new disk.
+* **Amazon Bedrock or Google Cloud settings**: delete them from the runner image's managed settings file unless you want sessions to bill your cloud account.
+* **Hooks that block tool calls**: if you use [`--trust-workspace false`](https://code.claude.com/docs/en/self-hosted-environments-reference#runner-cli-flags), which ignores a repository's hooks, add them to [managed settings](https://code.claude.com/docs/en/managed-settings.md#choose-a-delivery-mechanism). Use the runner image's file, and server-managed settings if you have them.
+* **Wrapper scripts, for Claude Code or `git`**: pass on every argument you don't block on purpose, and every environment variable except your own secrets. If sessions use your own API key or an LLM gateway, keep your Claude Code wrapper's list of variables. Add `CLAUDE_CODE_IGNORE_PERSISTED_TRUST` and those that [v2.1.339](https://code.claude.com/docs/en/changelog.md#2-1-339) and [v2.1.341](https://code.claude.com/docs/en/changelog.md#2-1-341) name. Update any copy of Claude Code that it starts.
+
+For other changes, such as to the sandbox, plugins, and permission rules, see the [changelog](https://code.claude.com/docs/en/changelog.md).
+
 ## Pin the version
 
 Each session's child process runs the runner's own binary by default, and the runner turns off auto-update inside the sessions it spawns. With that default, every session runs the version you installed on the host or built into the image. A host-level update takes effect the next time the runner starts.
@@ -770,6 +782,30 @@ Choose which version your sessions run and when it changes:
 * **To upgrade on-demand runners**: read the [changelog](https://code.claude.com/docs/en/changelog.md) entries between your version and the one you're installing, then change the image your [`spawn-runner` hook](https://code.claude.com/docs/en/self-hosted-environments-configuration#the-spawn-runner-hook) starts. Each new runner gets the new version. A runner that's already up, including a standby runner that [`--min-idle`](https://code.claude.com/docs/en/self-hosted-environments-reference#orchestrator-cli-flags) started, keeps its version until it exits. Don't restart it, because its work order is single-use.
 * **If sessions start a different binary**: if you use [`--exec-path`](https://code.claude.com/docs/en/self-hosted-environments-reference#runner-cli-flags) or a [`command` hook](https://code.claude.com/docs/en/self-hosted-environments-configuration#command) to start a Claude Code binary other than the runner's own, sessions run that binary's version. Update that binary when you update the runner.
 * **Plugins**: plugin marketplaces don't auto-update either; set `FORCE_AUTOUPDATE_PLUGINS=1` in the runner's environment to let plugins auto-update while the binary stays pinned
+
+### Update runners for auto mode
+
+Auto mode's checks are moving from Claude Code to the server. To get your self-hosted runners ready, first try these steps on one runner in its own [test environment](https://code.claude.com/docs/en/self-hosted-environments-quickstart.md#set-up-an-environment-and-runner).
+
+If you use [on-demand runners](https://code.claude.com/docs/en/self-hosted-environments-configuration.md#on-demand-runners), make these changes in the image and environment variables that your `spawn-runner` hook uses. Don't restart these runners. Wherever these steps say to restart, start a new session on a newly started runner instead.
+
+1. **Check your gateway.** If you use a proxy or gateway, make sure it [passes auto mode's checks through](https://code.claude.com/docs/en/auto-mode-classifier-billing.md#make-the-session-eligible).
+2. **Update Claude Code** to the [latest version](#pin-the-version) (v2.1.345 at minimum), even if server-side checks are already on.
+3. **Remove settings that turn the checks off:**
+   * `CLAUDE_CODE_AUTO_MODE_SERVER=0`
+   * `CLAUDE_CODE_DISABLE_EXPERIMENTAL_BETAS=1`. If your gateway or cloud provider needs this, keep it and set `CLAUDE_CODE_AUTO_MODE_SERVER=1` in the runner's environment, or in managed settings if you set it there.
+4. **Copy connection settings from your repositories to your runners.** For auto mode to work, a repository's Claude Code settings can't control how Claude connects to its model. If yours set any of these and you trust them, set them on the runner too, where they apply to every repository:
+
+   * **Amazon Bedrock or Google Cloud:** [follow this guide](https://code.claude.com/docs/en/self-hosted-environments-configuration.md#send-model-requests-to-bedrock-or-agent-platform).
+   * **A proxy or certificates** (such as `HTTPS_PROXY` or `NODE_EXTRA_CA_CERTS`): add them to the runner's environment variables.
+
+   Don't set a gateway address (`ANTHROPIC_BASE_URL`) on the runner, because the runner overwrites it.
+5. **Check your [wrapper script](https://code.claude.com/docs/en/self-hosted-environments-configuration.md#wrapper-scripts).** If it passes only certain environment variables to Claude Code, add `CLAUDE_CODE_AUTO_MODE_SERVER` and any you set in step 4.
+6. **Restart the runner when it's idle,** and [confirm that server-side checks are on](#check-auto-mode-server-review). This test won't tell you if you missed step 4.
+
+**Update your other runners** the same way. Before you restart them, have sessions [push their work](#resumed-sessions-lose-unpushed-work).
+
+**If sessions break,** have them push their work, undo these changes, and restart the runner when it's idle. This is only a temporary fix.
 
 ## Scale the fleet
 

@@ -163,10 +163,14 @@ The runner serves `GET /healthz` on the configured health port once it has regis
   "status": "ok",
   "runner_id": "ccrunner_...",
   "active_sessions": 2,
+  "connected": true,
+  "last_error": null,
   "last_poll_at": "2026-03-31T18:04:11.220Z",
   "last_poll_age_ms": 842
 }
 ```
+
+To see why the last poll failed, read the `last_error` field. One failed poll sets the `connected` field to `false` and the next successful one to `true`, so don't restart a runner on a single `false`. Anyone who can reach the health port can read `last_error`, which can show host names and a proxy's or the server's words. Both fields require Claude Code v2.1.347 or later.
 
 Alert on `last_poll_age_ms`, but don't use it in a liveness probe; keep that probe on the HTTP status code. The value is the time since the last successful poll, so it also rises while the runner can't reach Anthropic. Both `last_poll_at` and `last_poll_age_ms` are `null` until the first poll succeeds. To catch polls that fail from the start, also alert on `claude_code_self_hosted_runner_poll_errors_total`, listed under [Prometheus metrics](#prometheus-metrics).
 
@@ -182,6 +186,7 @@ Each runner serves Prometheus metrics at `GET /metrics` on the same port as `/he
 | :- | :- |
 | `claude_code_self_hosted_runner_info{runner_id,version,client_label}` | Always `1`; useful for fleet inventory and version-drift detection |
 | `claude_code_self_hosted_runner_capacity` | Configured `--capacity` |
+| `claude_code_self_hosted_runner_memory_available_bytes` | Approximate memory left before the kernel kills processes, on Linux. When it falls below 10% of `claude_code_self_hosted_runner_memory_limit_bytes`, the memory limit of the runner's container or machine, the runner logs `memory is running out`. Lower `--capacity` or add memory. Requires Claude Code v2.1.347 or later. |
 | `claude_code_self_hosted_runner_active_sessions` | Sessions currently running |
 | `claude_code_self_hosted_runner_locked_account{email}` | Present once the runner has locked to a user and a session token carrying an `act.email` claim has been issued. The series is absent on a runner locked to a Claude Tag agent, whose session tokens carry no `act.email`. The label value is the account email; if your metrics store is broadly readable, drop or hash the label at scrape time, for example with Prometheus `metric_relabel_configs`. |
 | `claude_code_self_hosted_runner_environment_secret_expiration_timestamp_seconds` | Unix time when the runner's environment secret expires. Create a new secret on the environment's **Configuration** tab before then, because no runner can register with an expired one. Absent on a runner started with a [work order](https://code.claude.com/docs/en/self-hosted-environments-configuration.md#on-demand-runners). Requires v2.1.346 or later. |
