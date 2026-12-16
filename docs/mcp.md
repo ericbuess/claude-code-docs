@@ -2103,12 +2103,14 @@ Before you set `disableDirectMcpSkills` to `false`, check your MCP servers, endp
 
 #### Restrict MCP skills for organizations
 
-To restrict one connector's skills, open the connector in [**Organization settings > Connectors**](https://claude.ai/admin-settings/connectors) and change **Default restriction for unconfigured tools**:
+To restrict one connector's skills, open the connector in [**Organization settings > Connectors**](https://claude.ai/admin-settings/connectors). Turn off the **Skills from this connector** switch to block its skills, including [typed commands](#run-an-mcp-skill), and keep its tools available.
+
+To restrict the connector's skills and unconfigured tools together, change **Default restriction for unconfigured tools**:
 
 * **Restrict to Always ask**: Claude needs approval each time it loads a skill
 * **Restrict to Blocked**: no skill loads, including typed commands
 
-Either way, you also restrict the connector's unconfigured tools. [Per-tool controls](#organization-controls-on-connector-tools) don't apply to skills.
+[Per-tool controls](#organization-controls-on-connector-tools) don't apply to skills.
 
 On devices you manage, people can also sign in with a personal plan, an API key, or a long-lived token, where your organization's defaults don't apply. To turn skills off on those devices, set these keys to `true` in a [managed settings file or MDM policy](https://code.claude.com/docs/en/server-managed-settings.md#platform-availability):
 
