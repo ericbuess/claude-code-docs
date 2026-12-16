@@ -39,7 +39,7 @@ Each of these surfaces can also route to a [self-hosted environment](https://cod
 
 If you don't have an environment yet, onboarding sets up the **Default** environment, unless your organization has [turned off personal environments](#if-your-organization-turned-off-personal-environments). How depends on where you onboard:
 
-* **CLI flows such as `/web-setup`**: create **Default** for you
+* **CLI flows**: Claude Code tries to create **Default** for you, for example after `/web-setup` sends your token
 * **Web onboarding on Pro, Max, and Ultra**: you get **Default** automatically
 * **Web onboarding on Team and Enterprise**: in some organizations, claude.ai/code creates **Default** for you. If you see a **Create your first cloud environment** form instead, keep the form's defaults and click the **Create & finish** button to create the same **Default** environment
 
@@ -70,7 +70,7 @@ On the new-session screen, select the first control in the row under the message
 Where the menu lists your environments depends on where the message box is on your screen:
 
 * **In the middle of the window**: open the **Environments** submenu. To find the **Default** environment, type its name in the search field at the top of the first menu
-* **Anywhere else**: select **Cloud** to open the list, or the **More** row under the **Cloud** heading
+* **Anywhere else**: look under the **Cloud** heading. To see the rest of a long list, select the **More** row
 
 Then add or edit an environment:
 
@@ -78,6 +78,20 @@ Then add or edit an environment:
 * **Edit an environment**: hover over the environment's row and select the settings icon that appears on its right to open its dialog.
 
 When you add an environment or edit one of your own, select the dialog's [**Network access**](#network-access), [**Setup script**](#add-a-setup-script), or [**Environment variables**](#set-environment-variables) row to open that setting. After your last change, save with **Add environment** for a new environment or **Save changes** for an existing one. To store an API key outside the session, see [Add network secrets](#add-network-secrets).
+
+### Set up an environment with Claude
+
+To have Claude propose an environment's settings, select the **Set up with Claude** button in the **New environment** dialog and send the prefilled message. To change a personal environment, ask Claude in a cloud session that uses the environment.
+
+For example, this prompt asks for access to a package registry:
+
+```text theme={null}
+The build can't reach our package registry. Update this environment so it can.
+```
+
+Claude shows its proposal on a card. When you accept the card, you save its settings to the environment, so check them first. [Setup scripts](#setup-scripts) run as root. Decline the card if it contains a key, token, or password you don't want [Claude's commands to read](#set-environment-variables).
+
+If Claude asks for a key, enter it at claude.ai/code in the form Claude shows, which saves it as a [network secret](#add-network-secrets). Don't paste it into a message.
 
 ### Set environment variables
 
@@ -126,7 +140,7 @@ These requirements decide whether you can add a secret and whether the agent pro
 
 #### Add a secret
 
-You add secrets one at a time. To change a secret's hosts or value, delete it and add it again.
+You add secrets one at a time. To change a secret's hosts, delete it and add it again.
 
 To add a secret to a [shared environment](#organization-shared-environments), open it for editing from the **Cloud environments** page in [admin settings](https://claude.ai/admin-settings), select its **Network secrets** row, then continue from step 2. If you have the [Admin or User role](#requirements) on a Team or Enterprise plan, follow step 1 on your own environment, then [fill in the shorter form](#add-a-secret-without-the-role).
 
@@ -197,7 +211,7 @@ The environment dialog and the **Cloud environments** page have no option to del
 
 On Team and Enterprise plans, an Owner can create cloud environments that are shared with every member of the organization. The same role manages everything else on the **Cloud environments** admin page, including [self-hosted environments](https://code.claude.com/docs/en/self-hosted-environments); the Admin role can't open the page. The full list of roles that can open it is the one for [managing server-managed settings](https://code.claude.com/docs/en/server-managed-settings.md#access-control).
 
-Shared environments appear in each member's [environment selector](#configure-your-environment) under an **Organization** heading, after the member's own environments under **Personal**, so a team can standardize on one configuration instead of each member recreating it. Selecting a shared environment's settings icon there opens a read-only summary of its configuration for every member, Owners included.
+Shared environments can appear in each member's [environment selector](#configure-your-environment), so a team can standardize on one configuration. Select a shared environment's settings icon there to see a summary of its configuration. The summary is read-only for every member, Owners included.
 
 An Owner makes an environment available to the organization in one of two ways:
 
@@ -206,7 +220,7 @@ An Owner makes an environment available to the organization in one of two ways:
 
 Owners choose the organization's [default environment](#the-default-environment) separately, at [claude.ai/admin-settings/claude-code](https://claude.ai/admin-settings/claude-code).
 
-To let a shared environment's sessions use an API key, add a [network secret](#add-network-secrets) when you edit the environment on the **Cloud environments** page. Don't include secrets in its variables, because every member's sessions read them.
+To let a shared environment's sessions use an API key, add a [network secret](#add-network-secrets) when you edit the environment on the **Cloud environments** page. Don't include secrets in its variables, because members' sessions read them.
 
 ### Turn off personal environments
 
@@ -445,7 +459,7 @@ Cloud sessions start from a fresh clone of your repository. Your organization's 
 | Your user `~/.claude/skills/`, `~/.claude/agents/`, `~/.claude/commands/` | No | Live on your machine, not in the repo. Commit them to the repo's `.claude/` directory instead. Cloud sessions automatically load [skills you enable on claude.ai](https://code.claude.com/docs/en/skills.md#skills-in-cowork-and-cloud-sessions) |
 | Plugins enabled only in your user settings | No | User-scoped `enabledPlugins` lives in `~/.claude/settings.json` on your machine. To use one, see the **Cloud session** tab under [Install a plugin](https://code.claude.com/docs/en/plugins/install.md#install-a-plugin) |
 | MCP servers you added with `claude mcp add` at the default local scope or the user scope | No | At those scopes, the command writes to `~/.claude.json` on your machine. Run `claude mcp add --scope project` from the repository root to write the repo's [`.mcp.json`](https://code.claude.com/docs/en/mcp#project-scope), and commit that file. A session with one repository loads it |
-| Transport variables in your repo's `.claude/settings.json` `env` block, such as `NODE_EXTRA_CA_CERTS` and the [mTLS client certificate variables](https://code.claude.com/docs/en/network-config.md#mtls-authentication) | No | The hosting environment manages the session's API connection, so Claude Code ignores these keys and notes each ignored key in the session's debug log |
+| Proxy and TLS variables in your repo's `.claude/settings.json` `env` block, such as `NODE_EXTRA_CA_CERTS` and the [mTLS client certificate variables](https://code.claude.com/docs/en/network-config.md#mtls-authentication) | No, in an Anthropic-hosted environment | The hosting environment manages the session's API connection, so Claude Code ignores these keys |
 | API keys and tokens for services Claude calls | In an Anthropic-hosted environment, as [network secrets](#add-network-secrets) | You add the key once on the environment and the agent proxy attaches it to requests for the hosts you list. A key the agent proxy [can't attach](#requests-that-never-get-the-credential) stays in an environment variable |
 | Interactive auth like AWS SSO | No | Not supported. SSO requires browser-based login that can't run in a cloud session |
 

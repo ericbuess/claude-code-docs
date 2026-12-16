@@ -25,9 +25,10 @@ The following table lists the built-in tools and what each one does:
 | Tool | Description |
 | :- | :- |
 | `Agent` | Spawns a [subagent](https://code.claude.com/docs/en/sub-agents.md) with its own context window to handle a task. With [agent teams](https://code.claude.com/docs/en/agent-teams.md) enabled, a call that carries a `name` can launch a [teammate](https://code.claude.com/docs/en/agent-teams.md#how-claude-starts-agent-teams) instead. See [Agent tool behavior](#agent-tool-behavior) |
-| `Artifact` | Publishes an HTML or Markdown file to claude.ai as an [artifact](https://code.claude.com/docs/en/artifacts.md): a private, interactive page. You can share it with a public link, or inside your organization on Team and Enterprise plans, where public sharing requires an Owner to [enable it](https://code.claude.com/docs/en/artifacts.md#control-public-sharing). Requires a Pro, Max, Ultra, Team, or Enterprise plan and `/login` authentication; see [Availability](https://code.claude.com/docs/en/artifacts.md#availability) |
+| `Artifact` | Publishes an HTML file to claude.ai as an [artifact](https://code.claude.com/docs/en/artifacts.md): a private, interactive page. You can share it with a public link, or inside your organization on Team and Enterprise plans, where public sharing requires an Owner to [enable it](https://code.claude.com/docs/en/artifacts.md#control-public-sharing). Requires a Pro, Max, Ultra, Team, or Enterprise plan and `/login` authentication; see [Availability](https://code.claude.com/docs/en/artifacts.md#availability) |
 | `AskUserQuestion` | Asks multiple-choice questions to gather requirements or clarify ambiguity. Questions stay open until you answer them by default. See [AskUserQuestion tool behavior](#askuserquestion-tool-behavior) |
 | `Bash` | Executes shell commands in your environment. See [Bash tool behavior](#bash-tool-behavior) |
+| `CodeHost` | Posts a comment, resolves a thread, or re-runs a failed GitLab or Azure DevOps check, under your name. Available during a [`/ship` or `/steward` watch](https://code.claude.com/docs/en/ship-command#what-claude-does-during-a-watch) on GitLab, Bitbucket, or Azure DevOps, except a [limited watch](https://code.claude.com/docs/en/ship-command-troubleshooting.md#your-session-has-a-limited-watch). Requires Claude Code v2.1.348 or later |
 | `CronCreate` | Schedules a recurring or one-shot prompt within the current session. See [session-scoped scheduled tasks](https://code.claude.com/docs/en/scheduled-tasks.md) |
 | `CronDelete` | Cancels a session-scoped scheduled task by ID |
 | `CronList` | Lists all session-scoped scheduled tasks |
@@ -184,11 +185,11 @@ Claude Code streams a command's output to a working file as the command runs; a 
 | Result | What Claude gets |
 | :- | :- |
 | Valid | Inline up to roughly 30,000 characters by default. Past that, the path of a file saved to the session directory and truncated past 64 MiB, plus a preview of up to 2,000 characters. The preview shows the start of the output, or its start and end in some [cloud sessions](https://code.claude.com/docs/en/claude-code-on-the-web.md). Claude reads or searches the file when it needs the rest |
-| Failure | Inline up to roughly 10,000 characters; past that, a head-and-tail excerpt of that size cut from the read-back window, with no file path |
+| Failure | Inline up to roughly 10,000 characters. Past that, a head-and-tail excerpt of that size, with no file path |
 
 A command that exits 1 counts as a valid result for the Bash tool only when Claude Code recognizes exit code 1 as a benign outcome for that command: `grep`, `rg`, `egrep`, `fgrep`, `find`, `diff`, `test`, and `[`, plus `git diff` and `git grep`. Every other command that exits 1 counts as a failure, even when exit 1 is a benign informational outcome: no matches for `pgrep` and `jq -e`, files that differ for `cmp`.
 
-[`BASH_MAX_OUTPUT_LENGTH`](https://code.claude.com/docs/en/env-vars) sets how many characters of output Claude Code reads back from the working file into a command's result: 30,000 by default, up to a hard ceiling of 150,000. Raise it when your commands routinely overflow that window, such as a verbose build or a full test-suite log. Raising it enlarges the read-back window, which is also the window a failing command's excerpt is cut from. It doesn't raise the inline ceilings: a valid result over the inline ceiling arrives as a file path plus preview regardless of this variable.
+The [`BASH_MAX_OUTPUT_LENGTH`](https://code.claude.com/docs/en/env-vars) variable sets how many characters Claude Code reads back from the start of the working file: 30,000 by default, up to 150,000. Outside [cloud sessions](https://code.claude.com/docs/en/claude-code-on-the-web.md), Claude Code takes a failing command's excerpt from this read-back window. To have that excerpt reach further into a verbose build or a full test-suite log, raise the variable.
 
 To change how much of a valid result Claude receives inline, set the [`bashOutputMaxChars`](https://code.claude.com/docs/en/settings-reference#bashoutputmaxchars) setting instead, up to 128,000 characters. It sizes the inline ceiling and the read-back window together, and Claude Code then ignores `BASH_MAX_OUTPUT_LENGTH`. Requires Claude Code v2.1.261 or later.
 
@@ -226,7 +227,7 @@ Two [environment variables](https://code.claude.com/docs/en/env-vars.md) raise t
 
 #### Foreground commands that move to the background
 
-When a foreground command reaches its timeout without finishing, Claude Code moves it to the background instead of stopping it, unless the command starts with `sleep`.
+When a foreground command reaches its timeout, Claude Code can move it to the background.
 
 Setting [`CLAUDE_CODE_DISABLE_BACKGROUND_TASKS=1`](https://code.claude.com/docs/en/env-vars#variables) or running in [bare mode](https://code.claude.com/docs/en/headless.md#start-faster-with-bare-mode) disables auto-backgrounding, so a command that reaches its timeout stops instead.
 
@@ -569,7 +570,9 @@ Read refuses a file whose extension it treats as binary, such as `.xlsx`, `.parq
 
 ### Large files
 
-Claude can read a text file larger than a single Read call returns. By default one call returns at most 25,000 tokens, or the value you set in [`CLAUDE_CODE_FILE_READ_MAX_OUTPUT_TOKENS`](https://code.claude.com/docs/en/env-vars), and refuses a whole file over 256 KB, so Claude reads a larger file in pages with `offset` and `limit`. On Claude Code v2.1.296 or later it can instead read the whole file, or a long line range, in one call by setting `allow_large: true` when it needs to, for example because you asked for the entire file. That read is sized against the room left in the session's [context window](https://code.claude.com/docs/en/context-window.md) instead of the default limits. Images, PDFs, and notebooks keep their limits.
+One Read call returns up to a token limit. To change the limit, set the [`CLAUDE_CODE_FILE_READ_MAX_OUTPUT_TOKENS`](https://code.claude.com/docs/en/env-vars) variable. Claude reads a larger text file in pages with the `offset` and `limit` parameters.
+
+On Claude Code v2.1.296 or later, Claude can instead set `allow_large: true` to read the whole file, or a long line range, in one call. It does this when it needs to, for example because you asked for the entire file. That read is sized against the room left in the session's [context window](https://code.claude.com/docs/en/context-window.md) instead of the default limits. Images, PDFs, and notebooks keep their limits.
 
 What Claude receives when a read goes over the default limits:
 

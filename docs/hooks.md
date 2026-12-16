@@ -2225,10 +2225,7 @@ An MCP tool whose server marks it with [`_meta["anthropic/requiresUserInteractio
 
 `"defer"` is for integrations that run `claude -p` as a subprocess and read its JSON output, such as an Agent SDK app or a custom UI built on top of Claude Code. It lets that calling process pause Claude at a tool call, collect input through its own interface, and resume where it left off.
 
-Claude Code honors `"defer"` only in [non-interactive mode](https://code.claude.com/docs/en/headless.md) with the `-p` flag, and only when Claude makes a single tool call in the turn:
-
-* **In interactive sessions**: it logs a warning and ignores the hook result
-* **Several tool calls at once**: `"defer"` is ignored with a warning and the tool proceeds through the normal permission flow
+If your hook returns `"defer"` for a call in the main conversation of an interactive terminal session, the call goes through the normal permission flow instead.
 
 The `AskUserQuestion` tool is the typical case: Claude wants to ask the user something, but there is no terminal to answer in. A `-p` run offers `AskUserQuestion` only when it has a [permission host](https://code.claude.com/docs/en/headless.md#turn-off-permission-prompts-in-unattended-runs), such as an MCP tool you pass with `--permission-prompt-tool`, so start the run with one. The round trip works like this:
 
@@ -2263,6 +2260,12 @@ If the answer isn't ready when you resume, the hook can return `"defer"` again. 
 > To resume a deferred session in plan mode, pass [`--permission-prompt-tool`](https://code.claude.com/docs/en/cli-reference#cli-flags) along with `--resume` so that Claude Code can present the plan for approval. For the other conditions, see [Resume in plan mode with `-p`](https://code.claude.com/docs/en/sessions#resume-in-plan-mode-with-p). Requires Claude Code v2.1.246 or later.
 >
 > When you resume with `-p`, Claude Code doesn't restore any other stored permission mode. It starts the run in the permission mode a new `claude -p` run would start in, so pass `--permission-mode` or `--dangerously-skip-permissions` again if the deferred session used one.
+
+##### Defer several tool calls in one response
+
+If your hook returns `"defer"` when Claude makes several tool calls in one response, at most one call stays pending. The `deferred_tool_use` field names that call, the first one your hook deferred. Claude Code refuses any other call your hook deferred and tells Claude to make the call again. Your hook runs again on the repeated call. Before v2.1.349, Claude Code kept one deferred call and didn't run the others.
+
+If Claude Code [retries the response without streaming](https://code.claude.com/docs/en/errors.md#streaming-response-ended-before-any-complete-data-was-received), it refuses every call your hook deferred and tells Claude to make each again, so none stays pending. Before v2.1.349, those calls went through the normal permission flow.
 
 ##### Resume when a deferred tool is unavailable
 
@@ -3053,7 +3056,7 @@ This example shows a Stop input with one in-flight shell task and one recurring 
 | Field | Description |
 | :- | :- |
 | `decision` | `"block"` prevents Claude from stopping. Omit to allow Claude to stop |
-| `reason` | Required when `decision` is `"block"`. Tells Claude why it should continue |
+| `reason` | Tells Claude why it should continue |
 | `hookSpecificOutput.additionalContext` | Non-error feedback for Claude. The conversation continues so Claude can act on it |
 
 A hook that blocks by exiting 2 routes the same way as `reason`: Claude receives the stderr message as the explanation for why it should continue.
@@ -3061,7 +3064,7 @@ A hook that blocks by exiting 2 routes the same way as `reason`: Claude receives
 ```json theme={null}
 {
   "decision": "block",
-  "reason": "Must be provided when Claude is blocked from stopping"
+  "reason": "The tests still fail. Fix them before you stop."
 }
 ```
 
@@ -3219,8 +3222,6 @@ exit 0
 
 Runs when a configuration file changes during a session. Use this to audit settings changes or [block the reload that follows](#configchange-decision-control).
 
-Claude Code runs ConfigChange hooks when a settings file, a managed policy file, or a skill file changes. For managed policy, it runs them only when `managed-settings.json` or a file in `managed-settings.d/` changes.
-
 The matcher filters on the configuration source:
 
 | Matcher | When it fires |
@@ -3229,7 +3230,7 @@ The matcher filters on the configuration source:
 | `project_settings` | `.claude/settings.json` changes |
 | `local_settings` | `.claude/settings.local.json` changes |
 | `policy_settings` | `managed-settings.json` or a file in `managed-settings.d/` changes |
-| `skills` | A skill file in `.claude/skills/` changes |
+| `skills` | A Markdown file in your user or project `.claude/skills/`, `.claude/commands/`, or `.claude/agents/` folder changes |
 
 Changes such as these take effect without running the hooks:
 
@@ -4219,7 +4220,7 @@ Events that support all five hook types (`command`, `http`, `mcp_tool`, `prompt`
 * `UserPromptExpansion`
 * `UserPromptSubmit`
 
-`PermissionRequest` supports `command`, `http`, `mcp_tool`, and `prompt` hooks but not `agent` hooks. If you configure an agent hook on this event, Claude Code skips it and the permission flow proceeds unchanged. To allow or deny from a hook, return the [decision object](#permissionrequest-decision-control) from a command or HTTP hook.
+`PermissionRequest` supports `command`, `http`, `mcp_tool`, and `prompt` hooks. If you configure an agent hook on this event, Claude Code skips it and the permission flow proceeds unchanged. To allow or deny from a hook, return the [decision object](#permissionrequest-decision-control) from a command, HTTP, or MCP tool hook.
 
 Events that support `command`, `http`, and `mcp_tool` hooks but not `prompt` or `agent`:
 

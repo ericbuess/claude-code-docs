@@ -162,6 +162,18 @@ If the connection fails in an interactive session, the indicator changes to show
 
 If `/remote-control` opens a dialog that says `Remote Control isn't connected.`, follow the step the dialog gives, such as running `/login` or selecting **Continue** and trying again.
 
+### Start a new session from your phone or browser
+
+To start a session on your computer from your phone or browser, first make a folder on that computer available:
+
+* **Desktop app**: set the [Remote Control dropdown](https://code.claude.com/docs/en/desktop.md#choose-what-remote-control-does) to **Continue and start new sessions** or **Only start new sessions**. If you don't see the dropdown, use the terminal. If your folder isn't in the **Folders** list in Desktop's settings and you [trust it](https://code.claude.com/docs/en/permissions.md#project-allow-rules-and-workspace-trust), add the folder to the list. Adding a folder marks it as trusted. Leave the app open.
+* **Terminal**: run `claude remote-control` in the folder and leave it running.
+
+With the computer awake, pick the folder on your other device and send your first message:
+
+* **At [claude.ai/code](https://claude.ai/code)**: open the [environment selector](https://code.claude.com/docs/en/cloud-environments.md#configure-your-environment) and select your computer or folder under **Remote Control**, or your computer under **Other machines**. If you selected a computer, click the folder shown beside the selector to choose a different folder.
+* **In the Claude app**: open the **Code** tab, tap your computer in the **Devices** list, and choose the folder.
+
 ### Connect from another device
 
 Once a Remote Control session is active, you have a few ways to connect from another device:
@@ -210,16 +222,16 @@ Claude Code declines the fork in cases such as these:
 
 ### Enable Remote Control for all sessions
 
-Remote Control only activates when you explicitly run `claude remote-control`, `claude --remote-control`, or `/remote-control`, unless auto-connect is turned on. To turn auto-connect on for every interactive session, run `/config` inside Claude Code and set **Enable Remote Control for all sessions**. The toggle takes three values:
+To auto-connect every interactive session to Remote Control, run `/config` inside Claude Code and set the **Enable Remote Control for all sessions** option to one of three values:
 
 * **`on`**: connect automatically when an interactive session starts.
 * **`off`**: turn auto-connect off in your user settings.
 * **`default`**: clear your choice and follow your organization's admin default if one is set, otherwise Claude Code's own default. When the default that applies to you is on, Claude Code asks you in a terminal session before it turns auto-connect on. If you set `DISABLE_TELEMETRY` or `DO_NOT_TRACK`, see [Auto-connect with `DISABLE_TELEMETRY` or `DO_NOT_TRACK` set](#auto-connect-with-disable-telemetry-or-do-not-track).
 
-The VS Code extension and the Desktop app also have an auto-connect toggle:
+The VS Code extension and the Desktop app also have an auto-connect setting:
 
 * **VS Code extension**: **Enable Remote Control for all sessions** in the [command menu's](https://code.claude.com/docs/en/vs-code-settings.md#command-menu) Settings section.
-* **Desktop app**: **Connect new sessions to Remote Control** in **Settings > Code** or **Settings > Claude Code**. See [Control which sessions appear on your other devices](https://code.claude.com/docs/en/desktop.md#control-which-sessions-appear-on-your-other-devices).
+* **Desktop app**: see [Control which sessions appear on your other devices](https://code.claude.com/docs/en/desktop.md#control-which-sessions-appear-on-your-other-devices).
 
 To turn auto-connect on from settings instead, set [`remoteControlAtStartup`](https://code.claude.com/docs/en/settings-reference#remotecontrolatstartup) to `true`. For terminal sessions, the result depends on where you set the key:
 
@@ -351,7 +363,7 @@ Claude Code offers several ways to work when you're not at your terminal. They d
 
 | | Trigger | Claude runs on | Setup | Best for |
 | :- | :- | :- | :- | :- |
-| [Remote Control](https://code.claude.com/docs/en/remote-control.md) | Drive a running session from [claude.ai/code](https://claude.ai/code) or the Claude mobile app | Your machine (CLI, Desktop, or VS Code) | Run [`claude remote-control` or `/remote-control`](https://code.claude.com/docs/en/remote-control#start-a-remote-control-session) | Steering in-progress work from another device |
+| [Remote Control](https://code.claude.com/docs/en/remote-control.md) | Start or drive a session from [claude.ai/code](https://claude.ai/code) or the Claude mobile app | Your machine (CLI, Desktop, or VS Code) | Run [`claude remote-control` or `/remote-control`](https://code.claude.com/docs/en/remote-control#start-a-remote-control-session) | Steering in-progress work from another device |
 | [Channels](https://code.claude.com/docs/en/channels.md) | Push events from a chat app like Telegram or Discord, or your own server | Your machine (CLI) | [Install a channel plugin](https://code.claude.com/docs/en/channels.md#quickstart) or [build your own](https://code.claude.com/docs/en/channels-reference.md) | Reacting to external events like CI failures or chat messages |
 | [Self-hosted environments](https://code.claude.com/docs/en/self-hosted-environments) | Start a [cloud session](https://code.claude.com/docs/en/claude-code-on-the-web.md) and pick your organization's environment | Your organization's infrastructure | [Deploy runners](https://code.claude.com/docs/en/self-hosted-environments-quickstart.md), on Team and Enterprise plans | Cloud sessions that must run inside your network |
 | [Scheduled tasks](https://code.claude.com/docs/en/scheduled-tasks.md) | Set a schedule | [CLI](https://code.claude.com/docs/en/scheduled-tasks.md), [Desktop](https://code.claude.com/docs/en/desktop-scheduled-tasks.md), or [cloud](https://code.claude.com/docs/en/routines.md) | Pick a frequency | Recurring automation like daily reviews |

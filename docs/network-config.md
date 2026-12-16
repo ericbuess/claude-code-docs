@@ -20,7 +20,7 @@ Set these environment variables before you launch Claude Code. Variables exporte
 
 > [!NOTE]
 >
-> All environment variables shown on this page can also be configured in [`settings.json`](https://code.claude.com/docs/en/settings).
+> You can also set these variables in [`settings.json`](https://code.claude.com/docs/en/settings), with [limits in cloud and Desktop sessions](#network-variables-in-cloud-and-claude-desktop-sessions).
 
 When you [sign in to a remote MCP server](https://code.claude.com/docs/en/mcp.md#authenticate-with-remote-mcp-servers), Claude Code applies your [proxy](#proxy-configuration), [CA](#custom-ca-certificates), and [client certificate](#mtls-authentication) variables to the sign-in requests it sends. For [`claude mcp login`](https://code.claude.com/docs/en/mcp#authenticate-from-the-command-line), set the variables in your shell, `~/.claude/settings.json`, or a [managed settings file](https://code.claude.com/docs/en/managed-settings.md#deploy-a-managed-settings-file), not in project or local settings.
 
@@ -28,7 +28,7 @@ When you [sign in to a remote MCP server](https://code.claude.com/docs/en/mcp.md
 
 ### Environment variables
 
-Claude Code respects standard proxy environment variables. In Claude Desktop sessions where the app manages the provider connection, Claude Code reads them only from managed settings and `~/.claude/settings.json`; see [mTLS authentication](#mtls-authentication) for the scope rules.
+Claude Code respects standard proxy environment variables.
 
 ```bash theme={null}
 # HTTPS proxy (recommended)
@@ -81,15 +81,17 @@ To trust only the bundled Mozilla CA set:
 export CLAUDE_CODE_CERT_STORE=bundled
 ```
 
-To trust only the OS certificate store:
+To trust the OS certificate store instead of the bundled set:
 
 ```bash theme={null}
 export CLAUDE_CODE_CERT_STORE=system
 ```
 
+Claude Code uses the bundled set if the OS store has no usable certificates at all.
+
 > [!NOTE]
 >
-> `CLAUDE_CODE_CERT_STORE` has no dedicated `settings.json` schema key. Set it via the `env` block in `~/.claude/settings.json` or directly in the process environment.
+> For terminal sessions, you can also set `CLAUDE_CODE_CERT_STORE` in the `env` block of `~/.claude/settings.json`.
 
 ## Custom CA certificates
 
@@ -137,7 +139,9 @@ To confirm Claude Code picked up a rotation, [start the session with debug loggi
 
 Replace the files before the current pair expires so Claude Code doesn't load an already-expired pair at the next startup.
 
-In [cloud sessions](https://code.claude.com/docs/en/claude-code-on-the-web.md), the hosting environment manages the connection to the API, so Claude Code ignores the following variables when they come from a settings file `env` block:
+## Network variables in cloud and Claude Desktop sessions
+
+Wherever you start an Anthropic-hosted [cloud session](https://code.claude.com/docs/en/claude-code-on-the-web.md), Claude Code ignores the [proxy variables](#environment-variables) and the following variables when they come from a settings file `env` block:
 
 * `CLAUDE_CODE_CLIENT_CERT`
 * `CLAUDE_CODE_CLIENT_KEY`
@@ -148,11 +152,20 @@ In [cloud sessions](https://code.claude.com/docs/en/claude-code-on-the-web.md), 
 
 Claude Code notes each ignored key in the session's debug log.
 
-In [Claude Desktop](https://code.claude.com/docs/en/desktop.md) sessions where the app manages the provider connection, such as the Code tab on a [third-party provider](https://code.claude.com/docs/en/third-party-integrations.md) and Cowork sessions, Claude Code reads these variables except `CLAUDE_CODE_OAUTH_SCOPES`, and the proxy variables `HTTP_PROXY`, `HTTPS_PROXY`, and `NO_PROXY`, only from [managed settings](https://code.claude.com/docs/en/managed-settings.md) and `~/.claude/settings.json`. It ignores them in a repository's own settings files, so a checked-out repository can't redirect the TLS or proxy path of a session whose credentials come from the app. Before v2.1.217, Claude Code ignored these variables in every settings file when the app managed the connection.
+When the [Claude Desktop](https://code.claude.com/docs/en/desktop.md) app manages the provider connection, set the [proxy variables](#environment-variables) and the listed `CLAUDE_CODE_CLIENT_*` and `NODE_*` TLS variables in the settings for your session type:
 
-In a local, SSH, or WSL Code tab session signed in through claude.ai, you can set these variables and the proxy variables in any settings file, apart from `CLAUDE_CODE_OAUTH_SCOPES`. Desktop sets `CLAUDE_CODE_OAUTH_SCOPES` itself in Code tab and Cowork sessions, so you can't set it.
+* **Code tab on a [third-party provider](https://code.claude.com/docs/en/third-party-integrations.md)**: [managed settings](https://code.claude.com/docs/en/managed-settings.md) or `~/.claude/settings.json`
+* **Cowork on your machine**: [managed settings](https://code.claude.com/docs/en/managed-settings.md#where-and-when-a-policy-applies)
 
-When the session's launch environment already sets a variable, Claude Code [ignores the settings file's value](https://code.claude.com/docs/en/settings-reference.md#how-env-values-interact-with-your-shell) and names the variable in the [debug log](https://code.claude.com/docs/en/debug-your-config.md). To use your own proxy or certificate value in a local session, [add it to a saved local environment](https://code.claude.com/docs/en/desktop.md#set-environment-variables-for-local-sessions). [Cloud sessions](https://code.claude.com/docs/en/claude-code-on-the-web.md) follow the cloud-session rules above wherever you start them.
+You need Claude Code v2.1.217 or later to set the variables in managed settings or `~/.claude/settings.json`. When the app manages the connection, Claude Code ignores the proxy and TLS variables in repository settings.
+
+> [!NOTE]
+>
+> Before you deploy managed settings, check [how to keep the restrictions Claude Desktop passes to its sessions](https://code.claude.com/docs/en/managed-settings.md#let-an-embedding-host-add-policy).
+
+In a local, SSH, or WSL Code tab session signed in through claude.ai, you can set the same proxy and TLS variables in any settings file. Desktop sets `CLAUDE_CODE_OAUTH_SCOPES` itself in Code tab and Cowork sessions, so you can't set it.
+
+When a Desktop session's launch environment already sets a proxy or TLS variable, Claude Code [can ignore the variable's value in any settings file](https://code.claude.com/docs/en/settings-reference.md#how-env-values-interact-with-your-shell). To use your own proxy or certificate value in a local session, [add it to a saved local environment](https://code.claude.com/docs/en/desktop.md#set-environment-variables-for-local-sessions).
 
 ## Verify your configuration
 

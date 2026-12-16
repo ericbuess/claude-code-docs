@@ -134,6 +134,12 @@ Plugins can run code on your computer, with access to your files and shell. Make
 
 If your organization sets `pluginTrustMessage` in [managed settings](https://code.claude.com/docs/en/plugins/org.md), Claude Code appends that text to the warning.
 
+### Permissions warning after you install
+
+When `claude plugin install` or `claude plugin enable` prints `Review what <plugin> can do`, read the lines under it. They list broad permissions the plugin gives itself, such as running any shell command without asking. If you don't accept them, [remove the plugin](#remove-a-plugin-you-no-longer-trust). The warning needs [feature-flag fetching](https://code.claude.com/docs/en/env-vars.md#features-that-need-feature-flag-fetching).
+
+The warning doesn't list everything a plugin can run, such as MCP servers, so [review each plugin](#review-a-plugin-before-you-install) before you install it.
+
 ### Untrusted marketplace sources and failed integrity checks
 
 Claude Code refuses to load a marketplace or to install a plugin in these cases, each with its own error message:
@@ -157,7 +163,7 @@ The [control matrix](https://code.claude.com/docs/en/plugins/org.md#control-matr
 
 ## Find plugins in telemetry
 
-If your organization exports Claude Code's [OpenTelemetry events](https://code.claude.com/docs/en/monitoring-usage.md) to its own backend, the [marketplace tiers](#marketplace-tiers) decide which plugin names appear there:
+If your organization exports Claude Code's [OpenTelemetry events](https://code.claude.com/docs/en/monitoring-usage.md) to its own backend, the [marketplace tiers](#marketplace-tiers) decide which plugin names appear in the following records:
 
 * **[Plugin loaded event](https://code.claude.com/docs/en/monitoring-usage.md#plugin-loaded-event)**: the event reports official-tier plugin and marketplace names as they are. For the community and third-party tiers, `plugin.name` and `marketplace.name` are the literal string `third-party` unless you set `OTEL_LOG_TOOL_DETAILS=1`.
 * **Plugin scope**: the loaded event's `plugin.scope` still reports where the plugin came from, such as `org` for a plugin your managed settings enable or `user-local` for any other third-party plugin. The [plugin loaded event](https://code.claude.com/docs/en/monitoring-usage.md#plugin-loaded-event) lists every value.

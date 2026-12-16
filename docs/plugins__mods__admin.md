@@ -394,7 +394,7 @@ These rules decide which ids in the two lists take effect:
 
 To keep every user's mod out, you don't need a mod of your own. Set [`allowManagedModsOnly`](#stop-user-installed-mods-from-loading). Write a policy mod when you want to allow some users' mods and refuse others, or to record what mods do.
 
-Each time another mod is about to load, your mod receives the list that `claude plugin validate` prints, in an event named [`plugin.register`](https://code.claude.com/docs/en/plugins/mods/reference#other-mods). A mod in `prependPlugins` can read that list and refuse the mod. It can also [handle any mods API call by name](https://code.claude.com/docs/en/plugins/mods/api.md#reach-files-processes-and-the-network) to record or refuse that call for every other mod. The name is the method without the `$.`, so a hook on `fs.write` sees every `$.fs.write` call.
+Each time another mod is about to load, your mod receives the list that `claude plugin validate` prints, in an event named [`plugin.register`](https://code.claude.com/docs/en/plugins/mods/reference#other-mods). A mod in the `prependPlugins` setting can read that list and refuse the loading mod. Your mod can also [handle most mods API calls by name](https://code.claude.com/docs/en/plugins/mods/reference.md#mods-api-calls) to record or refuse them. For example, hook the `fs.write` event to receive other mods' `$.fs.write` calls.
 
 > [!NOTE]
 >

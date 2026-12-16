@@ -30,7 +30,7 @@ Claude Code uses a tiered permission system to balance power and safety. The tab
 
 A permission prompt shows what Claude is about to do, followed by your options. This example is the prompt for a Bash command, from a session in Manual mode:
 
-![A Claude Code permission prompt titled Bash command. It shows the description 'Run the test suite' and the command npm test, then asks 'Do you want to proceed?' with four options: Yes; Yes, and don't ask again for: npm test \*; Yes, and switch to auto mode; and No. The footer includes Tab to amend and Esc to cancel.](https://mintcdn.com/claude-code/oPEcZp0Gyh2Ue0nL/images/permission-prompt-bash-light.png?fit=max\&auto=format\&n=oPEcZp0Gyh2Ue0nL\&q=85\&s=3dc1954415fa4dc29f00729cf5b2b29c)
+![A Claude Code permission prompt titled Bash command. It shows the description 'Run the test suite' and the command npm test, then asks 'Do you want to proceed?' with four options: Yes; Yes, and don't ask again for: npm test \*; Yes, and switch to auto mode; and No. The footer shows the keys to amend and cancel.](https://mintcdn.com/claude-code/oPEcZp0Gyh2Ue0nL/images/permission-prompt-bash-light.png?fit=max\&auto=format\&n=oPEcZp0Gyh2Ue0nL\&q=85\&s=3dc1954415fa4dc29f00729cf5b2b29c)
 
 The third option, **Yes, and switch to auto mode**, [doesn't appear on every prompt](https://code.claude.com/docs/en/permission-modes.md#switch-permission-modes).
 
@@ -767,7 +767,7 @@ Restrict or disable `/cd` targets with [`Cd` permission rules](#cd).
 
 Adding a directory extends where Claude can read and edit files. It doesn't make that directory a full configuration root: most `.claude/` configuration is not discovered from additional directories, though a few types are loaded as exceptions.
 
-These exceptions apply only to directories added with the `--add-dir` flag or the `/add-dir` command, including directories the Agent SDK adds through the flag. Directories listed in `permissions.additionalDirectories` in a settings file grant file access only and don't load any of the configuration below.
+These exceptions apply to directories added with the `--add-dir` flag or the `/add-dir` command, including directories the Agent SDK adds through the flag. To load skills, commands, and subagents from a `permissions.additionalDirectories` entry, [list the directory in `.claude/settings.local.json`](#load-skills-from-a-listed-directory) on Claude Code v2.1.349 or later.
 
 The Agent SDK's [`additionalDirectories`](https://code.claude.com/docs/en/agent-sdk/typescript#options) option in TypeScript and [`add_dirs`](https://code.claude.com/docs/en/agent-sdk/python#claudeagentoptions) option in Python receive the exceptions too, even though the TypeScript option shares its name with the settings key. The SDK passes each entry to Claude Code as `--add-dir`, so those directories behave like flag-added directories. Skills, commands, and subagents from any flag-added directory load through the `project` [setting source](https://code.claude.com/docs/en/agent-sdk/claude-code-features.md#control-filesystem-settings-with-settingsources), so they don't load when you exclude that source with [`--setting-sources`](https://code.claude.com/docs/en/cli-reference) on the CLI or `settingSources` in the SDK, and [bare mode](https://code.claude.com/docs/en/headless.md#start-faster-with-bare-mode) skips the commands and subagents among them.
 
@@ -782,6 +782,16 @@ The following configuration types are loaded from `--add-dir` directories:
 | [CLAUDE.md](https://code.claude.com/docs/en/memory.md) files, `.claude/rules/`, and `CLAUDE.local.md` | Only when `CLAUDE_CODE_ADDITIONAL_DIRECTORIES_CLAUDE_MD=1` is set. `CLAUDE.local.md` additionally requires the `local` setting source, which is enabled by default |
 
 To load the skills, commands, and subagents from a subdirectory of your [primary working directory](#working-directories) mid-session, run `/add-dir` with that subdirectory's path. Claude Code loads them for the rest of the session without adding a working directory. This requires Claude Code v2.1.257 or later.
+
+#### Load skills from a directory listed in `settings.local.json`
+
+You can load skills, commands, and subagents from a directory you list in `.claude/settings.local.json` when the directory is outside your other [working directories](#working-directories). You need Claude Code v2.1.349 or later.
+
+If your project isn't in a Git repository, or Git has ever tracked `.claude/settings.local.json`, pass the directory with the `--add-dir` flag. Otherwise, list the directory, then trust it and your project:
+
+1. List the directory under `permissions.additionalDirectories` in your project's `.claude/settings.local.json` file. Skip this step if you saved the directory in this project with **Yes, and remember this directory** in `/add-dir`.
+2. Start Claude Code in the listed directory and accept the [trust dialog](#project-allow-rules-and-workspace-trust) if it appears.
+3. Start Claude Code in your project. If the trust dialog appears, accept it, then restart Claude Code.
 
 #### Where output styles, hooks, and local settings load from
 

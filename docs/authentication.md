@@ -256,7 +256,7 @@ When the later date is under 10 days away, a `claude -p` run with text output pr
 
 ### Renew an expiring login
 
-Starting on the earlier of your login's [two end dates](#check-when-a-stored-login-ends), Claude Code shows a warning at startup: `Your login expires in 3 days · run /login to renew`.
+Starting on the earlier of your login's [two end dates](#check-when-a-stored-login-ends), Claude Code shows a warning with text such as `login expires in 3 days`.
 
 Run `/login` to renew. The warning appears only when a claude.ai login is the active credential.
 

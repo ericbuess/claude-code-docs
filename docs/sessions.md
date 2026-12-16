@@ -126,6 +126,10 @@ On Pro, Max, and Ultra plans, the dialog can appear when you resume a long conve
 * **Resume**: keep working in the saved conversation.
 * **Start a new conversation**: switch to work that doesn't need the saved conversation. To reopen it later, run [`/resume`](#use-the-session-picker) at the prompt. The estimate doesn't apply to your first message in the new conversation. If the option says that Claude can look up this conversation, you can still refer to earlier work in the new conversation.
 
+> [!NOTE]
+>
+> If you see a different dialog with a **Resume from summary** option, select that option to use less of your limit by continuing from a saved [background summary](https://code.claude.com/docs/en/settings-reference.md#precomputecompactionenabled). If you select **Don't ask again** in that dialog, you also turn off the "Resume this conversation?" dialog.
+
 ### Where the session picker looks
 
 Claude Code stores sessions per project directory. By default the session picker shows:

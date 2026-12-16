@@ -60,13 +60,13 @@ The desktop app includes Claude Code, so you don't need to install Node.js or th
 
 ## Start your first session
 
-With the Code tab open, choose a project and give Claude something to do.
+With the Code tab open, choose a project and give Claude something to do. If the prompt box is in the middle of the window, see [where to choose a folder](https://code.claude.com/docs/en/desktop.md#start-a-session-from-a-centered-prompt-box).
 
 **1. Choose an environment and folder**
 
 In the [row under the prompt box](https://code.claude.com/docs/en/desktop.md#start-a-session), click the first control, the environment selector, and select the top entry in the **Local** group. Then click the project folder control beside the environment selector, select **Open folder…**, and choose your project's directory.
 
-If a new session shows no environment under your prompt box, you have the earlier layout. See [Check which layout you have](https://code.claude.com/docs/en/desktop.md#check-which-layout-you-have).
+If a new session shows the environment above your prompt box instead of under it, you have the earlier layout. See [Check which layout you have](https://code.claude.com/docs/en/desktop.md#check-which-layout-you-have).
 
 > [!TIP]
 >

@@ -36,11 +36,7 @@ Search for the exact message you saw. Each message is listed under the stage tha
 
 ### `/plugin isn't available in this environment`
 
-You typed `/plugin` somewhere other than a Claude Code terminal session, and Claude replied with this line instead of opening anything.
-
-For example, you see this reply in [non-interactive mode](https://code.claude.com/docs/en/headless.md) with `claude -p`, the Agent SDK, and the VS Code extension panel.
-
-In the VS Code extension panel, only a `/plugin` line with something after it, such as `/plugin install <plugin>@<marketplace>`, gets this reply. `/plugin` or `/plugins` typed alone opens the **Manage plugins** dialog.
+You typed `/plugin` somewhere other than a Claude Code terminal session, and Claude replied with this line. For example, you see this reply in [non-interactive mode](https://code.claude.com/docs/en/headless.md) with `claude -p` and in the Agent SDK.
 
 Install the plugin from the surface you're on instead:
 
@@ -669,7 +665,7 @@ If the plugin loads with no error and its skills still don't appear, the next st
 
 ### `Run /reload-plugins to apply.`
 
-The install summary in `/plugin` ended with `Run /reload-plugins to apply.` instead of `Plugin is now active.` A `Plugins changed. Run /reload-plugins to activate.` notice can appear above the prompt at the same time.
+The install summary in `/plugin` ended with `Run /reload-plugins to apply.` instead of `Plugin is now active.` A `Plugins changed. Run /reload-plugins to activate.` notice can appear at the same time.
 
 You don't need to type the command. The panel closes and Claude Code runs `/reload-plugins` for you, or queues it until the response that's streaming finishes.
 

@@ -374,7 +374,7 @@ When a managed source sets a top-level key that has a single restrictive value, 
 These cases don't fail closed:
 
 * A `null` removes the key.
-* An invalid `disableAllHooks`, even a quoted Boolean, is dropped with a warning, because enforcing `true` would also unload the hooks your own managed settings deploy.
+* In settings you deploy, an invalid `disableAllHooks`, even a quoted Boolean, is dropped with a warning, because enforcing `true` would also unload your managed hooks. An invalid value from an [embedding host](#let-an-embedding-host-add-policy) can still turn off user, project, and local hooks.
 * For every other Boolean key the rule covers, the string `"true"` or `"false"` reads as that Boolean, with a notice in `/status` asking you to drop the quotes.
 
 Claude Code repairs the `permissions`, `autoMode`, `worktree`, and `attribution` blocks per field instead of dropping them whole:

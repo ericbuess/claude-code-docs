@@ -303,7 +303,7 @@ However you add a directory, Claude can read and edit files in it. Whether the d
 
 | Added with | Loads CLAUDE.md and rules | Loads skills |
 | :- | :- | :- |
-| `additionalDirectories` setting | Never | Never |
+| `additionalDirectories` setting | No | [When you set it in `.claude/settings.local.json`](https://code.claude.com/docs/en/permissions#load-skills-from-a-listed-directory), in v2.1.349 or later |
 | `--add-dir` flag or `/add-dir` command | Only with the environment variable below | Yes |
 
 To load CLAUDE.md and rules files from a directory added with `--add-dir` or `/add-dir`, set the `CLAUDE_CODE_ADDITIONAL_DIRECTORIES_CLAUDE_MD` environment variable:
@@ -372,8 +372,8 @@ With skills spread across many directories, the list Claude chooses from can gro
 Which skills are in scope depends on where you start Claude:
 
 * **From a subdirectory such as `packages/api/`**: skills from that directory, every parent up to the repository root, and the user and enterprise levels
-* **From the repository root**: root skills, plus skills from every subdirectory Claude touches during the session, which can accumulate into the hundreds
-* **After adding a sibling with [`--add-dir`](#grant-access-across-packages-or-repositories)**: that sibling's skills load too. The `additionalDirectories` setting grants file access only and does not load skills
+* **From the repository root**: root skills, plus skills from subdirectories Claude touches during the session, which can accumulate into the hundreds
+* **After adding a sibling with [`--add-dir`](#grant-access-across-packages-or-repositories)**: that sibling's skills load too
 
 Names always load, but [when there are many, some skills lose their descriptions entirely](https://code.claude.com/docs/en/skills.md#skill-descriptions-are-cut-short), which can strip the keywords Claude uses to decide whether a skill applies. Keep descriptions short and lead with words a request would contain, like "writing or modifying tests in `packages/api/`".
 
