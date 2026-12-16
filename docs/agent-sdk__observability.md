@@ -234,7 +234,7 @@ const options = {
 
 After you attach end-user identity, these events become a per-user audit trail you can forward to a Security Information and Event Management (SIEM) platform:
 
-* `tool_decision` and `tool_result`: each tool call, whether it was allowed or denied, and its result
+* `tool_decision` and `tool_result`: allowed and denied tool calls and their results, apart from [some refused calls](https://code.claude.com/docs/en/monitoring-usage.md#tool-decision-event)
 * `mcp_server_connection`: MCP server connections and connection failures
 * `permission_mode_changed`: permission mode changes
 

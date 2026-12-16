@@ -144,13 +144,13 @@ With GitHub connected and an environment created, you're ready to submit tasks.
 
 **1. Select a repository and branch**
 
-From [claude.ai/code](https://claude.ai/code) or the Code tab in the Claude mobile app, click the repository selector below the input box and choose a repository for Claude to work in. You can add multiple repositories to work across them in one session.
+From [claude.ai/code](https://claude.ai/code) or the Code tab in the Claude mobile app, click the repository selector below the input box and choose a repository for Claude to work in. If the input box at claude.ai/code is in the middle of the window, open the folder menu, the first control under it, then the **Repositories** submenu. You can add multiple repositories to work across them in one session.
 
-At claude.ai/code, to start Claude from a feature branch instead of the default, change the branch in the control after the repository selector. To start without a repository at claude.ai/code, select **No repository** in the repository selector.
+At claude.ai/code, to start Claude from a feature branch instead of the default, change the branch in the control after the repository selector. To start without a repository at claude.ai/code, select the **No repository** or **Start from scratch** option in the repository selector.
 
 **2. Choose a permission mode**
 
-The [permission mode control](https://code.claude.com/docs/en/permission-modes.md#switch-permission-modes) shows the permission mode the session will run in:
+The [permission mode control](https://code.claude.com/docs/en/permission-modes.md#switch-permission-modes) shows the permission mode the session will run in. At claude.ai/code, select the **Permission mode** option in the input box's **+** menu, then choose a permission mode:
 
 * **Auto**: a classifier reviews Claude's actions instead of asking you. Appears unless your organization turns off [auto mode](https://code.claude.com/docs/en/permission-modes.md#eliminate-prompts-with-auto-mode). On claude.ai/code, if it's grayed out, select a model that supports auto mode
 * **Accept edits**: Claude can run most shell commands and make most file edits without asking you
@@ -193,7 +193,8 @@ When Claude finishes, review the changes, leave feedback on specific lines, and 
 
 After Claude pushes its changes to a branch, the **Changes** card in the panel beside the chat shows the lines added and removed across the session, for example `+42 -18`. Click those counts to open the diff view.
 
-* To show the panel when it's hidden, click **Activity panel** or **Show session rail** in the session's title bar. If you don't see either button, select **Show session rail** under **View options** in the bar's **⋯** menu.
+* To show the panel when it's hidden, click **Activity panel** or **Show session rail** in the session's title bar.
+  * If you don't see either button, open the title bar's **⋯** menu. Select **View options** or **More > View options**, then select **Show session rail**.
 * You can also [open **Changes** as a pane](https://code.claude.com/docs/en/desktop.md#arrange-your-workspace).
 
 The diff compares the session's changes against its base branch by default. To compare against a different branch, select **Compare against** and pick one. Against the base branch, the diff can [leave out changes that aren't pushed yet](https://code.claude.com/docs/en/claude-code-on-the-web.md#troubleshoot-a-missing-file-in-the-diff-view).

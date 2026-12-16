@@ -2123,6 +2123,7 @@ This links three custom-named variables into one AWS credential for re-signing:
 Each named variable must be a whole-value `mask` entry in [`sandbox.credentials.envVars`](#sandbox-credentials-envvars), without `extract` or `decode`, and can fill only one slot across all pairs. These rules also apply:
 
 * The proxy can re-sign requests on the hosts listed in the access key ID entry's `injectHosts`
+* For AWS STS and IAM, the proxy re-signs only `GetCallerIdentity` calls unless that `injectHosts` list has the host's exact name, such as `sts.us-east-1.amazonaws.com`. Other calls can return credentials the sandbox can't mask. Setting the list replaces the default, so keep the key's other hosts in it
 * When `sessionTokenVar` is set, the proxy sends the real token as `x-amz-security-token` on re-signed requests
 * Naming any of the conventional variables in a pair replaces the automatic pairing
 
@@ -2572,8 +2573,9 @@ This example turns off automatic compaction and routes API requests through a pr
 
 #### When Claude Code applies `env` values
 
-* From user settings, `--settings`, and managed settings: at startup, and again in the running session when a saved change alters the merged `env`.
-* From project and local settings: after you trust the workspace, or at startup in `-p` mode, which never shows the trust dialog, and again when a saved change alters the merged `env`.
+* From user settings and managed settings: at startup, and again in a running local session when a saved change alters the merged `env`.
+* From `--settings`: at startup.
+* From project and local settings: after you trust the workspace, or at startup in `-p` mode, which skips the trust dialog. A running [local session](https://code.claude.com/docs/en/glossary.md#cloud-session) reapplies the values when a saved change alters the merged `env`.
 * Variables Claude Code classifies as safe, such as model selection, timeouts and limits, and feature toggles: at startup from every settings file, apart from the [variables project and local settings can't set](#variables-claude-code-ignores-in-env).
 * After you [move the session with `/cd`](https://code.claude.com/docs/en/permissions#move-the-session-to-another-directory) on v2.1.246 or later: the new directory's project and local `env` values, on top of the previous directory's.
 
@@ -3186,7 +3188,7 @@ Underline misspelled words in the prompt input as you type, using a spell checke
 
 ### `spinnerTipsEnabled`
 
-While Claude works, the spinner line rotates through short tips about Claude Code features, such as "Use Plan Mode to prepare for a complex request before making changes. Press Shift+Tab twice to enable." Set this key to `false` to hide them. Appears in `/config` as **Show tips**.
+While Claude works, the spinner line rotates through short tips about Claude Code features, such as "Use Plan Mode to prepare for a complex request before making changes." Set this key to `false` to hide them. Appears in `/config` as **Show tips**.
 
 * **Scope**: [`Any file`](#scopes)
 * **Type**: Boolean
@@ -3794,7 +3796,7 @@ The reach depends on which file carries the key:
 
 * **In managed settings**: Claude Code disables every configured hook, including managed ones, and keeps running the hooks the [Agent SDK](https://code.claude.com/docs/en/agent-sdk/overview.md) registers in process
 * **In the Agent SDK's `managedSettings` option**: on a machine where an administrator deploys managed settings, Claude Code ignores this key unless the administrator [lets an embedding host add policy](https://code.claude.com/docs/en/managed-settings.md#let-an-embedding-host-add-policy). Where the key takes effect, user, project, local, and plugin hooks stop, as do any in the SDK's `settings` option. An administrator's managed hooks, [force-enabled](#enabledplugins) plugins' hooks, and your [SDK hook callbacks](https://code.claude.com/docs/en/agent-sdk/hooks.md) keep running. Requires Claude Code v2.1.309 or later.
-* **In any other settings file**: Claude Code disables user, project, local, and plugin hooks; managed hooks, Agent SDK hooks, and hooks from plugins force-enabled in managed [`enabledPlugins`](#enabledplugins) keep running
+* **In any other settings file**: Claude Code disables project and local hooks, and in most cases user and plugin hooks. Managed hooks, Agent SDK hooks, and hooks from plugins force-enabled in managed [`enabledPlugins`](#enabledplugins) keep running.
 
 The key also stops [mods](https://code.claude.com/docs/en/plugins/mods/overview.md), which are plugins whose code registers hooks:
 
@@ -3999,7 +4001,7 @@ This example lists `legacy-context` to Claude by name only and hides `deploy` fr
 }
 ```
 
-Overrides don't apply to plugin skills, which you manage through `/plugin`.
+Overrides don't apply to skills from plugins installed from a marketplace, which you manage through `/plugin`.
 
 In managed settings and files passed with `--settings`, a key on a bundled skill's alias, such as `checkup` for `/doctor`, also applies to the skill; see [how alias keys combine with keys on the skill's own name](https://code.claude.com/docs/en/skills.md#override-skill-visibility-from-settings).
 
@@ -4009,7 +4011,7 @@ Turn off the download of the [skills enabled for your claude.ai account](https:/
 
 * **Scope**: [`User, local, or managed`](#scopes), and files passed with `--settings`.
 * **Type**: Boolean
-  * `false`: Claude Code stops downloading synced skills and stops loading the ones already in `~/.claude/skills/synced/`. In user or managed settings, it also moves them to `~/.claude/skills/.trash/`
+  * `false`: Claude Code stops downloading synced skills and can move the ones already downloaded to a [`.trash/` folder](https://code.claude.com/docs/en/claude-directory#cleaned-up-automatically)
   * `true`: the same as unset
 * **Default**: unset, so sessions signed in with your claude.ai account sync your skills
 
@@ -4201,7 +4203,7 @@ Some source types carry rules beyond the table:
   * Any other form without a scheme: no host, so no `strictKnownMarketplaces` `hostPattern` entry matches it. For a `blockedMarketplaces` `hostPattern`, Claude Code takes a host from a wider set of forms, so a blocklist entry can still match such a form. Before v2.1.234, a `strictKnownMarketplaces` `hostPattern` also matched some forms that git doesn't treat as SSH addresses.
 
   `file` and `directory` sources have no host and never match a `hostPattern` entry.
-* **`pathPattern`**: use it to allow filesystem marketplaces alongside `hostPattern` entries for network sources. `".*"` allows every local path; a narrower pattern such as `"^/opt/approved/"` restricts to a directory.
+* **`pathPattern`**: use it to allow filesystem marketplaces alongside `hostPattern` entries for network sources. A pattern such as `"^/opt/approved/"` matches paths that start with `/opt/approved/`.
 * **`skills-dir`**: any allowlist, even an empty one, stops Claude Code loading [`@skills-dir` plugins](https://code.claude.com/docs/en/plugins/loading#plugins-shared-through-a-repository) from both `~/.claude/skills/` and a project's `.claude/skills/`. To keep loading them, add the `{ "source": "skills-dir" }` entry and leave [`strictPluginOnlyCustomization`](#strictpluginonlycustomization) unset. The entry has no meaning outside this key and `blockedMarketplaces`.
 
 #### Owner wildcards
@@ -4920,7 +4922,7 @@ Choose where Claude Code shows [agent team](https://code.claude.com/docs/en/agen
 * **Type**: string, one of:
   * `"in-process"`: teammates run inside your main terminal pane
   * `"auto"`: split panes when you're running inside tmux, or inside iTerm2 with `it2` on your `PATH` or tmux installed; in-process otherwise
-  * `"tmux"`: split panes using tmux or iTerm2, detected from your terminal
+  * `"tmux"`: on macOS, Linux, or WSL, split panes using tmux or iTerm2, detected from your terminal
   * `"iterm2"`: iTerm2 native split panes through the `it2` CLI
 * **Default**: `"in-process"`
 * **Per-session overrides**: `--teammate-mode` takes precedence over this key for one session

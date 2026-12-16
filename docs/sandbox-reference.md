@@ -162,7 +162,7 @@ With [auto-allow](https://code.claude.com/docs/en/sandbox-setup.md#auto-allow-mo
 * Commands that match a [Bash deny rule](https://code.claude.com/docs/en/permissions.md#bash-rule-limits), or an [ask rule](https://code.claude.com/docs/en/permissions.md#how-permissions-interact-with-sandboxing) such as `Bash(git push *)`
 * Some commands that name a path under a [`Read` or `Edit` deny rule](https://code.claude.com/docs/en/permissions#read-and-edit), even one in the [`allowRead` list](https://code.claude.com/docs/en/settings-reference#sandbox-filesystem-allowread). Requires Claude Code v2.1.345 or later
 * A top-level `rm` or `rmdir` command on a recognized [critical path](https://code.claude.com/docs/en/permission-modes.md#which-paths-are-critical)
-* Monitor and PowerShell commands, because auto-allow covers only the Bash tool
+* PowerShell commands and some Monitor commands
 * Commands in [plan mode](https://code.claude.com/docs/en/permission-modes.md#analyze-before-you-edit-with-plan-mode) or [auto mode](https://code.claude.com/docs/en/permission-modes.md#eliminate-prompts-with-auto-mode)
 * Commands that set a variable first, such as `FOO=bar npm test`
 

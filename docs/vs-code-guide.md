@@ -306,11 +306,15 @@ When the **Active** filter is on and you check other entries in the **Filter by 
 After you reload the window or restart VS Code, whether a conversation reopens depends on where you had it:
 
 * **In an editor tab**: the conversation comes back with its tab
-* **In the sidebar**: the conversation comes back if you or Claude wrote in it within the last 10 minutes. Otherwise, [resume it](#resume-past-conversations)
+* **In the sidebar**: the conversation comes back if you sent a message or Claude finished responding within the last 10 minutes. To reopen it yourself, [resume it](#resume-past-conversations)
 
-If the reload interrupted Claude within the last hour, Claude continues the interrupted step by default, unless another Claude Code process has the session open. To have Claude wait for you after a reload, uncheck the [`continueAfterReload` setting](https://code.claude.com/docs/en/vs-code-settings#extension-settings). [Variables](https://code.claude.com/docs/en/env-vars.md#variables) that start with `CLAUDE_CODE_RESUME_` have no effect in the chat panel when you set them in VS Code's environment or the [`environmentVariables` setting](https://code.claude.com/docs/en/vs-code-settings#startup-settings).
+If the reload interrupted Claude within the last hour, Claude continues the interrupted step by default. Claude waits for you in some cases, such as when another Claude Code process has the session open. To have Claude wait for you after a reload, uncheck the [`continueAfterReload` setting](https://code.claude.com/docs/en/vs-code-settings#extension-settings).
 
 If you see a notice that [plan mode](#review-a-plan) is now off, Claude didn't continue. To keep planning, [switch the permission mode](#switch-permission-modes) to **Plan** before you send your next message.
+
+> [!NOTE]
+>
+> [Variables](https://code.claude.com/docs/en/env-vars.md#variables) that start with `CLAUDE_CODE_RESUME_` have no effect in the chat panel when you set them in VS Code's environment or the [`environmentVariables` setting](https://code.claude.com/docs/en/vs-code-settings#startup-settings).
 
 ## Connect MCP servers, plugins, and Chrome
 

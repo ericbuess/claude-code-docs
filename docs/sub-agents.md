@@ -340,7 +340,7 @@ Claude Code skips a file in a project, user, or managed `agents` directory, or i
 
 To see the debug log, run Claude Code with `--debug`.
 
-A [plugin subagent](https://code.claude.com/docs/en/plugins/components.md#agents) whose frontmatter has no `name` or doesn't parse still loads, under its filename.
+A [plugin subagent](https://code.claude.com/docs/en/plugins/components.md#agents) whose frontmatter has no `name` or doesn't parse can still load, under its filename.
 
 ##### Check an `agents` directory before a session
 
@@ -568,7 +568,7 @@ Use the `mcpServers` field to give a subagent access to [MCP](https://code.claud
 > * As a subagent, spawned through the Agent tool or an @-mention
 > * As the main session, launched with [`--agent`](#invoke-subagents-explicitly) or the `agent` setting
 >
-> When the agent is the main session, inline server definitions connect at startup alongside servers from [`.mcp.json`](https://code.claude.com/docs/en/mcp) and settings files, under the same [trust rule for the agent file's folder](#inline-server-trust). In `/mcp`, a remote (HTTP or SSE) server you've used before can show the [`cached` status](https://code.claude.com/docs/en/mcp#managing-your-servers) instead; Claude Code connects it when Claude first calls one of its tools.
+> When the agent is the main session, inline server definitions connect at startup alongside servers from [`.mcp.json`](https://code.claude.com/docs/en/mcp) and settings files, under the same [trust rule for the agent file's folder](#inline-server-trust). In `/mcp`, a remote (HTTP or SSE) server you've used before can show the [`cached` status](https://code.claude.com/docs/en/mcp#managing-your-servers) instead.
 
 Each entry in the list is either an inline server definition or a string referencing an MCP server already configured in your session:
 
@@ -1170,13 +1170,13 @@ Resumed subagents retain their full conversation history, including all previous
 
 Claude uses the `SendMessage` tool with the agent's ID or name as the `to` field to resume it. `SendMessage` doesn't require [agent teams](https://code.claude.com/docs/en/agent-teams.md) to be enabled. Only structured team-protocol messages such as `shutdown_request` and `plan_approval_response` require them.
 
-To resume a subagent, ask Claude to continue the previous work:
+To continue a subagent's work after it completes, ask Claude to resume it:
 
 ```text wrap theme={null}
 Use the code-reviewer subagent to review the authentication module
 [Agent completes]
 
-Continue that code review and now analyze the authorization logic
+Resume that subagent and have it analyze the authorization logic
 [Claude resumes the subagent with full context from previous conversation]
 ```
 

@@ -83,12 +83,12 @@ Here is how those parts connect, from you through the conversation to the thread
 
 ## Create a project
 
-You create and use projects at [claude.ai/code](https://claude.ai/code), in the Code tab of the desktop app, or in the Claude mobile app for [iOS](https://apps.apple.com/us/app/claude-by-anthropic/id6473753684) and [Android](https://play.google.com/store/apps/details?id=com.anthropic.claude). In the browser and the desktop app there are two ways to start a project:
+You create and use projects at [claude.ai/code](https://claude.ai/code), in the Code tab of the desktop app, or in the Claude mobile app for [iOS](https://apps.apple.com/us/app/claude-by-anthropic/id6473753684) and [Android](https://play.google.com/store/apps/details?id=com.anthropic.claude). In the browser and the desktop app, you can start a project in these ways:
 
 * **From scratch**, when you know the stream of work you want Claude to run: open the **New project** dialog and name it. [Start a new project from scratch](#start-a-new-project-from-scratch) walks through the dialog.
 * **From a cloud session that's already doing the work**: on a Pro, Max, or Ultra plan, open that session's sidebar menu and choose **Continue in project**, then **Continue as new project**. Claude proposes the project's setup from what the session was doing. See [Start from an existing cloud session](#start-from-an-existing-cloud-session).
 
-Either way, [check the prerequisites](#check-the-prerequisites) first.
+[Check the prerequisites](#check-the-prerequisites) first.
 
 ### Prerequisites
 
@@ -282,9 +282,9 @@ Claude saves preferences like these to [project memory](#give-a-project-standing
 
 ### Unblock a thread waiting on approval
 
-When a thread needs your approval, the prompt is inside that thread and the thread waits until you answer it there. If you tell Claude in the project conversation to proceed, the thread keeps waiting.
+When a thread needs your approval, the prompt is inside that thread and the thread waits until you answer it. If you tell Claude in the project conversation to proceed, the thread keeps waiting.
 
-Threads run in [auto mode](https://code.claude.com/docs/en/permission-modes.md#eliminate-prompts-with-auto-mode) when it's available, so most tool calls run without asking you. Cloud threads don't read [permission rules](https://code.claude.com/docs/en/permissions.md) from a repository's `.claude/settings.json`, so you rely on auto mode and on the approvals you give inside each thread.
+Threads run in [auto mode](https://code.claude.com/docs/en/permission-modes.md#eliminate-prompts-with-auto-mode) when it's available, so most tool calls run without asking you. Cloud threads don't read [permission rules](https://code.claude.com/docs/en/permissions.md) from a repository's `.claude/settings.json`, so you rely on auto mode and on the approvals you give.
 
 ### Run a thread on your own computer
 

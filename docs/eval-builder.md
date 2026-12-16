@@ -90,7 +90,7 @@ Noise       4.1 comments per review of a healthy PR, 0.3 of them important
 These lines show how well `/code-review` did:
 
 * **Recall**: how many of the known bugs `/code-review` caught. Each bug is one finding, and a pull request can have more than one. A bug counts as caught when more than half of its pull request's reviews give it a severity of important.
-* **Noise**: how many comments `/code-review` makes, on average, when it reviews a healthy pull request. Comments that you label as real bugs don't count.
+* **Noise**: how many comments `/code-review` makes, on average, when it reviews a healthy pull request. The count includes [nits and pre-existing bugs that a review can hide](https://code.claude.com/docs/en/code-review-local.md#show-nits-and-pre-existing-bugs). Comments that you label as real bugs don't count.
 
 > [!NOTE]
 >

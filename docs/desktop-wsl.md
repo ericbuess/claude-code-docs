@@ -28,7 +28,10 @@ Use a WSL session when your repository lives inside the distribution's filesyste
 
 **1. Pick a distribution**
 
-Start a new session in the Code tab and open the [environment selector](https://code.claude.com/docs/en/desktop.md#start-a-session) under the prompt box, or above it in the [earlier layout](https://code.claude.com/docs/en/desktop.md#check-which-layout-you-have). Your installed WSL 2 distributions appear under **WSL**. Pick one.
+Start a new session in the Code tab, then pick one of your installed WSL 2 distributions. Where you find them depends on where the prompt box is on your screen:
+
+* **In the middle of the window**: open the **Runs on** menu, the second control under the box, then the **Other machines** submenu
+* **Anywhere else**: open the [environment selector](https://code.claude.com/docs/en/desktop.md#start-a-session) under the prompt box, or above it in the [earlier layout](https://code.claude.com/docs/en/desktop.md#check-which-layout-you-have), and look under **WSL**
 
 **2. Choose a folder**
 
@@ -55,8 +58,8 @@ If a Desktop feature is unavailable or limited in a WSL session, check whether i
 
 You can't turn on the integrated terminal or connectors for a WSL session in settings:
 
-* **Claude account**: the two features are rolling out separately. Select **Help > Check for Updates…**, and if a feature is still missing after you update, there's nothing to do.
-* **[Third-party provider](https://code.claude.com/docs/en/third-party-integrations.md)**: before Claude Desktop v7.37095.0, the **Connectors** entry in the **+** menu is grayed out in WSL sessions, and from that version on you can use it. If [your version](https://code.claude.com/docs/en/desktop.md#check-your-version) is earlier, select **Help > Check for Updates…**, or ask your administrator to update Desktop if you don't see that item. The terminal stays unavailable after you update.
+* **Claude account**: the two features are rolling out separately. Select **Help > Check for Updates…**. For a Microsoft Store install, update in the Store. If a feature is still missing after you update, there's nothing to do.
+* **[Third-party provider](https://code.claude.com/docs/en/third-party-integrations.md)**: before Claude Desktop v7.37095.0, the **Connectors** entry in the **+** menu is grayed out in WSL sessions, and from that version on you can use it. If [your version](https://code.claude.com/docs/en/desktop.md#check-your-version) is earlier, select **Help > Check for Updates…**, or ask your administrator to update Desktop if you don't see that item. For a Microsoft Store install, update in the Store.
 
 ## Managed devices
 

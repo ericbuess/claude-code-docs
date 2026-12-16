@@ -48,14 +48,14 @@ For [scheduled recurring work](https://code.claude.com/docs/en/desktop-scheduled
 
 ## Start a session
 
-Before you send your first message, choose the environment, project folder, permission mode, and model in the row under the prompt box:
+Before you send your first message, choose the environment, project folder, and model in the row under the prompt box, and choose a permission mode:
 
 * **Environment**: use the environment selector, the first control in the row, to choose where Claude runs. See [environment configuration](#environment-configuration).
   * If a new session shows no environment under the prompt box, follow the [earlier layout's steps](#check-which-layout-you-have).
 * **Project folder**: click the project folder control, next to the environment selector, to choose the folder Claude works in.
   * **Cloud session**: select [repositories](#run-long-running-tasks-in-the-cloud) instead of a folder
-  * **[Saved local or SSH environment](#create-a-saved-environment)**: the environment already holds its folders, so the row shows no project folder control. To change the folders, [edit the environment](#use-edit-or-remove-a-saved-environment).
-* **Permission mode**: use the [mode selector](#choose-a-permission-mode) to choose how much autonomy Claude has. You can change the permission mode during the session.
+  * **[Saved local or SSH environment](#create-a-saved-environment)**: the environment already has its folders. To change the folders, [edit the environment](#use-edit-or-remove-a-saved-environment).
+* **Permission mode**: use the [mode selector](#choose-a-permission-mode) in the row, or the **Permission mode** option in the prompt box's **+** menu, to choose how much autonomy Claude has. You can change the permission mode during the session.
 * **Model**: pick a [model](https://code.claude.com/docs/en/model-config.md#available-models) from the model picker toward the right end of the row. You can change the model during the session.
 
 Type your task and press **Enter** to start.
@@ -100,9 +100,16 @@ To give Claude a file, @mention it or attach it in the prompt box:
 
 ### Choose a permission mode
 
-Permission modes control whether Claude asks before editing files, running commands, or both. Switch permission modes from the mode selector in the row under the prompt box. To approve each change yourself, switch to Manual.
+Permission modes control whether Claude asks before editing files, running commands, or both. To approve changes yourself, switch to Manual.
 
-To set a default permission mode for new local sessions, add `permissions.defaultMode` to your [settings file](https://code.claude.com/docs/en/settings.md#where-settings-live). A mode you pick in a local session is remembered per folder and outranks a `defaultMode` in the project's `.claude/` settings. A new local session can still start in a `defaultMode` from `~/.claude/settings.json` or managed settings, so check the selector before your first message. If you pick Plan, it applies to this session only.
+You can switch permission modes from whichever of these controls you see:
+
+* The mode selector in the row under the prompt box
+* The **Permission mode** option in the prompt box's **+** menu
+
+To set a default permission mode for new local sessions, add `permissions.defaultMode` to your [settings file](https://code.claude.com/docs/en/settings.md#where-settings-live).
+
+A mode you pick in a local session is remembered per folder and outranks a `defaultMode` in the project's `.claude/` settings. A new local session can still start in a `defaultMode` from `~/.claude/settings.json` or managed settings, so check the permission mode before your first message. If you pick Plan, it applies to this session only.
 
 | Mode | Settings key | Behavior |
 | - | - | - |
@@ -134,7 +141,7 @@ In Enterprise deployments that route Desktop to Google Cloud's Agent Platform, a
 
 Claude can start a dev server and open it in the Browser pane to verify its changes. This works for frontend web apps as well as backend servers: Claude can test API endpoints, view server logs, and iterate on issues it finds. You can ask Claude to preview at any time.
 
-In a local session, click an HTML, PDF, or video path in the chat to open it in the Browser pane. In an SSH or WSL session, you can [preview an HTML file](#preview-html-files-in-ssh-and-wsl-sessions).
+In a local session, click a link to an HTML, PDF, or video file in Claude's reply to open it in the Browser pane. In an SSH or WSL session, you can [preview an HTML file](#preview-html-files-in-ssh-and-wsl-sessions).
 
 > [!NOTE]
 >
@@ -155,7 +162,7 @@ To clear the Browser's saved data, select **Clear browsing data** in the Browser
 
 #### Preview HTML files in SSH and WSL sessions
 
-In an [SSH](#ssh-sessions) or [WSL](https://code.claude.com/docs/en/desktop-wsl.md) session, click an HTML file's path in the chat to preview the file in the Browser pane. If charts or tables in the preview stay empty, the notice above it tells you why:
+In an [SSH](#ssh-sessions) or [WSL](https://code.claude.com/docs/en/desktop-wsl.md) session, click a link to an HTML file in Claude's reply to preview the file in the Browser pane. If charts or tables in the preview stay empty, the notice above it tells you why:
 
 * **The notice says that scripts don't run**: before Claude Desktop v4.23118.0, these previews didn't run scripts, so update Desktop and open the file again. If Desktop is up to date and the notice stays, restart Desktop. If it still stays, scripts may be [off for your organization](#turn-off-scripts-in-ssh-and-wsl-previews-for-your-organization), so ask your administrator.
 * **The notice says nothing about scripts**: for example, `Parts may be missing here`. Scripts written in the file run, but a chart that loads its library from the web stays empty. If the notice has an **Export** button, select it and open the saved file in your browser, where content from the web loads.
@@ -282,15 +289,15 @@ The Code tab is built around panes you can arrange in any layout: chat, diff, br
 To open another pane, hover over the icons at the top of the session to see each button's name, such as **Terminal** or **Show side panel**. Then follow the steps for the buttons you have:
 
 * **Show side panel** or **Hide side panel**: show the panel if it's hidden, then pick a pane from the panel's list or **+** menu.
-* **Terminal**, **Changes** for the diff view, **Browser**, and **Files**: click the pane's button. If the pane has no button, select it from **View options** in the **⋯** menu after the session title.
+* **Terminal**, **Changes** for the diff view, **Browser**, and **Files**: click the pane's button. If you don't see the button, select the pane from **View options** or **More > View options** in the **⋯** menu after the session title.
 
-To open **Background tasks** or **Plan** once the session has something to show in it, select it from the side panel or from **View options**.
+To open **Background tasks** or **Plan** once the session has something to show in it, select it from the side panel or from **View options** or **More > View options**.
 
 To work across screens, pop a pane such as the diff or terminal out into its own window, and dock it back when you're done. Claude keeps working in the main window.
 
 > [!NOTE]
 >
-> The pane layout, terminal, file editor, and view modes in this section require Claude Desktop v1.2581.0 or later. Open **Claude > Check for Updates…** on macOS or **Help > Check for Updates…** on Windows to update.
+> The pane layout, terminal, file editor, and view modes in this section require Claude Desktop v1.2581.0 or later. Open **Claude > Check for Updates…** on macOS or **Help > Check for Updates…** on Windows to update. For a Microsoft Store install, update in the Store.
 
 ### See session details
 
@@ -308,7 +315,7 @@ If the panel disappears when a mod's [backdrop](https://code.claude.com/docs/en/
 
 To keep the Terminal, Browser, [iOS Simulator](https://code.claude.com/docs/en/desktop-ios-simulator.md), or a [side chat](#ask-a-side-question-without-derailing-the-session) in view at a small size, click **Minimize** in the pane's header. The button requires Claude Desktop v4.0.0 or later. With a [third-party provider](https://code.claude.com/docs/en/third-party-integrations.md) it requires v5.11492.0 or later, so [check your version](#check-your-version). The Browser pane has the button only in local sessions.
 
-The minimized pane sits in the [session details panel](#see-session-details) while that panel is on screen, and floats in a corner of the chat otherwise:
+The minimized pane appears in the [session details panel](#see-session-details) or floats in a corner of the chat:
 
 * **In the panel**: the minimized pane sits below the panel's cards, where you can't move or resize it. To float it over the chat instead, [hide the panel](#hide-or-show-the-session-details-panel).
 * **In a corner of the chat**: hover over the minimized pane to show its header. Drag the header to move it to another corner. To resize it, drag the corner of the minimized pane nearest the center of the chat.
@@ -935,9 +942,18 @@ The environment you pick when [starting a session](#start-a-session) determines 
 
 A saved environment is an entry in the [environment selector](#start-a-session) that records where Claude runs, so you can start later sessions there. A local or SSH environment also holds the folders Claude works in. Saved local and SSH environments are part of the [current layout](#check-which-layout-you-have), so if you don't see them, check which layout you have and how to get the current one.
 
+If the prompt box is in the middle of the window and you haven't started a session yet, start one in any folder first so the **Environments** submenu appears.
+
 **1. Open the New environment dialog**
 
-Open the environment selector under the prompt box and select **New environment** at the bottom of its menu.
+How you open the dialog depends on where the prompt box is on your screen:
+
+* **In the middle of the window**, use the controls under the box:
+  1. Open the **Runs on** menu, the second control.
+  2. If the **Cloud** option is selected in the **Runs on** list, select the **Local** option so the dialog opens with tabs.
+  3. Open the folder menu, the first control.
+  4. In the **Environments** submenu, select the **New environment** option.
+* **Anywhere else**: open the environment selector and select **New environment** at the bottom of its menu
 
 **2. Choose where Claude runs**
 
@@ -953,7 +969,9 @@ If the environment selector lists local or SSH environments you didn't create, D
 
 #### Use, edit, or remove a saved environment
 
-Find the environment's entry in the [environment selector](#start-a-session):
+Saved environments are listed in the [environment selector](#start-a-session). If the prompt box is in the middle of the window, open the folder menu, the first control under the box, then the **Environments** submenu.
+
+Find the environment's entry, then use, edit, or remove it:
 
 * **Start a session**: select the entry.
 * **Edit or delete**: hover over the entry and click the gear icon. To delete a local or SSH environment, click **Delete environment** in **Edit environment**.
@@ -984,8 +1002,8 @@ Add the variables to a saved local environment and start your sessions from it. 
 
 **1. Open a local environment's form**
 
-* **To create a saved local environment**: select [**New environment**](#create-a-saved-environment) at the bottom of the environment selector's menu, then the **Local** tab
-* **To change one you already have**: in the environment selector, hover over a saved environment under **Local** and click the gear icon to open [**Edit environment**](#use-edit-or-remove-a-saved-environment)
+* **To create a saved local environment**: select [**New environment**](#create-a-saved-environment), then the **Local** tab
+* **To change one you already have**: find it in the [environment selector](#start-a-session). If the prompt box is in the middle of the window, open the folder menu, the first control under the box, then the **Environments** submenu. Hover over the environment and click the gear icon to open [**Edit environment**](#use-edit-or-remove-a-saved-environment)
 
 **2. Enter the variables**
 
@@ -1067,9 +1085,9 @@ New sessions default to the first SSH connection if one is configured. If you tr
 
 Cloud sessions continue in the background even if you close the app. Usage counts toward your [subscription plan limits](https://code.claude.com/docs/en/costs.md) with no separate compute charges.
 
-To add, edit, or [archive](https://code.claude.com/docs/en/cloud-environments.md#archive-an-environment) a cloud environment, open the [environment selector](#start-a-session):
+To add, edit, or [archive](https://code.claude.com/docs/en/cloud-environments.md#archive-an-environment) a cloud environment, open the [environment selector](#use-edit-or-remove-a-saved-environment):
 
-* **Add an environment**: select **New environment** at the bottom of the selector's menu, then the **Cloud** tab of the [**New environment** dialog](#create-a-saved-environment)
+* **Add an environment**: open the [**New environment** dialog](#create-a-saved-environment), then select the **Cloud** tab if the dialog has tabs
 * **Edit or archive one of your own environments**: hover over it and click the gear icon
 
 See [Configure cloud environments](https://code.claude.com/docs/en/cloud-environments.md) for details on configuring network access and environment variables.
@@ -1415,7 +1433,7 @@ This table shows the desktop app equivalent for common CLI flags.
 | - | - |
 | `--model sonnet` | Model picker in the row under the prompt box |
 | `--resume`, `--continue` | Click a session in the sidebar, or type `/resume` in the prompt box to pick up a session you started from the CLI |
-| `--permission-mode` | Mode selector in the row under the prompt box |
+| `--permission-mode` | [Mode selector](#choose-a-permission-mode) |
 | `--dangerously-skip-permissions` | Bypass permissions mode. On Pro, Max, and Ultra plans, enable "Allow bypass permissions mode" in **Settings > Code** or **Settings > Claude Code**; on Team and Enterprise plans, organization policy controls it |
 | `--add-dir` | [Add folders to a session](#add-folders-to-a-session) in local and SSH sessions, or select [several repositories](#run-long-running-tasks-in-the-cloud) in a cloud session |
 | `--agent` | In a new local session, type `@` and select a [user-level subagent](https://code.claude.com/docs/en/sub-agents.md#choose-the-subagent-scope) to run the whole session with that subagent's system prompt and tool restrictions. The session runs on the model in the model picker. |
@@ -1498,7 +1516,7 @@ To get new versions sooner on Claude Desktop v4.29.0 or later, set **Release cha
 
 To see which version of Claude Code a session runs, type `/status` in a local session in the **Code** tab and read the **Claude Code** row, which shows a version such as `2.1.286`.
 
-To get a newer version for local sessions, open **Claude > Check for Updates…** on macOS or **Help > Check for Updates…** on Windows, then start a new session.
+To get a newer version for local sessions, open **Claude > Check for Updates…** on macOS or **Help > Check for Updates…** on Windows, then start a new session. For a Microsoft Store install, update in the Store first.
 
 In a local session, the **Code** tab runs its own copy of Claude Code, which has its own version number. The desktop app downloads and updates that copy, so it can differ from the `claude` command in your terminal, and updating one doesn't update the other.
 
@@ -1506,8 +1524,7 @@ In a local session, the **Code** tab runs its own copy of Claude Code, which has
 
 If a new session shows the [environment](#start-a-session) above the prompt box instead of under it, you have the earlier layout:
 
-* **[Desktop older than v2.37337.0](#check-your-version)**: update to get the current layout. Select **Claude > Check for Updates…** on macOS or **Help > Check for Updates…** on Windows.
-* **[Third-party provider](https://code.claude.com/docs/en/third-party-integrations.md) with sessions on your computer**: the current layout requires Claude Desktop v3.1623.0 or later, so [check your version](#check-your-version). To update, select **Claude > Check for Updates…** on macOS or **Help > Check for Updates…** on Windows. If your organization [turns off auto-updates](#device-management-policies), **Check for Updates…** is hidden, so ask your administrator for v3.1623.0 or later.
+* **[Third-party provider](https://code.claude.com/docs/en/third-party-integrations.md) with sessions on your computer**: the current layout requires Claude Desktop v3.1623.0 or later, so [check your version](#check-your-version). To update, select **Claude > Check for Updates…** on macOS or **Help > Check for Updates…** on Windows. For a Microsoft Store install, update in the Store. If your organization [turns off auto-updates](#device-management-policies), **Check for Updates…** is hidden, so ask your administrator for v3.1623.0 or later.
 * **Third-party provider with sessions on your organization's infrastructure**: the current layout requires Claude Desktop v4.29.0 or later, so [check your version](#check-your-version). If you're on an older version, ask your administrator for v4.29.0 or later. If you don't know where your sessions run, ask your administrator.
 
 In the earlier layout, choose the environment and any project folder or repository above the prompt box, and the permission mode and model in the row under it. The earlier layout lacks the [session details panel](#see-session-details) and [saved local and SSH environments](#create-a-saved-environment).
@@ -1530,7 +1547,7 @@ If the app opens but shows a blank or unresponsive screen:
 1. Restart the app.
 2. Check for updates, then restart when the update is ready:
    * **macOS**: select **Claude > Check for Updates…** in the menu bar
-   * **Windows**: press the **Alt** key and select **Help > Check for Updates…** in the menu
+   * **Windows**: press the **Alt** key and select **Help > Check for Updates…** in the menu, or update through the Microsoft Store if you installed the app from there
    * **Linux**: [update with apt](https://code.claude.com/docs/en/desktop-linux.md#update)
 3. On a managed network, confirm your firewall allows the CDN hosts in [network access requirements](#network-access-requirements).
 4. On Windows, check Event Viewer for crash logs under **Windows Logs → Application**.

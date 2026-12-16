@@ -413,12 +413,12 @@ Pick a scheduling option based on where you want the task to run:
 
 ### Ask Claude about its capabilities
 
-Claude can answer questions about its own features and limitations. It looks up the answers in the current Claude Code documentation, so they aren't limited to the version you're running.
+Claude can answer questions about its own features and limitations. To get an answer from the current documentation, ask it to check the Claude Code docs.
 
 #### Example questions
 
 ```text wrap theme={null}
-can Claude Code create pull requests?
+check the Claude Code docs: can Claude Code create pull requests?
 ```
 
 ```text wrap theme={null}
@@ -443,7 +443,7 @@ what are the limitations of Claude Code?
 
 > [!NOTE]
 >
-> Claude provides documentation-based answers to these questions. For hands-on demonstrations, run `/powerup` for interactive lessons with animated demos, or refer to the specific workflow sections above.
+> Run `/powerup` in the terminal for interactive lessons with animated demos.
 
 > [!TIP]
 >

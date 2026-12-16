@@ -321,7 +321,7 @@ A plugin agent's frontmatter follows these rules:
 * **Supported fields**: `name`, `description`, `model`, `effort`, `maxTurns`, `autoCompactWindow`, `tools`, `disallowedTools`, `skills`, `memory`, `background`, `omitClaudeMd`, `isolation`, `color`, and the `cacheTtl` key of `experimental`. The only valid `isolation` value is `"worktree"`. See [supported frontmatter fields](https://code.claude.com/docs/en/sub-agents.md#supported-frontmatter-fields) for what each one does
 * **Ignored fields**: `permissionMode`, `hooks`, `mcpServers`, and `initialPrompt`. An agent file can't add hooks or MCP servers on its own, so add those as plugin [hooks](#hooks) and [MCP servers](#mcp-servers) instead
 * **A `name` longer than 256 characters**: Claude Code ignores it and names the agent after its file, as it does when the field is missing
-* **Frontmatter that doesn't parse**: the agent still loads with every field ignored. It's named after the file, and its description reads `Agent from my-plugin plugin`. Run [`claude plugin validate`](https://code.claude.com/docs/en/plugins/cli-reference#plugin-validate) in your shell to find these files
+* **Frontmatter that doesn't parse**: the agent can still load, with every field ignored. It's then named after the file, and its description reads `Agent from my-plugin plugin`. Run [`claude plugin validate`](https://code.claude.com/docs/en/plugins/cli-reference#plugin-validate) in your shell to find these files
 
 For what each field does and the precedence rules, see [Subagents](https://code.claude.com/docs/en/sub-agents.md#supported-frontmatter-fields).
 
@@ -625,7 +625,7 @@ You don't know where your plugin will be installed, so refer to its files and da
 
 * **`${CLAUDE_PLUGIN_ROOT}`**: the plugin's install directory. Each version has its own [cache directory](https://code.claude.com/docs/en/plugins/loading.md#find-plugins-on-disk), so the path changes when the plugin updates. Don't write state there
 * **`${CLAUDE_PLUGIN_DATA}`**: a directory that survives updates, for `node_modules`, virtual environments, and caches. It resolves to `~/.claude/plugins/data/<id>/` and is created when first referenced
-* **`${CLAUDE_PROJECT_DIR}`**: the project root, the same value hooks receive
+* **`${CLAUDE_PROJECT_DIR}`**: usually the directory the session started in
 
 In the data directory path, `<id>` is the plugin identifier with every character other than letters, digits, `_`, and `-` replaced by `-`, so `my-plugin@my-marketplace` becomes `my-plugin-my-marketplace`.
 
