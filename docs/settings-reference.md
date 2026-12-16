@@ -2869,7 +2869,7 @@ Set the key to `true` to record them in every permission mode. Requires Claude C
 
 ### `companyAnnouncements`
 
-Show your organization's announcements to users at startup. When you list more than one, Claude Code picks one at random for each session; on a person's very first launch it shows the first entry.
+Show your organization's announcements to users at startup. If you list more than one, users can see a different entry, picked at random, at each launch after their first.
 
 * **Scope**: [`Any file`](#scopes)
 * **Type**: array of strings
@@ -6539,7 +6539,7 @@ Through v2.1.233, you set this key to the model for [agent team](https://code.cl
 
 * [Configure permissions](https://code.claude.com/docs/en/permissions.md): rule syntax, permission modes, and workspace trust
 * [Environment variables](https://code.claude.com/docs/en/env-vars.md): variables that control Claude Code
-* [Tools available to Claude](https://code.claude.com/docs/en/tools-reference.md): the built-in tools and which need approval
+* [Tools available to Claude](https://code.claude.com/docs/en/tools-reference.md): the built-in tools and how each one behaves
 * [Example settings files](https://code.claude.com/docs/en/settings-example.md): a personal file, a team file, and an organization's managed file
 * [Set up managed settings](https://code.claude.com/docs/en/admin-setup.md): how organizations decide what to enforce
 * [Deploy managed settings](https://code.claude.com/docs/en/managed-settings.md): delivery mechanisms, precedence within the managed tier, and invalid entries in managed settings

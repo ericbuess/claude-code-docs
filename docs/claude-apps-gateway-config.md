@@ -229,11 +229,14 @@ For local development, point `postgres_url` at a throwaway Postgres container, f
 
 `upstreams` is an ordered list. The gateway forwards inference to the first upstream that resolves the requested model, passing over any upstream whose [`groups` list](#send-each-team-to-its-own-upstream) leaves the developer out.
 
-On `5xx`, `429`, `401`, `403`, `404`, or timeout the gateway fails over to the next upstream; other `4xx` doesn't, because those errors are attributable to the request rather than the upstream. A `401` or `403` means the upstream rejected the credential the gateway used, or denied it access, for example to the requested model. A `404` means that upstream doesn't serve the requested model, so a later upstream in the list still can.
-
-If you set `forward_user_identity: true` on an upstream, a `429` it returns to a request that carried the developer's email doesn't fail over. See [how a per-user limit denial reaches the developer](#per-user-identity-headers-for-a-proxy-you-run).
+On `5xx`, `429`, `401`, `403`, `404`, or timeout the gateway fails over to the next upstream; other `4xx` doesn't, because those errors are attributable to the request. A `401` or `403` can mean that the upstream rejected the gateway's credential or denied it access, for example to the requested model. A `404` means that upstream doesn't serve the requested model, so a later upstream in the list still can.
 
 Failover on `404` requires gateway v2.1.198 or later. Earlier releases returned the first `404` to the client even when a later upstream in the list served the model.
+
+The gateway doesn't fail over on these `429` and `403` responses:
+
+* **`429`**: an upstream with `forward_user_identity: true` returned it to a request that carried the developer's email. See [how a per-user limit denial reaches the developer](#per-user-identity-headers-for-a-proxy-you-run).
+* **`403`**: Amazon Bedrock returned it to a request that carried a [user profile ID](https://platform.claude.com/docs/en/manage-claude/user-profiles/platforms#amazon-bedrock), for a reason other than the gateway's AWS credentials or Bedrock IAM permissions. Check whether Anthropic has [restricted or banned that user profile](https://platform.claude.com/docs/en/manage-claude/user-profiles/manage-profiles#check-whether-anthropic-has-restricted-or-banned-a-profile). This exception requires gateway v2.1.348 or later.
 
 Multiple upstreams of the same provider must set a distinct `name:`.
 
@@ -741,7 +744,7 @@ If you use a name the gateway reserves, it refuses to start, and the startup err
 
 The same provider can appear more than once with a distinct `name:`. This covers different regions, different accounts via different credential chains, provisioned throughput versus on-demand, and cross-provider fallback.
 
-The gateway tries upstreams in order. `5xx`, `429`, `401`, `403`, `404`, timeouts, and missing-endpoint (`501`) fail over; other `4xx` doesn't.
+The gateway tries upstreams in order. `5xx`, `429`, `401`, `403`, `404`, timeouts, and missing-endpoint (`501`) fail over, apart from [some `429` and `403` responses](#upstreams).
 
 `429` is per-upstream capacity, so provisioned-throughput (PT) exhaustion fails over to on-demand. If you set [`forward_user_identity: true`](#per-user-identity-headers-for-a-proxy-you-run) on an upstream, a `429` to a request that carried the developer's email is a per-user denial instead and doesn't fail over.
 
@@ -843,7 +846,9 @@ With the example config, each developer's requests start at the first upstream i
 | `payments-eng` and `search-eng` | `bedrock-payments`, then `bedrock-search`, then `bedrock-shared` |
 | Neither | `bedrock-shared` |
 
-When a team's upstream denies the requested model with a `403`, the gateway tries the next upstream in that team's row that serves the model. To keep the team on one upstream, give every upstream a `groups` list, and make sure no other upstream lists a group the team's developers are in. That team then has no failover, and requests from developers in no listed group [fail with a `400`](#what-happens-when-a-developer-is-in-no-listed-group).
+When a team's upstream denies the requested model with a `403` that [fails over](#upstreams), the gateway tries the next upstream in that team's row that serves the model.
+
+To keep the team on one upstream, give every upstream a `groups` list, and make sure no other upstream lists a group the team's developers are in. That team then has no failover, and requests from developers in no listed group [fail with a `400`](#what-happens-when-a-developer-is-in-no-listed-group).
 
 To get each developer to the upstream you intend, write entries that match exactly and put open upstreams last:
 

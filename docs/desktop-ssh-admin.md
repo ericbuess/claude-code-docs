@@ -186,6 +186,7 @@ The processes can end sooner, for example:
 * **At logout**: on a Linux remote machine, if systemd-logind's `KillUserProcesses` setting is `yes` and applies to the user, that user's processes end when the SSH connection closes. To keep tasks running there, exempt the user, for example with the `KillExcludeUsers` setting.
 * **After a time that you set**: on a Linux remote machine, you can [limit how long the processes run with no connection](https://claude.com/docs/third-party/claude-desktop/ssh-remote-sessions#limit-how-long-engines-run-with-no-connection). The linked guide is for third-party providers, but the limit applies with a Claude account too.
 * **When the user archives a session**: a session's Claude Code process keeps running after its task is done. To end it, have the user [archive the session](https://code.claude.com/docs/en/desktop.md#archive-a-session) while Desktop is connected to the remote machine.
+* **When you remove the machine from your [`sshHostAllowlist`](#restrict-hosts-or-turn-ssh-sessions-off)**: Claude Desktop v3.6556.0 or later tries to end the user's sessions there, if it's still connected to the machine when it reads the new list. Desktop can take half an hour or more to read a change. To stop sessions that keep running, [end any processes that are left on the machine](#remove-desktops-helper-and-claude-code-for-one-user).
 
 #### Remove programs that Claude Desktop installed for one user
 

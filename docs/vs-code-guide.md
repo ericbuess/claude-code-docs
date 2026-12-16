@@ -211,7 +211,7 @@ To finish, click **Yes** in the chat panel to apply the edit with your adjustmen
 
 ### Review changes after Claude edits
 
-To see the files Claude edited in this session, run **Claude Code: Review Session Changes** from the Command Palette. A read-only diff tab opens. The tab omits some files, such as those changed only by shell commands.
+To see the files Claude edited in this session, run **Claude Code: Review Session Changes** from the Command Palette. A read-only diff tab opens. The tab can omit some files, such as those changed only by shell commands.
 
 ### Rewind with checkpoints
 

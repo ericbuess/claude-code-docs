@@ -465,7 +465,7 @@ On macOS, grant two system permissions before the toggle takes effect:
 * **Accessibility**: lets Claude click, type, and scroll
 * **Screen Recording**: lets Claude see what's on your screen
 
-The Settings page shows the current status of each permission. If either is denied, click **Open System Settings** next to it.
+Click the **Open System Settings** button next to each permission you haven't granted, then allow it.
 
 ### App permissions
 
@@ -1182,11 +1182,10 @@ An empty array counts as a list that no host matches, unlike an unset key, which
 
 **Set by admin** next to a model in the model picker means that your managed settings set it as [`model`](https://code.claude.com/docs/en/model-config#control-the-model-users-run-on). If the label shows, that model comes ahead of the user's last pick when a new local session starts, if they can select it. Users can still pick another model for a session.
 
-To stop setting the starting model:
+To stop setting the model that new sessions start on, follow these steps:
 
-1. Open **Settings > Code** or **Settings > Claude Code** on a user's computer and look under **Starting values from your organization** to see which managed source applies.
-2. Remove `model` from each managed source that sets it, and have users restart Desktop.
-3. Have each user pick a model before they send a session's first message, in each folder they use. Until then, new sessions can still start on the model you removed.
+1. Remove the `model` key from each [managed source](https://code.claude.com/docs/en/managed-settings.md#how-claude-code-combines-managed-sources) that sets it, and have users restart Claude Desktop.
+2. Have each user pick a model before they send a session's first message, in each folder they use. Until then, new sessions can still start on the model you removed.
 
 If your [organization default model](https://code.claude.com/docs/en/model-config.md#organization-default-model) overrides user selection, these sessions start on that default when the user can select it, even though your `model` takes precedence in the terminal. To let users choose, also turn off **Always start with the default model and effort level** in [**Organization settings > Models**](https://claude.ai/admin-settings/models) and in each custom role with its own default.
 

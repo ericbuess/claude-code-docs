@@ -65,9 +65,9 @@ On Enterprise and Team plans, other members of your claude.ai organization may b
 On Max, Ultra, and Pro plans, anyone who has the link and is signed in to claude.ai may be able to open a session you share:
 
 * **Visibility options**: **Private** and **Public**
-* **Repository access**: **Require repository access** is off by default. Turn it on to limit the cloud sessions you share to recipients with access to each session's private repositories. People without repository access may be able to open a Remote Control session's link.
+* **Repository access**: the **Require repository access to view your shared sessions** toggle is off by default. Turn it on to limit the cloud sessions you share to recipients with access to each session's private repositories. People without repository access may be able to open a Remote Control session's link.
 
-To turn on **Require repository access** or turn off **Show your name**, go to [**Settings > Privacy**](https://claude.ai/settings/data-privacy-controls) on claude.ai and click **Manage** next to **Shared Code sessions**.
+To turn on that toggle or turn off the **Show your name** toggle, go to [**Settings > Privacy**](https://claude.ai/settings/data-privacy-controls) on claude.ai and click **Manage** next to **Shared Code sessions**.
 
 ## Stop sharing a session
 
