@@ -482,7 +482,7 @@ For changes you want to review first, switch to plan mode. Claude reads files an
 claude --permission-mode plan
 ```
 
-You can also press `Shift+Tab` mid-session until the status bar shows `⏸ plan mode on`. See [Plan mode](https://code.claude.com/docs/en/permission-modes.md#analyze-before-you-edit-with-plan-mode) for the approval flow and editing the plan in your text editor.
+See [Plan mode](https://code.claude.com/docs/en/permission-modes.md#analyze-before-you-edit-with-plan-mode) for the approval flow and editing the plan in your text editor.
 
 ## Delegate research to subagents
 

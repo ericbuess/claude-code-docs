@@ -181,9 +181,9 @@ Each interface has its own control for switching permission modes during a sessi
 
 > [tab] CLI
 >
-> **During a session**: press `Shift+Tab` to cycle permission modes. From `auto`, the first press switches to `default`, and the cycle then runs `default` → `acceptEdits` → `plan`. Optional modes slot in after `plan`. The status bar shows the active mode as a gray `⏸ manual mode on` for `default`, or as `⏵⏵ accept edits on`, `⏸ plan mode on`, `⏵⏵ auto mode on`, `⏵⏵ don't ask on`, or `⏵⏵ bypass permissions on`.
+> **During a session**: press `Shift+Tab` to cycle permission modes. From `auto`, the first press switches to `default`, and the cycle then runs `default` → `acceptEdits`, then `plan` where available. The status bar shows the active mode as a gray `⏸ manual mode on` for `default`, or as `⏵⏵ accept edits on`, `⏸ plan mode on`, `⏵⏵ auto mode on`, `⏵⏵ don't ask on`, or `⏵⏵ bypass permissions on`.
 >
-> Watch the status bar in this clip of a session that started in auto mode. Each time you press `Shift+Tab`, it changes from `auto mode on` to `manual mode on`, `accept edits on`, `plan mode on`, and back to `auto mode on`.
+> Watch the status bar in this clip of a session that started in auto mode.
 >
 > <video autoPlay muted loop playsInline src="https://mintcdn.com/claude-code/tA-x-5L2YsYSVdee/images/permission-modes-cycle-light.mp4?fit=max&auto=format&n=tA-x-5L2YsYSVdee&q=85&s=3927dd62d59b01efd81b3578f2a6f971" aria-label="The status bar under the Claude Code prompt changes with each press of Shift+Tab: auto mode on, manual mode on, accept edits on, plan mode on, then auto mode on again." />
 >
@@ -192,8 +192,9 @@ Each interface has its own control for switching permission modes during a sessi
 > * `auto`: appears when [auto mode is available](#eliminate-prompts-with-auto-mode); cycling to it switches permission modes without a confirmation prompt
 > * `bypassPermissions`: appears after you start with `--permission-mode bypassPermissions`, `--dangerously-skip-permissions`, `--allow-dangerously-skip-permissions`, or `permissions.defaultMode: "bypassPermissions"` in [user, `--settings`, or managed settings](https://code.claude.com/docs/en/settings-reference#permissions-defaultmode). The `--allow-` variant adds the permission mode to the cycle without activating it
 > * `dontAsk`: never appears in the cycle; set it with `--permission-mode dontAsk`
+> * `plan`: skipped in sessions where [`/plan` opens a sidebar](#plan-in-a-sidebar)
 >
-> Enabled optional modes slot in after `plan`, with `bypassPermissions` first and `auto` last. If you have both enabled, you will cycle through `bypassPermissions` on the way to `auto`.
+> When enabled, `bypassPermissions` and `auto` come last in the cycle, in that order. If you have both enabled, you will cycle through `bypassPermissions` on the way to `auto`.
 >
 > **From a Bash permission prompt**: in the Manual and `acceptEdits` permission modes, when [auto mode](#eliminate-prompts-with-auto-mode) is available, Claude Code adds **Yes, and switch to auto mode** to a Bash command's permission prompt. Select it to approve the command and switch the session to auto mode. [PowerShell tool](https://code.claude.com/docs/en/tools-reference.md#powershell-tool) prompts don't offer the option. Requires Claude Code v2.1.247 or later.
 >
@@ -310,13 +311,13 @@ What happens to a shell command during planning depends on the session, and the 
 * **[Auto mode](https://code.claude.com/docs/en/auto-mode-config.md) available and the `useAutoModeDuringPlan` setting on**, which it is by default: the classifier reviews shell commands other than some [critical-path removals](#critical-paths) instead of prompting you.
 * **Auto mode not available, or `useAutoModeDuringPlan` off**: commands outside the [built-in read-only set](https://code.claude.com/docs/en/permissions.md#read-only-commands) prompt for approval, including when the sandbox's [auto-allow mode](https://code.claude.com/docs/en/sandbox-setup.md#sandbox-modes) is enabled.
 
-Enter plan mode by pressing `Shift+Tab` or prefixing a single prompt with `/plan`. You can also start in plan mode from the CLI:
+To start a session in plan mode, pass the `--permission-mode plan` flag:
 
 ```bash theme={null}
 claude --permission-mode plan
 ```
 
-With no approval prompt open, press `Shift+Tab` again to leave plan mode. At the approval prompt, press `Esc` first, since pressing `Shift+Tab` there approves the plan.
+Unless [`/plan` opens a sidebar](#plan-in-a-sidebar) in your session, you can also enter plan mode by pressing `Shift+Tab` or prefixing a single prompt with `/plan`. With no approval prompt open, press `Shift+Tab` again to leave plan mode. At the approval prompt, press `Esc` first, since pressing `Shift+Tab` there approves the plan.
 
 ### Review and approve a plan
 
@@ -326,11 +327,25 @@ When the plan is ready, Claude presents it and asks how to proceed. From that pr
 * **Yes, manually approve edits**: approve and review each edit individually.
 * **No, keep planning**: stay in plan mode and tell Claude what to change.
 
-Approving a plan exits plan mode and switches the session to the permission mode each approve option describes, so Claude starts editing. To plan again, cycle back to plan mode with `Shift+Tab`, or prefix your next prompt with `/plan`.
+Approving a plan exits plan mode and switches the session to the permission mode each approve option describes, so Claude starts editing.
 
 Press `Ctrl+G` to open the proposed plan in your default text editor and edit it directly before Claude proceeds. When [`showClearContextOnPlanAccept`](https://code.claude.com/docs/en/settings-reference#showclearcontextonplanaccept) is enabled, the list gains a first option that approves the plan and clears the planning context.
 
 Accepting a plan also gives the session a [generated title](https://code.claude.com/docs/en/sessions.md#name-your-sessions) based on the plan, unless you've already named the session.
+
+### Plan in a sidebar
+
+With Claude Code v2.1.346 or later, `/plan` can open Claude's plan in a sidebar. You see the sidebar only when your session starts in [fullscreen mode](https://code.claude.com/docs/en/fullscreen.md) in a terminal at least 110 columns wide. When the plan is ready, use these keys in the empty prompt input:
+
+* **Carry out the plan**: press `Enter`
+* **Comment on a line first**: press `→`, select the line with `↑` and `↓`, type your comment, and press `Enter`
+
+In a session where `/plan` opens a sidebar, you stay in your current permission mode when you run `/plan` or ask for a plan or plan mode in the terminal. Claude can take any action your current mode allows, including edits, while it plans.
+
+You can use plan mode instead in either of these ways:
+
+* **For one session**: start Claude Code with the `--permission-mode plan` flag
+* **For every session**: turn off the sidebar so that `/plan` and `Shift+Tab` enter plan mode again. In a session that has the sidebar, run `/plugin`, search the **Built-in** tab for the `cc-plugin-plan` [mod](https://code.claude.com/docs/en/plugins/mods/overview.md#mods-built-into-claude-code), and disable it.
 
 ### Set plan mode as the default
 

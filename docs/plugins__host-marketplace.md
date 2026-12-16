@@ -301,6 +301,8 @@ To uninstall a removed plugin from users' machines rather than leave a copy behi
 2. Uninstalls each removed plugin from the user, project, and local scopes. Plugins that only managed settings installed stay in place.
 3. Lists each uninstalled plugin under **Needs attention** on the **Installed** tab in `/plugin`.
 
+On v2.1.348 or later, removed plugins stay installed for users whose `github` or `git` marketplace source has a [`path` field](https://code.claude.com/docs/en/plugins/marketplace-reference#fields-by-type) other than `.claude-plugin/marketplace.json`.
+
 ## Authenticate archive downloads
 
 To authenticate an [`archive`](https://code.claude.com/docs/en/plugins/marketplace-reference#archive-plugin-source) download, such as a download from a private registry, set the HTTP headers Claude Code sends with it. You can set `headers` in either of these places:

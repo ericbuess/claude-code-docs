@@ -1281,7 +1281,7 @@ The fork appears in a panel below your prompt and runs in the background while y
 
 Running forks appear in a panel below the prompt input, with one row for the main session and one for each fork.
 
-When a fork finishes successfully, Claude Code removes its row. Claude Code keeps the row of a fork that failed or that you stopped for 30 seconds, [the same as for any other background subagent](#run-subagents-in-foreground-or-background). Before v2.1.232, Claude Code kept a finished fork's row for 30 seconds as well.
+When a fork finishes successfully, Claude Code removes its row. Claude Code keeps the row of a fork that failed or that you stopped for 30 seconds, [the same as for any other background subagent](#run-subagents-in-foreground-or-background).
 
 Use these keys to interact with the panel:
 

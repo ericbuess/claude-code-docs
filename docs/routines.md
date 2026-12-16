@@ -368,6 +368,8 @@ From the detail page you can:
 * Open the menu next to the task's name and select **Edit** to change the name, prompt, repositories, environment, connectors, or any of the task's triggers. The **Edit scheduled task** dialog opens with the same layout as the [creation dialog](#create-from-the-web). To add a trigger, click **+** in the **Trigger** row. Click **Save changes** to apply your edits. API token actions take effect immediately, without **Save changes**.
 * Open the same menu and select **Delete** to delete the task.
 
+If a scheduled task turns itself off, such as after a [one-off run](#schedule-a-one-off-run), and stays off for 30 days, the task may be deleted automatically.
+
 ### Manage scheduled tasks from the CLI
 
 Run `/schedule list` to see your scheduled tasks, `/schedule update` to change one, or `/schedule run` to start one immediately.

@@ -150,7 +150,7 @@ Claude Code checks the sources in this order, highest priority first:
 1. Remote settings, delivered from claude.ai as [server-managed settings](https://code.claude.com/docs/en/server-managed-settings.md) or by a [Claude apps gateway](https://code.claude.com/docs/en/claude-apps-gateway). Claude Code can fetch this source when the session meets one of these conditions:
 
    * It has an [eligible credential](https://code.claude.com/docs/en/server-managed-settings.md#platform-availability)
-   * It signs in to a gateway with `/login`
+   * It signs in to a Claude apps gateway with `/login`
    * It runs in Claude Desktop's Code tab behind a gateway that [serves that session settings](https://code.claude.com/docs/en/claude-apps-gateway-config.md#apply-code-settings-in-the-code-tab)
 
    If you set a provider or `ANTHROPIC_BASE_URL`, [check the fetch outcome on a machine](https://code.claude.com/docs/en/server-managed-settings.md#verify-settings-delivery) to see whether Claude Code skips this source

@@ -196,7 +196,7 @@ The finished plan opens in the editor as a Markdown document. To give feedback b
 
 ### Review a proposed edit
 
-When Claude asks permission to edit a text file, as it does in [Manual mode](#switch-permission-modes), a diff opens in the editor. Leave the diff open and unsaved until you click **Yes** or **No** in the chat panel. If you save the diff, you can accept the edit by accident. If you close it, you lose your adjustments and can reject the edit.
+When Claude asks permission to edit a text file, as it does in [Manual mode](#switch-permission-modes), a diff opens in the editor. Leave the diff open and unsaved until you click **Yes** or **No** in the chat panel. If you save the diff, you can accept the edit by accident. If you close it, you might lose your adjustments or reject the edit.
 
 For example, this screenshot shows a proposed edit to a Python file and the permission prompt:
 

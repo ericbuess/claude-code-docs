@@ -236,7 +236,12 @@ Have an [Owner](https://code.claude.com/docs/en/server-managed-settings.md#acces
 
 Applying the configuration can turn off cloud sessions, cloud scheduled tasks, and Remote Control. Any that were already on and available to your members can stay on, so check all three after you apply. **Cloud sessions** and **Remote Control** are at [**Organization settings > Claude Code**](https://claude.ai/admin-settings/claude-code), and **Scheduled tasks** is at [**Organization settings > Capabilities > Remote sessions**](https://claude.ai/admin-settings/capabilities). Turn off any that your policies don't allow.
 
-The built-in GitHub integration turns off. Network egress turns off unless an Owner accepted its terms and that acceptance is on record. If it stayed on, review the rows under **Allow network egress** at [**Organization settings > Capabilities**](https://claude.ai/admin-settings/capabilities), because sessions in personal environments use them. Sessions and scheduled runs that started before, or just after, the configuration is applied aren't stopped. They can keep their earlier network access.
+Applying the configuration also changes GitHub and network access:
+
+* **GitHub**: the built-in GitHub integration turns off at [**Organization settings > Connectors**](https://claude.ai/admin-settings/connectors), so developers can't connect a github.com account. Cloud sessions and cloud scheduled tasks can still clone and fetch with an account that a developer connected before you applied the configuration. They can also push to non-public repositories in your organization's [linked GitHub accounts](https://code.claude.com/docs/en/admin-setup.md#connected-github-accounts) if the [Claude GitHub App](https://github.com/apps/claude) has access to them.
+* **Network egress**: network egress turns off unless an Owner accepted its terms and that acceptance is on record. If it stayed on, review the rows under **Allow network egress** at [**Organization settings > Capabilities**](https://claude.ai/admin-settings/capabilities), because sessions in personal environments use them.
+
+Sessions and scheduled runs that started before, or just after, the configuration is applied aren't stopped. They can keep their earlier network access.
 
 > [!WARNING]
 >
@@ -256,39 +261,43 @@ Go to [**Organization settings > Claude Code**](https://claude.ai/admin-settings
 
 **2. Decide on GitHub and network access**
 
-Review your own network policy first. Both can open an outbound path from cloud sessions, and your BAA doesn't cover data that leaves through them. Skip any of the next three steps that you decide against. If **Allow network egress** stayed on at [**Organization settings > Capabilities**](https://claude.ai/admin-settings/capabilities), turn it off or change rows you no longer want. Sessions in personal environments, and code execution in chat and Cowork, use them.
+Review your own network policy first. Both can open an outbound path from cloud sessions, and your BAA doesn't cover data that leaves through them. If you leave GitHub off, sessions can [still use GitHub accounts that developers connected before you applied the configuration](#what-applying-the-unified-configuration-changes). Skip any of the next four steps that you don't need.
 
-**3. If you want GitHub, turn it back on**
+**3. Check network egress that stayed on**
+
+If **Allow network egress** stayed on at [**Organization settings > Capabilities**](https://claude.ai/admin-settings/capabilities), turn it off or change rows you no longer want. Sessions in personal environments, and code execution in chat and Cowork, use them.
+
+**4. If you want GitHub, turn it back on**
 
 If developers need to connect a github.com account, turn GitHub back on at [**Organization settings > Connectors**](https://claude.ai/admin-settings/connectors) and accept the notice.
 
-**4. If sessions push, link your GitHub organization**
+**5. If sessions push, link your GitHub organization**
 
-If you turned GitHub on and want sessions to push, link your GitHub organization at [**Organization settings > Git providers**](https://claude.ai/admin-settings/source-control). Whoever makes the link must be an owner of that GitHub organization. The GitHub organization needs the Claude GitHub App installed, with access to each repository that sessions push to.
+To let sessions push to a GitHub organization that isn't linked yet, link it at [**Organization settings > Git providers**](https://claude.ai/admin-settings/source-control) while GitHub is turned on under **Connectors**. Whoever makes the link must be an owner of that GitHub organization. The GitHub organization needs the Claude GitHub App installed, with access to each repository that sessions push to.
 
-**5. If sessions need more domains, allow them**
+**6. If sessions need more domains, allow them**
 
 If cloud sessions need a domain, such as a package registry, have an Owner allow it. Each developer then does one last step. See [Network access with the unified HIPAA configuration](https://code.claude.com/docs/en/cloud-environments.md#network-access-with-the-unified-hipaa-configuration).
 
-**6. Add the permissions to custom roles**
+**7. Add the permissions to custom roles**
 
 If your organization uses [custom roles](https://support.claude.com/en/articles/13930452), add the permissions at [**Organization settings > Roles**](https://claude.ai/admin-settings/roles), so that members with those roles can use the features. Remote Control needs both the cloud sessions permission and the **Claude Code remote control** permission. Scheduled tasks have their own permission.
 
-**7. Decide on scheduled tasks**
+**8. Decide on scheduled tasks**
 
 While the **Scheduled tasks** toggle is on, developers' cloud scheduled tasks run, even with **Cloud sessions** off. Any that came due while the toggle was off runs once, from seconds to about an hour after you turn it on.
 
 Go to [**Organization settings > Capabilities > Remote sessions**](https://claude.ai/admin-settings/capabilities). If you want [cloud scheduled tasks](https://code.claude.com/docs/en/routines.md), turn on **Scheduled tasks**. Otherwise, make sure it's off.
 
-**8. Have developers review their scheduled tasks**
+**9. Have developers review their scheduled tasks**
 
 If the **Scheduled tasks** toggle is on, ask developers right away to [review their cloud scheduled tasks](https://code.claude.com/docs/en/routines.md#edit-and-control-scheduled-tasks), and to pause or delete any they no longer want. An Owner can't do it for them, because each developer sees only their own tasks, and only while the toggle is on. On the web, the task list also needs **Cloud sessions** on.
 
-**9. Remove the Remote Control key from managed settings**
+**10. Remove the Remote Control key from managed settings**
 
 To allow Remote Control, remove [`disableRemoteControl`](https://code.claude.com/docs/en/settings-reference#disableremotecontrol) from your managed settings if it's set to `true` there, as it is in the [`settings-hipaa.json` example](https://github.com/anthropics/claude-code/tree/main/examples/settings). If you copied the key into server-managed settings, remove it there too.
 
-**10. Restart Claude Code**
+**11. Restart Claude Code**
 
 Ask developers to restart Claude Code so it picks up the changes.
 
