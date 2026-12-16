@@ -1282,7 +1282,7 @@ type SDKControlMcpReadResourceResponse = {
 
 Pass `readMcpResource()` the server name as `mcpServerStatus()` reports it and a `ui://` URI, such as the `ui.resourceUri` a tool declares in its [`_meta`](#mcpserverstatus). The call rejects for any other URI scheme, for an [SDK MCP server](#createsdkmcpserver) your application hosts itself, and for a server that isn't connected. It's available when the init message's [`capabilities`](#sdksystemmessage) include `mcp_read_resource_v1`.
 
-Each `contents` entry is one content item as the server sent it, minus any `_meta` key under the `com.anthropic/` prefix, which is reserved for Claude Code. `blob` holds base64 data for a binary item, and `_meta` is the item's own `_meta`, where an MCP Apps server puts the resource's `ui.csp` and `ui.permissions`.
+Each `contents` entry is one content item from the server, minus any `_meta` key under the `com.anthropic/` prefix, which is reserved for Claude Code. The `blob` field contains base64 data for a binary item. An MCP Apps server puts the resource's `ui.csp` and `ui.permissions` in the entry's `_meta` field.
 
 The contents are untrusted third-party HTML, so render them in a sandbox.
 
@@ -2129,6 +2129,7 @@ type SDKStartupFailureReason =
   | "cli_version_too_old"
   | "bypass_root"
   | "initialize_not_first"
+  | "initialize_fields_not_delivered"
   | "org_config_required_unavailable"
   | "org_config_refused"
   | "sandbox_required_unavailable"
@@ -2158,9 +2159,10 @@ Each value names one refusal:
 | `cli_version_too_old` | This Claude Code version is below the minimum Anthropic requires |
 | `bypass_root` | Bypass permissions mode was requested while running as root |
 | `initialize_not_first` | The first line on Claude Code's stdin wasn't the expected [`initialize`](#sdkcontrolinitializeresponse) control request. In a wrapper script that starts Claude Code, pass stdin through unchanged. Requires Claude Code v2.1.317 or later |
+| `initialize_fields_not_delivered` | You set the [`settingsDelivery`](#options) option to `'initialize'` and Claude Code couldn't use the settings the SDK sent over stdin, such as when `extraArgs` also passes `--settings`. Requires Agent SDK v0.3.345 or later |
 | `org_config_required_unavailable` | The session needs the organization's policies and managed settings before it can start, and they couldn't be loaded, for example because of a network failure or an Anthropic server error. Requires Agent SDK v0.3.293 or later |
 | `org_config_refused` | Anthropic refused to provide the organization's policies and managed settings for this sign-in, for example because the sign-in expired or was revoked, or the organization doesn't allow Claude Code for this account. Requires Agent SDK v0.3.293 or later |
-| `sandbox_required_unavailable` | [`failIfUnavailable`](#sandboxsettings) is on and the sandbox can't start. The text in `errors` ends with `Set sandbox.failIfUnavailable=false to allow unsandboxed execution.` Requires Agent SDK v0.3.314 or later |
+| `sandbox_required_unavailable` | [`failIfUnavailable`](#sandboxsettings) is on and the sandbox can't start. The text in `errors` can end with `Set sandbox.failIfUnavailable=false to allow unsandboxed execution.` Requires Agent SDK v0.3.314 or later |
 | `config_file_invalid` | `~/.claude.json` isn't valid JSON. Claude Code leaves the file unchanged, so a retry fails the same way until someone repairs it. `errors` names the file and says how to restore or repair it. See [Configuration error in \~/.claude.json](https://code.claude.com/docs/en/errors.md#configuration-error-in-claude-json). Requires TypeScript Agent SDK v0.3.318 or later and Claude Code v2.1.318 or later |
 | `sideload_flags_disabled` | A flag or launch option violates managed [`disableSideloadFlags`](https://code.claude.com/docs/en/settings-reference#disablesideloadflags). Requires TypeScript Agent SDK v0.3.331 or later and Claude Code v2.1.331 or later |
 

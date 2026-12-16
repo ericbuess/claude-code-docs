@@ -380,7 +380,12 @@ While the originals are still under `.claude/`, they stay loaded alongside the p
 * **Skills and agents**: the plugin's skills and agents carry the `my-plugin:` prefix. `/deploy` and `/my-plugin:deploy` both work, and Claude sees `reviewer` and `my-plugin:reviewer` as two subagents.
 * **Hooks**: hooks have no prefix, so a hook that is in both your settings file and `hooks/hooks.json` runs twice each time its event fires.
 
-After you've confirmed the plugin works, delete the originals from `.claude/` and remove the `hooks` object from your settings file.
+To remove these duplicates, wait until the plugin loads [without the `--plugin-dir` flag](#load-a-plugin-for-everyone-in-one-repository), then clean up the originals:
+
+* **Keep**: agent files in `.claude/agents/` that set `permissionMode`, `hooks`, `mcpServers`, or `initialPrompt`, because [plugin agents ignore those fields](https://code.claude.com/docs/en/plugins/components.md#frontmatter-fields-in-plugin-agents)
+* **Delete**: the other skill, agent, and command files in `.claude/` that you copied into the plugin, and the `hooks` object in your settings file
+
+Skip the cleanup if you also work where [a repository plugin doesn't load](https://code.claude.com/docs/en/plugins/loading.md#check-why-a-repository-plugin-didnt-load), such as a `claude -p` run in a CI checkout that was never trusted.
 
 ## Next steps
 

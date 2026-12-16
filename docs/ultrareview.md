@@ -28,7 +28,9 @@ Compared to a local `/code-review`, ultrareview offers:
 
 ## Requirements
 
-Ultrareview requires authentication with a claude.ai account because it runs as a cloud session on Anthropic's infrastructure. If you are signed in with an API key only, run `/login` and authenticate with claude.ai first. Your plan, provider, and organization also affect whether you can run ultrareview:
+Ultrareview requires authentication with a claude.ai account because it runs as a cloud session on Anthropic's infrastructure. To switch from an API key, unset `ANTHROPIC_API_KEY` or any other [credential that takes priority over a `/login` sign-in](https://code.claude.com/docs/en/authentication#authentication-precedence), restart Claude Code, then run `/login` with your claude.ai account.
+
+Your plan, provider, and organization also affect whether you can run ultrareview:
 
 * **Team and Enterprise plans**: you need Claude Code v2.1.321 or later, access to [cloud sessions](https://code.claude.com/docs/en/claude-code-on-the-web.md), and [usage credits turned on](#pricing-and-free-runs) for your organization. On an earlier version, `/code-review ultra` runs a local review in your session instead.
 * **Amazon Bedrock, Google Cloud's Agent Platform, and Microsoft Foundry**: ultrareview isn't available, and `/code-review ultra` runs a local review in your session instead

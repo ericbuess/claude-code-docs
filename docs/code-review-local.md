@@ -62,7 +62,10 @@ The following table shows what to type for common targets:
 | A pull request by number | `/code-review 1234` |
 | A file or directory path | `/code-review src/auth` |
 
-With no target, `/code-review` reviews your branch's commits ahead of your `origin` remote's default branch, plus your uncommitted changes to tracked files. On a branch stacked with Graphite or git-town, Claude Code v2.1.347 or later compares against the parent branch.
+With no target, `/code-review` reviews your branch's commits ahead of your `origin` remote's default branch, plus your uncommitted changes to tracked files. These cases change which commits it reviews:
+
+* **Branch stacked with Graphite or git-town**: Claude Code v2.1.347 or later compares against the parent branch when it detects the stack.
+* **Any other case, on Claude Opus 5 at `medium` or `high` [effort](#tune-effort-and-arguments)**: the review compares against your branch's upstream, so it skips commits you already pushed there. To review the whole branch, pass a target such as `main...my-feature`.
 
 With `ultra`, Claude Code reads the target differently, as [Text after the effort level and flags](#text-after-the-effort-level-and-flags) describes.
 
@@ -95,7 +98,7 @@ A finding can have one of these severities, from most to least severe:
 
 ### Show nits and pre-existing bugs
 
-On Claude Opus 5.5 and [Fable models](https://code.claude.com/docs/en/model-config.md#work-with-fable) below `max` [effort](#tune-effort-and-arguments), `/code-review` hides pre-existing bugs and minor issues called nits by default. To include those findings, run `/code-review --include-nits --include-pre-existing`. This default applies in the terminal, and from Claude Code v2.1.347 with [`claude -p`](https://code.claude.com/docs/en/headless) and the [Agent SDK](https://code.claude.com/docs/en/agent-sdk/overview.md).
+Below `max` [effort](#tune-effort-and-arguments) on [Fable models](https://code.claude.com/docs/en/model-config.md#work-with-fable) and Claude Opus 5.5 or later, `/code-review` hides pre-existing bugs and minor issues called nits by default. To include those findings, run `/code-review --include-nits --include-pre-existing`. This default applies in the terminal, and from Claude Code v2.1.347 with [`claude -p`](https://code.claude.com/docs/en/headless) and the [Agent SDK](https://code.claude.com/docs/en/agent-sdk/overview.md). From v2.1.348, it also applies in the [VS Code extension](https://code.claude.com/docs/en/vs-code.md), the [desktop app](https://code.claude.com/docs/en/desktop.md), and [cloud sessions](https://code.claude.com/docs/en/claude-code-on-the-web.md).
 
 A nit or pre-existing bug still appears if Claude marks it as a security problem or a [`REVIEW.md`](https://code.claude.com/docs/en/code-review-customize#use-review-md-for-review-only-rules) violation. In a `claude -p` run with text or JSON output, Claude marks these findings in the reply text with a `category` of `security` or `review-md`.
 
@@ -187,8 +190,6 @@ To find out which of your repository's past bugs `/code-review` catches, or to t
 * **Replace the command**: write a project or personal skill named `code-review` to replace `/code-review`. See [Resolve skills that share a name](https://code.claude.com/docs/en/skills.md#resolve-skills-that-share-a-name).
 * **Build your own reviewer**: write a reviewer [subagent](https://code.claude.com/docs/en/sub-agents.md) or a review [skill](https://code.claude.com/docs/en/skills.md)
 * **Use a neighboring command**: [`/simplify`](https://code.claude.com/docs/en/commands) reviews for cleanup only and applies its fixes, and [`/verify`](https://code.claude.com/docs/en/commands) runs your app to confirm a change works
-
-The command was named `/simplify` before v2.1.147, when it applied fixes by default. If you scripted `/simplify` for bug-finding, switch to `/code-review --fix`.
 
 ## Related resources
 

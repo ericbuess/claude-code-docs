@@ -187,7 +187,7 @@ Background auto-update is off for your marketplace by default, and `marketplace.
 
 Without auto-update, users receive your changes when they run `/plugin marketplace update <name>` in a session or `claude plugin update <plugin>@<name>` in the shell.
 
-For what users see when an update reaches them, see [When auto-update runs](https://code.claude.com/docs/en/plugins/loading.md#when-auto-update-runs).
+For auto-update timing, see [When auto-update runs](https://code.claude.com/docs/en/plugins/loading.md#when-auto-update-runs).
 
 ### Release a new version
 

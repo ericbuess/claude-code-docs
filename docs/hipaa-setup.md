@@ -335,7 +335,34 @@ With the HIPAA configuration applied, Claude Code removes the credentials it use
 
 The HIPAA configuration doesn't remove cloud provider or GitHub credentials, so a command that pushes to GitHub or calls another service still works with that developer's access. Your BAA with Anthropic doesn't cover the data it sends there. See the [Implementation Guide](https://trust.anthropic.com/resources?s=l1wrssd9hsbi4gak0tp5a6\&name=%5Banthropic%5D-hipaa-ready-offering-implementation-guide) for the full list of Eligible Services.
 
-To limit which commands and hosts Claude can use, see [permission rules](https://code.claude.com/docs/en/permissions.md) and the [sandbox](https://code.claude.com/docs/en/sandboxing.md).
+## Restrict what Claude Code can reach from a developer's computer
+
+By default, programs that Claude Code starts on a developer's computer can reach the same files and services the developer can.
+
+These programs include:
+
+* Shell commands that Claude runs
+* Hooks and local MCP servers, including ones that come from a plugin
+* Programs that a [mod](https://code.claude.com/docs/en/plugins/mods/overview.md) starts
+
+Those programs keep the developer's access when you [block a connector](https://code.claude.com/docs/en/mcp.md#organization-controls-on-connector-tools) and while [WebFetch is off](https://code.claude.com/docs/en/tools-reference.md#webfetch-availability). For example, after you block the Slack connector, Claude can't use that connector, but a shell command or hook can still connect to Slack.
+
+To limit what runs and which hosts shell commands can connect to, set these restrictions in [managed settings](#deploy-managed-settings):
+
+| To restrict | Setting |
+| :- | :- |
+| Which commands Claude runs | [Permission rules](https://code.claude.com/docs/en/permissions.md#managed-settings) |
+| Which hosts sandboxed shell commands connect to | [Required Bash sandboxing](https://code.claude.com/docs/en/sandbox-admin-config.md#enforce-sandboxing-with-managed-settings), with a [locked list of allowed hosts](https://code.claude.com/docs/en/sandbox-admin-config.md#keep-developers-from-widening-the-policy) |
+| Hooks and mods that developers and their plugins add | The [`allowManagedHooksOnly`](https://code.claude.com/docs/en/settings-reference#allowmanagedhooksonly) key. Check [what still runs](https://code.claude.com/docs/en/settings-reference.md#what-runs-under-allowmanagedhooksonly) when it's set |
+| Which MCP servers load | [Managed MCP configuration](https://code.claude.com/docs/en/managed-mcp.md), such as an allowlist of servers |
+| Where developers install plugins from | [Marketplace allowlist or blocklist](https://code.claude.com/docs/en/plugins/org.md#restrict-what-users-can-install) |
+
+Blocking a connector or requiring the sandbox leaves gaps such as these:
+
+* **Plugins with their own MCP server**: blocking a connector doesn't block a plugin that includes its own server for the same service. To block those, [restrict MCP servers](https://code.claude.com/docs/en/managed-mcp.md#policy-based-control-with-allowlists-and-denylists) in the managed settings you install on each computer.
+* **Programs outside the sandbox**: hooks, local MCP servers, and mods [run outside the sandbox](https://code.claude.com/docs/en/sandbox-reference.md#what-runs-outside-the-sandbox), and by default developers can exclude commands from it. Bash sandboxing [isn't a security boundary](https://code.claude.com/docs/en/sandboxing.md).
+
+To limit anything else that runs on a developer's computer, use your device management and firewall tools.
 
 ## Manage local session data
 
@@ -366,23 +393,37 @@ On Windows, `~` means `%USERPROFILE%`.
 
 ### Delete session data right away
 
-If your organization needs a developer's session data removed before the retention sweep deletes it, you can remove most of it with one command. Sign in to the computer as that developer, open any shell, and run the command for the installed Claude Code version.
+If your organization needs a developer's session data removed before the [retention sweep](#claude-code-data) deletes it, you can remove most of it with the [`claude purge`](https://code.claude.com/docs/en/claude-directory#clear-local-data) command.
 
-On Claude Code v2.1.288 or later, run `claude purge`:
+The purge deletes the following data:
+
+* Transcripts and auto memory in `~/.claude/projects/`
+* Entries in the `tasks/`, `debug/`, and `file-history/` folders in `~/.claude/`
+* Prompt history in `~/.claude/history.jsonl`
+* Project entries in `~/.claude.json`
+
+Before you purge, sign in to the computer as that developer, quit Claude Desktop completely, and exit every Claude Code session running in a terminal or editor. New prompts typed in a session that's still open in a terminal are saved after the purge.
+
+In each environment where the developer uses Claude Code, such as Windows and WSL, run these commands to stop [background sessions](https://code.claude.com/docs/en/agent-view.md#manage-sessions-from-the-shell) and then purge the data:
 
 ```bash theme={null}
+claude daemon stop --any
 claude purge --all --yes
 ```
 
-On v2.1.126 through v2.1.287, run `claude project purge`, which takes the same flags:
+To see the deletion plan and confirm it first, omit the `--yes` flag.
 
-```bash theme={null}
-claude project purge --all --yes
-```
+> [!NOTE]
+>
+> The `claude purge` command requires Claude Code v2.1.288 or later. On v2.1.126 through v2.1.287, run `claude project purge --all --yes` as the second command.
 
-Either command deletes every project's transcripts and auto memory, the entries in `tasks/`, `debug/`, and `file-history/`, `history.jsonl`, and the project entries in `~/.claude.json`. Without `--yes`, it prints the plan and asks first.
+The purge leaves other data that can contain session content, so check these places too:
 
-The purge leaves other paths that can hold session content, such as pasted text in `paste-cache/`. [Clear local data](https://code.claude.com/docs/en/claude-directory.md#clear-local-data) lists the paths you can delete by hand. To clear a computer completely, for example before you reassign it, [wipe it](#offboard-a-developer).
+* **Background session folders in `~/.claude/jobs/`**: run [`claude rm <id>`](https://code.claude.com/docs/en/agent-view#manage-sessions-from-the-shell) for each session, where `<id>` is the folder's name. If Claude Code [refuses to delete the session](https://code.claude.com/docs/en/agent-view.md#delete-a-session-after-claude-code-refuses), its folder remains.
+* **The Claude Desktop data folder and Cowork data**: see [Code tab data](#code-tab-data) and [Cowork data](#cowork-data) for their locations.
+* **Other paths, such as pasted text in `~/.claude/paste-cache/`**: [Clear local data](https://code.claude.com/docs/en/claude-directory.md#clear-local-data) lists the paths you can delete yourself.
+
+To clear a computer completely, for example before you reassign it, [wipe it](#offboard-a-developer).
 
 ### Offboard a developer
 

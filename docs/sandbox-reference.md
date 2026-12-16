@@ -144,7 +144,7 @@ This table shows what each permission mode does with both requests, in both [san
 | Permission mode | Host you haven't allowed | Unsandboxed command needing approval |
 | :- | :- | :- |
 | Manual, `acceptEdits` | You're asked | You're asked |
-| `auto` | Claude can name the host in the command's `allowed_domains` parameter for the [classifier](https://code.claude.com/docs/en/permission-modes.md#how-the-classifier-evaluates-actions) to review with the command. Hosts Claude didn't name can be blocked | The classifier decides |
+| `auto` | Claude can name the host in the command's `allowed_domains` parameter for the [classifier](https://code.claude.com/docs/en/permission-modes.md#how-the-classifier-evaluates-actions) to review with the command. Hosts Claude didn't name can be blocked | The classifier decides, apart from [actions no mode auto-approves](https://code.claude.com/docs/en/permission-modes.md#actions-no-mode-auto-approves) |
 | `plan` | The command can connect if `bypassPermissions` mode is available. Otherwise, you're asked | See [how plan mode handles commands](https://code.claude.com/docs/en/permission-modes.md#analyze-before-you-edit-with-plan-mode) |
 | `dontAsk` | Blocked | Denied |
 | `bypassPermissions` | The command connects with no prompt | The command can run with no prompt, apart from [actions no mode auto-approves](https://code.claude.com/docs/en/permission-modes.md#actions-no-mode-auto-approves) |

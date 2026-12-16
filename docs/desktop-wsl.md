@@ -58,7 +58,7 @@ If a Desktop feature is unavailable or limited in a WSL session, check whether i
 
 You can't turn on the integrated terminal or connectors for a WSL session in settings:
 
-* **Claude account**: the two features are rolling out separately. Select **Help > Check for Updates…**. For a Microsoft Store install, update in the Store. If a feature is still missing after you update, there's nothing to do.
+* **Claude account**: [update Desktop](https://code.claude.com/docs/en/desktop.md#check-your-version). The terminal is still rolling out, so it can be missing after you update.
 * **[Third-party provider](https://code.claude.com/docs/en/third-party-integrations.md)**: before Claude Desktop v7.37095.0, the **Connectors** entry in the **+** menu is grayed out in WSL sessions, and from that version on you can use it. If [your version](https://code.claude.com/docs/en/desktop.md#check-your-version) is earlier, select **Help > Check for Updates…**, or ask your administrator to update Desktop if you don't see that item. For a Microsoft Store install, update in the Store.
 
 ## Managed devices

@@ -211,9 +211,7 @@ Set [`crossSessionInbound`](https://code.claude.com/docs/en/settings-reference#c
 
 Beyond editing a settings file, you can select the value in the `/config` row **Messages from your other sessions**. Claude Code writes the value you select to your user settings. The row requires Claude Code v2.1.232 or later and doesn't appear while managed settings or the `--settings` flag sets the key, since a user-settings value wouldn't apply then. Claude Code rejects the `/config crossSessionInbound=value` shorthand for this key.
 
-To see which value applies, follow the `crossSessionInbound` precedence rules in the [settings reference](https://code.claude.com/docs/en/settings-reference.md#crosssessioninbound).
-
-When no value applies, Claude Code decides per message from the two sessions' permission modes. It groups sessions that [bypass permission prompts](https://code.claude.com/docs/en/permission-modes.md#skip-all-checks-with-bypasspermissions-mode) into one class, and every other session into the other. Plan mode counts as bypassing in interactive terminal sessions with bypass permissions available, and [auto](https://code.claude.com/docs/en/permission-modes.md#eliminate-prompts-with-auto-mode), `acceptEdits`, and `dontAsk` count as prompting:
+When no value applies under the [precedence rules](https://code.claude.com/docs/en/settings-reference.md#crosssessioninbound), Claude Code decides per message from the two sessions' permission modes, with exceptions such as messages [refused in some Agent SDK apps](#non-interactive-sessions). It groups sessions that [bypass permission prompts](https://code.claude.com/docs/en/permission-modes.md#skip-all-checks-with-bypasspermissions-mode) into one class, and every other session into the other. Plan mode counts as bypassing in interactive terminal sessions with bypass permissions available, and [auto](https://code.claude.com/docs/en/permission-modes.md#eliminate-prompts-with-auto-mode), `acceptEdits`, and `dontAsk` count as prompting:
 
 * **The receiving session prompts for permissions**: Claude Code delivers each message. It holds one for your approval only when the sending session identifies itself as bypassing permission prompts.
 * **The receiving session bypasses permission prompts**: Claude Code holds each message for your approval. It delivers one only when the sending session identifies itself as also bypassing.
@@ -242,6 +240,10 @@ A `-p` session can't show the approval dialog. When the [inbound default](#contr
 Set `dialogExpiry` to `"never"` to keep default-held messages until the session ends. A message held by an explicit `hold` setting doesn't expire; Claude Code delivers it when an `accept` later applies.
 
 To let a `-p` worker take messages unattended, start it with `crossSessionInbound` set to `accept` in its `--settings` value. An `accept` in your user settings also works but applies to every session you run.
+
+> [!NOTE]
+>
+> To let an [Agent SDK](https://code.claude.com/docs/en/agent-sdk/overview.md) app on macOS or Linux receive messages from sessions whose config directory differs from the app's, set `crossSessionInbound` to `accept` in the SDK's [`settings` option](https://code.claude.com/docs/en/agent-sdk/typescript#options). Claude Code v2.1.349 and later can refuse those messages when your app sets [`CLAUDE_CONFIG_DIR`](https://code.claude.com/docs/en/env-vars) and excludes the `user` [setting source](https://code.claude.com/docs/en/agent-sdk/claude-code-features.md#control-filesystem-settings-with-settingsources). Use `accept` only when you trust the sessions that can message the app.
 
 ### The session's inbox socket
 

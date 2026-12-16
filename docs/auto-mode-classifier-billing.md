@@ -14,7 +14,7 @@ agent:
 
 > Resolve Claude Code's auto mode notice saying this session isn't eligible: what it means, why it appears, and what to do.
 
-In [auto mode](https://code.claude.com/docs/en/permission-modes.md#eliminate-prompts-with-auto-mode), a classifier checks actions such as shell commands and network requests before they run. Wherever [server-side checks are on](https://code.claude.com/docs/en/permission-modes.md#server-side-classifier-review), the server performs those checks as part of the session's own model requests.
+In [auto mode](https://code.claude.com/docs/en/permission-modes.md#eliminate-prompts-with-auto-mode), a classifier checks actions such as shell commands and network requests before they run. Wherever [server-side checks are on](https://code.claude.com/docs/en/permission-modes.md#server-side-classifier-review), the server performs most of those checks as part of the session's own model requests.
 
 This notice means the server's checks aren't reaching your session, so Claude Code is making its own classifier requests instead:
 
@@ -32,16 +32,23 @@ The notice holds the action until you answer it:
 
 * **Enter** continues: the held action and the rest of the session use Claude Code's own classifier requests, billed as token usage as before, unless [the API has stopped accepting them](#stop-approval-prompts-behind-a-gateway). The notice doesn't appear again in that session. When the notice named a gateway, acknowledging it keeps it from reappearing on this machine for 24 hours. When it didn't, the notice returns the next time a session falls back.
 * **Esc** or **Ctrl+C** cancels: the held action doesn't run and the current turn stops, with the session still in auto mode. Nothing is remembered, so the notice appears again before the next checked action.
+* To stop using auto mode instead, switch permission modes with `Shift+Tab` after you answer.
 
-To stop using auto mode instead, switch permission modes with `Shift+Tab` after you answer.
+Your session continues in auto mode when the notice can't wait for an answer, as in [non-interactive mode](https://code.claude.com/docs/en/headless.md). On v2.1.337 or later, if [the API has stopped accepting Claude Code's own classifier requests](#stop-approval-prompts-behind-a-gateway), Claude Code can deny the actions auto mode would check.
 
-Your session continues in auto mode when the notice can't wait for an answer, as in [non-interactive mode](https://code.claude.com/docs/en/headless.md). With `-p`, look for the notice's text on stderr. In `stream-json` output, look instead for a `system` warning message, which Agent SDK applications can read from the message stream. After you acknowledge a notice naming a gateway, Claude Code can skip the notice's text on this machine for 24 hours.
+With `-p`, look for the notice's text on stderr. In `stream-json` output, the notice is a `system` warning message, which Agent SDK applications can read from the message stream. After you acknowledge a notice naming a gateway, Claude Code can skip the notice's text on this machine for 24 hours.
 
 ## Stop approval prompts behind a gateway
 
-When auto mode's server-side checks aren't reaching your interactive terminal session and the API has stopped accepting Claude Code's fallback classifier requests, you approve each action auto mode would check. The prompt says `Auto mode can't check actions in this session, so this one needs your approval`.
+When server-side checks aren't reaching your session and the API has stopped accepting Claude Code's fallback classifier requests, you approve most actions auto mode would check, or they're denied. In a terminal, you see `Auto mode can't check actions in this session, so this one needs your approval`. On v2.1.337 or later, the VS Code panel and the Desktop Code tab ask too.
 
-To stop the prompts, have your gateway pass the server's checks through, as [Make the session eligible](#make-the-session-eligible) describes, then restart Claude Code. `/clear` isn't enough.
+On v2.1.337 or later, Claude Code denies an action instead of asking in `-p` runs, background sessions, [agent teammates' split panes](https://code.claude.com/docs/en/agent-teams.md#choose-a-display-mode), Desktop routines, and, by default, the Agent SDK. It also denies instead of asking if `autoMode.soft_deny` or `autoMode.hard_deny` rules come from managed settings or the `--settings` flag.
+
+On v2.1.337 or later, follow these steps to stop the prompts or denials:
+
+1. Have your gateway pass the server's checks through, as [Make the session eligible](#make-the-session-eligible) describes.
+2. Remove `CLAUDE_CODE_AUTO_MODE_SERVER=0` if you set it, and `CLAUDE_CODE_DISABLE_EXPERIMENTAL_BETAS=1` if your gateway doesn't need it. Either variable can turn the server's checks off, and the `0` doesn't stop the prompts or denials.
+3. Restart Claude Code. `/clear` isn't enough.
 
 Pressing **Enter** at the classifier charge notice doesn't stop these prompts. If Claude Code offers to switch you to accept edits mode, that mode has no safety check.
 

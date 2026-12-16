@@ -24,7 +24,7 @@ Deploy managed settings on users' computers to [limit where sessions run](#limit
 
 ## Limit where Claude Desktop runs sessions
 
-To control where Claude Desktop runs Claude Code sessions, deploy any of these [managed settings](#where-the-settings-go) keys to each user's computer:
+To control where Claude Desktop runs Claude Code sessions, deploy one or both of these [managed settings](#where-the-settings-go) keys to each user's computer:
 
 * **Limit SSH sessions to approved hosts**: the [`sshHostAllowlist`](https://code.claude.com/docs/en/settings-reference#sshhostallowlist) key
 * **Turn off local sessions**: the [`disableDesktopLocalSessions`](https://code.claude.com/docs/en/settings-reference#disabledesktoplocalsessions) key
@@ -216,7 +216,7 @@ Delete `~/.claude/remote/`. To remove Claude Code's data in `~/.claude/` too, se
 
 With a Claude account, Claude Desktop can sign Claude Code in on a remote machine for up to 30 days, or [your organization's session length](#shorten-the-session-length) if that is shorter. An SSH session can also run on the separate sign-in of Desktop's Code tab, which lasts up to 30 days whatever your organization's session length.
 
-Not every plan and organization gets the sign-in for remote machines, and you can't list which members have it, so plan for each sign-in to last up to 30 days. No setting turns off only the Claude Code sign-in for remote machines. Each member sees their own Claude Code sign-ins at claude.ai under **Settings > Account**, and can log out of any of them.
+Not every plan and organization gets the sign-in for remote machines, and you can't list which members have it, so plan for each sign-in to last up to 30 days. No setting turns off only the Claude Code sign-in for remote machines. Each member can log out of their own sign-ins at claude.ai under **Settings > Account**, where Desktop's are named **Claude desktop app**.
 
 > [!WARNING]
 >
@@ -269,7 +269,7 @@ To find out who connected to a remote machine, read the SSH server's log on that
 
 While a task still runs on a machine that refuses the user's key, Desktop keeps trying to log in. Each try is a failed login in the server's log.
 
-If the SSH server's log shows connections that close before any login, they can be Desktop's tests of the SSH port. Desktop opens a connection to the port and closes it at once, without sending anything.
+If the SSH server's log shows connections that close before any login, they can be Desktop's tests of the SSH port. Desktop opens a connection to the port and closes it without sending anything.
 
 ### Windows remote machines
 

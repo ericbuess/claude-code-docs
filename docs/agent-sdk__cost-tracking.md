@@ -41,7 +41,9 @@ Both SDKs use the same underlying cost model and expose the same granularity. Th
 
 Cost tracking depends on understanding how the SDK scopes usage data:
 
-* **`query()` call:** one invocation of the SDK's `query()` function. A single call can involve multiple steps: Claude responds, uses tools, gets results, and responds again. Each call produces one [`result`](https://code.claude.com/docs/en/agent-sdk/typescript#sdkresultmessage) message at the end, except in [streaming input mode](https://code.claude.com/docs/en/agent-sdk/streaming-vs-single-mode.md), where one `query()` call carries multiple user turns and each turn emits its own `result` message.
+* **`query()` call:** one invocation of the SDK's `query()` function. A single call can involve multiple steps: Claude responds, uses tools, gets results, and responds again. Each call produces one [`result`](https://code.claude.com/docs/en/agent-sdk/typescript#sdkresultmessage) message at the end, or more than one in these cases:
+  * In [streaming input mode](https://code.claude.com/docs/en/agent-sdk/streaming-vs-single-mode.md), one `query()` call carries multiple user turns and each turn emits its own `result` message.
+  * In single message input mode, background work still running after the final turn, such as a background command or a [subagent](https://code.claude.com/docs/en/agent-sdk/subagents.md), can add a further `result` message.
 * **Step:** a single request/response cycle within a `query()` call. Each step produces assistant messages with token usage.
 * **Session:** a series of `query()` calls linked by a session ID through the `resume` option. A resumed call's results report the session's whole spend, not just that call's own. See [Accumulate costs across multiple calls](#accumulate-costs-across-multiple-calls) for how the totals carry over.
 
@@ -55,7 +57,7 @@ When Claude responds, it sends one or more assistant messages. In TypeScript, ea
 
 **2. The result message provides the cumulative estimate**
 
-When the `query()` call completes, the SDK emits a result message with `total_cost_usd` and cumulative `usage`, typed as [`SDKResultMessage`](https://code.claude.com/docs/en/agent-sdk/typescript#sdkresultmessage) in TypeScript and [`ResultMessage`](https://code.claude.com/docs/en/agent-sdk/python#resultmessage) in Python. If you only need the estimated total, you can ignore the per-step usage and read this single value.
+The agent loop ends with a result message, typed as [`SDKResultMessage`](https://code.claude.com/docs/en/agent-sdk/typescript#sdkresultmessage) in TypeScript and [`ResultMessage`](https://code.claude.com/docs/en/agent-sdk/python#resultmessage) in Python, that includes `total_cost_usd`. If you only need the estimated total, you can ignore the per-step usage and read the last nonzero `total_cost_usd` value.
 
 If you make multiple independent `query()` calls, each result reflects only the cost of that individual call. A call that resumes a session also counts the session's earlier spend.
 
@@ -84,8 +86,9 @@ In TypeScript, the SDK also emits an [`SDKConversationResetMessage`](https://cod
 
 ## Get the total cost of a query
 
-The result message, typed as [`SDKResultMessage`](https://code.claude.com/docs/en/agent-sdk/typescript#sdkresultmessage) in TypeScript and [`ResultMessage`](https://code.claude.com/docs/en/agent-sdk/python#resultmessage) in Python, marks the end of the agent loop for a `query()` call. It includes `total_cost_usd`, the cumulative estimated cost across all steps in that call. A call that resumes a session also counts the session's earlier spend. Two caveats apply when you read the value:
+The result message, typed as [`SDKResultMessage`](https://code.claude.com/docs/en/agent-sdk/typescript#sdkresultmessage) in TypeScript and [`ResultMessage`](https://code.claude.com/docs/en/agent-sdk/python#resultmessage) in Python, includes `total_cost_usd`, the estimated cost of all the `query()` call's steps so far. A call that resumes a session also counts the session's earlier spend. These caveats apply when you read the value:
 
+* A call can yield [more than one result](#understand-token-usage), each with the call's running total, so read the last nonzero value.
 * In Python the field is typed as optional, so check that it isn't `None` before you read it.
 * Success and error results both carry it, though the final result of a [session crash](#recover-totals-after-a-session-crash) may carry it zeroed.
 
@@ -99,9 +102,14 @@ The three result-level fields differ in what they count when the agent spawns [s
 | `total_cost_usd` | Included. Counts subagent requests alongside the top-level loop |
 | `modelUsage` / `model_usage` | Included. Counts subagent requests alongside the top-level loop, broken down by model |
 
-In [single message input mode](https://code.claude.com/docs/en/agent-sdk/streaming-vs-single-mode.md#choose-single-shot-or-streaming-input), Claude Code waits for background subagents still running at the end of the final turn before emitting the result. The wait lasts up to the cap described in [background tasks at exit](https://code.claude.com/docs/en/headless.md#background-tasks-at-exit). The result's `total_cost_usd`, `duration_api_ms`, and `modelUsage`, or `model_usage` in Python, include the work done during that wait.
+In [single message input mode](https://code.claude.com/docs/en/agent-sdk/streaming-vs-single-mode.md#choose-single-shot-or-streaming-input), Claude Code waits for background subagents still running at the end of the final turn.
 
-The following examples iterate over the message stream from a `query()` call and print the total cost when the `result` message arrives:
+What the last `result` message includes depends on how that wait ends:
+
+* **The subagents finish**: `total_cost_usd`, `duration_api_ms`, and `modelUsage`, or `model_usage` in Python, include their work.
+* **Claude Code stops them first, for example at the [wait cap](https://code.claude.com/docs/en/headless.md#background-tasks-at-exit)**: the same fields can omit what they spent after the final turn.
+
+The following examples iterate over the message stream from a `query()` call in single message input mode and print the running cost total each time a `result` message arrives:
 
 ```typescript TypeScript theme={null}
 import { query } from "@anthropic-ai/claude-agent-sdk";
@@ -109,7 +117,7 @@ import { query } from "@anthropic-ai/claude-agent-sdk";
 try {
   for await (const message of query({ prompt: "Summarize this project" })) {
     if (message.type === "result") {
-      console.log(`Total cost: $${message.total_cost_usd}`);
+      console.log(`Running total: $${message.total_cost_usd}`);
     }
   }
 } catch (error) {
@@ -130,7 +138,7 @@ async def main():
     try:
         async for message in query(prompt="Summarize this project"):
             if isinstance(message, ResultMessage):
-                print(f"Total cost: ${message.total_cost_usd or 0}")
+                print(f"Running total: ${message.total_cost_usd or 0}")
     except Exception as error:
         # A single-shot query() raises after yielding an error result. If the
         # failure was an error result, the branch above has already run;
@@ -155,7 +163,7 @@ Each assistant message contains a nested `BetaMessage` (accessed via `message.me
 >
 > The deduplicated per-step values are accurate for input and cache tokens. Per-step `output_tokens` is a placeholder, so [read output tokens from the result message](#read-output-tokens-from-the-result-message).
 
-The following example accumulates input tokens across all steps, counting each unique main-loop message ID only once and skipping subagent messages, and reads the output total from the result message, which covers the main loop:
+The following example accumulates input tokens across all steps. It counts each unique main-loop message ID only once and skips subagent messages. It also adds up the output total from each result message, which covers the main loop for that result's turn:
 
 ```typescript theme={null}
 import { query } from "@anthropic-ai/claude-agent-sdk";
@@ -176,9 +184,9 @@ try {
       }
     }
     if (message.type === "result") {
-      // Per-step output_tokens is a placeholder; the result message
-      // carries the accumulated output total.
-      resultOutputTokens = message.usage.output_tokens;
+      // Per-step output_tokens is a placeholder; each result message
+      // carries its turn's output total, and a call can emit several.
+      resultOutputTokens += message.usage.output_tokens;
     }
   }
 } catch (error) {
@@ -227,14 +235,14 @@ try {
 
 Each `query()` call returns `total_cost_usd` on its results. How you combine the values depends on whether the calls share a session:
 
-* **Independent calls, with no `resume` or `continue` option**: each result covers only its own call, so add the totals yourself, as the examples below do.
+* **Independent calls, with no `resume` or `continue` option**: each call's results cover only that call, so add each call's last total yourself, as the examples below do.
 * **Calls that resume the same session**: Claude Code saves the session's totals to its [transcript](https://code.claude.com/docs/en/sessions.md#where-transcripts-are-stored) when the process exits normally and restores them when a later call resumes or forks the session. Each result already includes the session's earlier spend. Read the latest result for the session total; summing results double-counts the restored spend. Before v2.1.277, a session that you resumed through the SDK or `claude -p` started its totals at zero, so each call's results covered only that call.
 
 Either way, the combined figure is still a [client-side estimate](#estimates-not-billing).
 
 In streaming input mode, read each call's total as described in [Track costs in streaming input mode](#track-costs-in-streaming-input-mode). For a call that ended in a crash, see [Recover totals after a session crash](#recover-totals-after-a-session-crash).
 
-The following examples run two `query()` calls sequentially, add each call's `total_cost_usd` to a running total, and print both the per-call and combined cost:
+The following examples run two `query()` calls sequentially, add each call's last `total_cost_usd` to a running total, and print both the per-call and combined cost:
 
 ```typescript TypeScript theme={null}
 import { query } from "@anthropic-ai/claude-agent-sdk";
@@ -248,20 +256,25 @@ const prompts = [
 ];
 
 for (const prompt of prompts) {
+  // A call can yield more than one result, and total_cost_usd on each is the
+  // call's running total. Keep the last one rather than summing them, and
+  // skip any zeroed result from a crash.
+  let callCost = 0;
   try {
     for await (const message of query({ prompt })) {
-      if (message.type === "result") {
-        totalSpend += message.total_cost_usd;
-        console.log(`This call: $${message.total_cost_usd}`);
+      if (message.type === "result" && message.total_cost_usd > 0) {
+        callCost = message.total_cost_usd;
       }
     }
   } catch (error) {
     // A single-shot query() throws after yielding an error result. If the
-    // failure was an error result, this call's cost was already counted;
+    // failure was an error result, its cost is already in callCost;
     // connection or process failures yield no result message. Continue
     // with the next prompt.
     console.error(`Call failed: ${error}`);
   }
+  totalSpend += callCost;
+  console.log(`This call: $${callCost}`);
 }
 
 console.log(`Total spend: $${totalSpend.toFixed(4)}`);
@@ -282,18 +295,22 @@ async def main():
     ]
 
     for prompt in prompts:
+        # A call can yield more than one result, and total_cost_usd on each is
+        # the call's running total. Keep the last one rather than summing them,
+        # and skip any zeroed result from a crash.
+        call_cost = 0.0
         try:
             async for message in query(prompt=prompt):
-                if isinstance(message, ResultMessage):
-                    cost = message.total_cost_usd or 0
-                    total_spend += cost
-                    print(f"This call: ${cost}")
+                if isinstance(message, ResultMessage) and message.total_cost_usd:
+                    call_cost = message.total_cost_usd
         except Exception as error:
             # A single-shot query() raises after yielding an error result. If
-            # the failure was an error result, this call's cost was already
-            # counted; connection or process failures yield no result message.
+            # the failure was an error result, its cost is already in call_cost;
+            # connection or process failures yield no result message.
             # Continue with the next prompt.
             print(f"Call failed: {error}")
+        total_spend += call_cost
+        print(f"This call: ${call_cost}")
 
     print(f"Total spend: ${total_spend:.4f}")
 
@@ -309,13 +326,13 @@ For accurate cost tracking, account for the placeholder output count on assistan
 
 Claude Code builds each assistant message from the usage the API reported when the response began, so the message's `output_tokens` is only the count the API had reported at `message_start`, before the response was generated. One API response can produce several assistant messages, and every one of them carries that same placeholder.
 
-The API reports the real output count at the end of the response, and Claude Code adds it to the result message. Read output tokens from the result's `usage`, or from `modelUsage` for a per-model breakdown.
+The API reports the real output count at the end of the response, and Claude Code adds it to the result message. To get a call's main-loop output tokens, add up `usage.output_tokens` across its results, since each covers only its own turn. For a per-model breakdown that includes subagents, read `modelUsage`, or `model_usage` in Python, which is a running total like `total_cost_usd`.
 
 ### Track costs on failed conversations
 
 Both success and error result messages include `usage` and `total_cost_usd`; in Python both fields are typed as optional, so check that they aren't `None` before you read them.
 
-If a conversation fails midway, you still consumed tokens up to the point of failure. Read cost data from every result message, whether its `subtype` is `success` or one of the error subtypes. On some error results, `usage` reports less than the call spent:
+If a conversation fails midway, you still consumed tokens up to the point of failure. Read cost data from results with an error `subtype` as well as `success` results. On some error results, `usage` reports less than the call spent:
 
 * **`error_during_execution` after a [session crash](#recover-totals-after-a-session-crash)**: every cost field may be zeroed.
 * **`error_max_budget_usd`**: `usage` leaves out the response that crossed the budget, while `total_cost_usd` and `modelUsage` include it.
@@ -324,11 +341,10 @@ Where you have the choice, account from `total_cost_usd` or `modelUsage` rather 
 
 ### Recover totals after a session crash
 
-When the Claude Code process crashes, it emits a final `error_during_execution` result and exits, in single-shot and streaming input mode alike. That result may carry zeroed `usage`, `total_cost_usd`, and `modelUsage`, so recover the call's totals from what arrived before it. Step 1 recovers the full totals whenever an earlier result exists; the fallback in step 2 recovers only the main loop's input and cache tokens.
+When the Claude Code process crashes, the call ends with no final result, or with an `error_during_execution` result that may carry zeroed `usage`, `total_cost_usd`, and `modelUsage`. Recover what you can from what arrived before the crash.
 
 1. Use the result of the turn before the crash. In streaming input mode, it holds the running total described in [Track costs in streaming input mode](#track-costs-in-streaming-input-mode). Go to step 2 instead when that result can't help you:
-   * The call was single-shot, so no earlier result exists.
-   * The crash happened on the first turn.
+   * No result arrived before the crash.
    * The turn before the crash was the `/clear` itself, so its result covers only the reset.
 2. Sum the `usage` on the assistant messages instead, counting each API response once, as the [Track per-step usage](#track-per-step-usage) example does. In single-shot mode, sum all of them; in streaming input mode, sum the ones that arrived after the last result. This gives you the main loop's input and cache tokens. Subagent usage isn't recoverable this way, and neither are output tokens or USD cost, because [per-step `output_tokens` is a placeholder](#read-output-tokens-from-the-result-message).
 
