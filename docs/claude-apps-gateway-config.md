@@ -16,17 +16,11 @@ agent:
 
 A Claude apps gateway deployment is configured by one YAML file, conventionally `gateway.yaml`. The file defines everything the gateway does: where it listens, how developers sign in, where inference goes, and which policies and telemetry apply. This page is the reference for every option in that file.
 
-To write your first one, start from the [quickstart](https://code.claude.com/docs/en/claude-apps-gateway#quickstart), which builds a minimal working config and runs it. Once you have a config you're happy with, the [deployment guide](https://code.claude.com/docs/en/claude-apps-gateway-deploy.md) covers containerizing and hosting it on Kubernetes, Cloud Run, or your own platform.
-
-The gateway reads the file once, at startup, with `claude gateway --config /path/to/gateway.yaml`. Every option is validated against a schema at boot, so a malformed config fails at start with a field-level error rather than at first use.
-
-The [complete example](#complete-example) at the end of this page exercises every section.
+To write your first `gateway.yaml` file, start from the [quickstart](https://code.claude.com/docs/en/claude-apps-gateway#quickstart). To host the gateway on Kubernetes, Cloud Run, or your own platform, see the [deployment guide](https://code.claude.com/docs/en/claude-apps-gateway-deploy.md). The gateway reads the file once, at startup, with `claude gateway --config /path/to/gateway.yaml`.
 
 ## File structure
 
-Five sections are [required](#required-sections). Every other section is [optional](#optional-sections), and an omitted section takes its defaults.
-
-**Required sections:**
+A `gateway.yaml` file has five [required sections](#required-sections):
 
 * [`listen`](#listen): bind address, public URL, TLS termination
 * [`oidc`](#oidc): your identity provider (IdP), including issuer, client, claim mapping, and who may sign in
@@ -34,7 +28,7 @@ Five sections are [required](#required-sections). Every other section is [option
 * [`store`](#store): PostgreSQL, for device grants and rate-limit counters
 * [`upstreams`](#upstreams): where inference goes, whether Anthropic, Amazon Bedrock, Claude Platform on AWS, Claude Models on Google Cloud (Anthropic managed), Google Cloud's Agent Platform, or Microsoft Foundry
 
-**Optional sections:**
+Every other section is [optional](#optional-sections), and an omitted section takes its defaults:
 
 * [`login_notice`](#login_notice): a notice developers see when they sign in
 * [`admin`](#admin): Admin API auth and retention for spend limits
@@ -48,7 +42,9 @@ Five sections are [required](#required-sections). Every other section is [option
 
 ## Secret expansion
 
-Don't write secrets such as `client_secret`, `jwt_secret`, or `postgres_url` directly in `gateway.yaml`. Reference them with one of the forms below, and the gateway resolves the value at boot from an environment variable or a file:
+Don't write secrets such as `client_secret`, `jwt_secret`, or `postgres_url` directly in `gateway.yaml`.
+
+Use one of these forms to reference an environment variable or a file, which the gateway resolves at boot:
 
 | Form | Resolves to | Use for |
 | - | - | - |
@@ -56,6 +52,8 @@ Don't write secrets such as `client_secret`, `jwt_secret`, or `postgres_url` dir
 | `${file:/path}` | Contents of the file at that absolute path, trimmed. The reference must be the field's entire value: unlike `${VAR}`, it isn't expanded inside a longer string, so for a database password set `store.password` rather than embedding it in `postgres_url`. | Kubernetes Secret volume mounts, Vault Agent, SOPS |
 
 ## Required sections
+
+Every `gateway.yaml` file needs these five sections.
 
 ### `listen`
 
@@ -65,28 +63,27 @@ The `listen` block controls where the gateway serves: the bind address and port,
 | - | - | - |
 | `host` | No | Bind address. Default `0.0.0.0`. |
 | `port` | No | Bind port. Default `8080`. |
-| `public_url` | Unless `host` is loopback | The externally visible `https://` origin, used to build the IdP `redirect_uri` and discovery metadata. Required whenever `host` isn't a loopback address, whether TLS terminates at a proxy such as an ALB, Ingress, or Cloud Run or at the gateway itself through `tls`, because the gateway never derives its own origin from `X-Forwarded-*` headers; they are client-spoofable. Boot fails without it. `trusted_proxies` below governs client-IP resolution only. Also required to enable [telemetry](#telemetry), because the gateway builds the OTLP endpoint it pushes to clients from this URL. |
+| `public_url` | Unless `host` is loopback | The externally visible `https://` origin, used to build the IdP `redirect_uri` and discovery metadata. Boot fails without it when `host` isn't a loopback address, because the gateway doesn't derive its own origin from client-spoofable `X-Forwarded-*` headers. Also required to enable [telemetry](#telemetry). |
 | `tls.cert` / `tls.key` | No | PEM paths if the gateway terminates TLS itself |
 | `trusted_proxies` | No | CIDRs or IPs of the frontends to trust. When set, the gateway trusts `X-Forwarded-For` only from these peers and records the real client IP for per-IP rate limiting and audit. |
 
 List a frontend in `trusted_proxies` only if the last `X-Forwarded-For` entry that it passes on is one that no developer wrote. List no address or range that developers connect from. A frontend that appends the address of each connection it receives qualifies. One that passes the header on as developers send it doesn't.
 
-`X-Forwarded-For` entries written as `ipv4:port` or `[ipv6]:port`, as some load balancers do, are read with the port dropped. An IPv6 address with a port appended and no brackets may be read as a different address or not read at all. Turn off the port option on any proxy that writes that form.
+If a proxy appends a port to an IPv6 address without brackets, turn off its port option. The gateway may read that `X-Forwarded-For` entry as a different address or not read it at all.
 
 ### `oidc`
 
-The `oidc` block connects the gateway to your identity provider and decides who can sign in. It names the issuer and OAuth client, maps the claims that carry email and groups, and restricts sign-in by email domain or group.
-
-OpenID Connect (OIDC) is the SSO protocol the gateway uses with your identity provider; see [Identity provider setup](https://code.claude.com/docs/en/claude-apps-gateway-deploy.md#identity-provider-setup) for what to register on the IdP side.
+The `oidc` block connects the gateway to your identity provider (IdP) over OpenID Connect (OIDC) and decides who can sign in. For what to register on the IdP side, see [Identity provider setup](https://code.claude.com/docs/en/claude-apps-gateway-deploy.md#identity-provider-setup).
 
 | Field | Required | Description |
 | - | - | - |
-| `issuer` | Yes | OIDC discovery base. Must serve discovery at `/.well-known/openid-configuration`. Use HTTPS in production; the gateway accepts an `http://` issuer. A loopback issuer such as `http://localhost:8081` is rejected by the [SSRF guard](https://code.claude.com/docs/en/claude-apps-gateway-deploy.md#threat-model-summary) unless `CLAUDE_GATEWAY_ALLOW_LOOPBACK=1` is set in the gateway's environment. |
+| `issuer` | Yes | OIDC discovery base. Must serve discovery at `/.well-known/openid-configuration`. Use HTTPS in production; the gateway accepts an `http://` issuer. A loopback issuer such as `http://localhost:8081` is rejected by the [SSRF guard](https://code.claude.com/docs/en/claude-apps-gateway-deploy.md#ssrf-guard) unless `CLAUDE_GATEWAY_ALLOW_LOOPBACK=1` is set in the gateway's environment. |
 | `client_id` | Yes | From your OAuth client registration |
 | `client_secret` | Unless `token_endpoint_auth_method` is `private_key_jwt` | From your OAuth client registration. Leave it out when you use [certificate client authentication](#certificate-client-authentication). |
 | `allowed_email_domains` | No | Reject id\_tokens whose email isn't in one of these domains, case-insensitive. Defense-in-depth against multi-tenant IdP misconfiguration. Independent of this setting, an id\_token whose `email_verified` claim is explicitly `false` is rejected. |
-| `allowed_groups` | No | Restrict sign-in to members of these IdP groups, matched against `groups_claim`. A user in an allowed email domain but in none of these groups is rejected. Requires the IdP to emit the groups claim. Matching is an exact, case-sensitive string comparison against the values in that claim, and the gateway doesn't expand nested groups: to admit members of a sub-group, list the sub-group here or configure the IdP to emit flattened membership. |
+| `allowed_groups` | No | Restrict sign-in to members of these IdP groups. Requires the IdP to emit groups. Matching is exact and case-sensitive. To allow members of a nested group, list the nested group here or configure the IdP to emit flattened membership. |
 | `groups_claim` | No | Which id\_token claim carries group membership. Default `groups`. Microsoft Entra emits app roles under `roles`. Accepts a flat key or an RFC 6901 JSON Pointer such as `/resource_access/gateway/roles` for nested claims. |
+| `groups_jsonpath` | No | [Read groups from a list of objects](#read-groups-from-a-list-of-objects) in the token, in place of `groups_claim`. Requires v2.1.331 or later on each gateway replica, because an older gateway fails to boot with the key. |
 | `google_groups` | No | Look up the signed-in user's groups through the Google Workspace Admin SDK Directory API, because Google's id\_token carries no groups claim. Set `service_account_json_path` to a service-account key file with domain-wide delegation on the `https://www.googleapis.com/auth/admin.directory.group.readonly` scope, and `admin_email` to a Workspace administrator the service account impersonates; the Directory API requires a real admin subject. Each user's group email addresses become their groups claim, so `allowed_groups` and `managed.policies.match.groups` match on group emails. |
 | `email_claim` | No | Which id\_token claim carries the user's email. Default `email`. Some IdPs, such as ADFS, emit `upn` instead. Accepts a flat key, a JSON Pointer, or a list of fallback keys where the first present key is used. |
 | `scopes` | No | Full override of the OIDC scopes the gateway requests. Default `[openid, profile, email, offline_access]`. Set when your IdP rejects scopes it doesn't recognize, or requires a custom scope to emit groups or email. Must include `openid`. Dropping `offline_access` disables refresh tokens, so developers re-run the browser login every `session.ttl_hours`. See [Identity provider setup](https://code.claude.com/docs/en/claude-apps-gateway-deploy.md#identity-provider-setup) for per-IdP scope recipes such as Google's refresh-token flow. |
@@ -103,6 +100,25 @@ OpenID Connect (OIDC) is the SSO protocol the gateway uses with your identity pr
 | `use_proxy` | No | Send the gateway's own IdP requests through the forward proxy in `HTTPS_PROXY` or `HTTP_PROXY`, honoring `NO_PROXY`. `false` keeps those requests direct. Requires v2.1.227 or later; see [IdP requests through a forward proxy](#idp-requests-through-a-forward-proxy) below. |
 | `form_action_origins` | No | Additional origins for the `/device` page's `Content-Security-Policy: form-action` directive. The gateway already allows `'self'` and the discovered `authorization_endpoint` origin, but Chrome enforces `form-action` against the entire redirect chain. If your IdP redirects through a second host, such as Azure AD federated to ADFS, hub-spoke Okta, or a corporate SSO interceptor, list every origin the authorization request may redirect through. |
 | `ca_cert_pem` | No | The PEM-encoded CA certificate itself, not a path to a file. For IdP requests only, this certificate replaces all other trusted CAs. To load a mounted file, write `${file:/etc/gateway/idp-ca.pem}`. Use for Keycloak or Dex behind corporate PKI. |
+
+#### Read groups from a list of objects
+
+If your IdP sends roles in a list of objects, such as one entry per application, read groups from it with `groups_jsonpath` in place of `groups_claim`.
+
+This example reads the role names from the entry whose `resource_id` is `<id>`. Replace the field names and `<id>` with your IdP's:
+
+```yaml theme={null}
+oidc:
+  groups_jsonpath: $.user_authorization[?@.resource_id=='<id>'].permissions[*].name
+```
+
+The `groups_jsonpath` field accepts these parts of RFC 9535 JSONPath:
+
+* `.name` or `['name']`: a field
+* `[*]`: each entry in a list
+* `[?@.field=='value']`: the entries whose `field` is that string
+
+To keep other applications' roles from counting as groups, filter on an ID that your IdP assigns rather than a display name.
 
 #### Certificate client authentication
 
@@ -160,15 +176,58 @@ The gateway reads the key and certificate once at boot, so a changed file takes 
 
 #### IdP requests through a forward proxy
 
-The inference upstreams honor `HTTPS_PROXY` and `HTTP_PROXY` on every version. The gateway's own requests to the IdP, discovery, JWKS, token, and userinfo, go direct unless you set `oidc.use_proxy: true`, which requires v2.1.227 or later. When a proxy variable is set, `use_proxy` is unset, and the issuer isn't covered by `NO_PROXY`, the gateway keeps those requests direct and logs a notice at boot asking you to choose; `use_proxy: false` keeps them direct and silences the notice.
+By default, the gateway's discovery, JWKS, token, and userinfo requests go direct to the IdP. To send them through your forward proxy on v2.1.227 or later, follow these steps:
 
-With `use_proxy: true`, the pod resolves each IdP endpoint's hostname itself and asks the proxy to `CONNECT` to the resolved IP address, so the proxy must accept `CONNECT` to the IP address of every host the discovery document names, not only the issuer. Use an `http://` proxy URL. `ca_cert_pem` and the [SSRF guard](https://code.claude.com/docs/en/claude-apps-gateway-deploy.md#threat-model-summary) apply on the proxied path as well.
+1. Set `oidc.use_proxy: true` in `gateway.yaml`.
+2. Set `HTTPS_PROXY` or `HTTP_PROXY` to an `http://` proxy URL in the gateway's environment.
+3. In the proxy, allow `CONNECT` to the IP address of the issuer and of every host the discovery document names. The gateway resolves each hostname itself and asks the proxy for that address.
+4. Allow the gateway's [other outbound requests](#proxy-only-egress) in the proxy too, such as upstreams, telemetry, and Google group lookups. The same variables route them.
 
-[Proxy-only egress](#proxy-only-egress) changes both of these: while it's active, IdP requests follow the proxy unless you set `use_proxy: false`, and the gateway hands the proxy each IdP hostname without resolving it first.
+`ca_cert_pem` and the [SSRF guard](https://code.claude.com/docs/en/claude-apps-gateway-deploy.md#ssrf-guard) apply on the proxied path as well.
+
+While [proxy-only egress](#proxy-only-egress) is active, IdP requests follow the proxy unless you set `use_proxy: false`, and the gateway sends the proxy each IdP hostname without resolving it first.
+
+##### Connect to the IdP by hostname
+
+If your proxy refuses `CONNECT` to IP addresses and you need `NO_PROXY` entries, which rule out [proxy-only egress](#proxy-only-egress), have the gateway hand the proxy your IdP's hostnames instead. Requires v2.1.331 or later.
+
+1. Set `oidc.use_proxy: true` in `gateway.yaml`.
+2. Set `CLAUDE_GATEWAY_IDP_CONNECT_BY_HOSTNAME=1` in the gateway's environment.
+3. Keep the hosts in your IdP's discovery document out of `NO_PROXY` and `no_proxy`.
+4. Use `https` for each IdP URL that goes through the proxy. An `http://` one fails with an `ECONNREFUSED_SSRF` error.
+
+These setups need one more change:
+
+* **Amazon Cognito as your IdP**: write AWS entries in `NO_PROXY` and `no_proxy` as full hostnames, because `.amazonaws.com` matches Cognito.
+* **`provider: anthropic` upstreams, their Workload Identity Federation token exchange, or `telemetry.forward_to`**: allow `CONNECT` to those hosts' IP addresses in the proxy. The gateway still connects to them by IP address.
+
+> [!WARNING]
+>
+> With `CLAUDE_GATEWAY_IDP_CONNECT_BY_HOSTNAME` set, the gateway no longer checks the address that a proxied IdP hostname resolves to. Allow the IdP's hosts in the proxy, and have it refuse a name that resolves to a loopback, unspecified (`0.0.0.0`), link-local, or cloud metadata address.
 
 #### Proxy-only egress
 
-Set `CLAUDE_GATEWAY_PROXY_IS_EGRESS_BOUNDARY=1` in the gateway's environment, next to `HTTPS_PROXY`, when the pod reaches other hosts only through that forward proxy and can't resolve public DNS names itself, or when the proxy refuses `CONNECT` to an IP address. Requires v2.1.277 or later. It's an environment variable rather than a `gateway.yaml` key so that nothing in the config file can relax the gateway's address check.
+With proxy-only egress, the gateway sends hostnames to your forward proxy without resolving them. Turn it on when the proxy refuses `CONNECT` to an IP address, or when the pod reaches other hosts only through the proxy and can't resolve public DNS names itself. Requires v2.1.277 or later.
+
+> [!WARNING]
+>
+> Turn this on only when the proxy's allowlist is at least as strict as the gateway's own check. A proxy that connects anywhere it's asked removes the gateway's [SSRF guard](https://code.claude.com/docs/en/claude-apps-gateway-deploy.md#ssrf-guard) for the requests it carries.
+>
+> While proxy-only egress is active, the gateway doesn't check the address a proxied hostname resolves to. The proxy must refuse these destinations both by name and by resolved address:
+>
+> * Cloud metadata endpoints such as `169.254.169.254` and `metadata.google.internal`
+> * Link-local addresses
+> * The proxy host's own loopback and the unspecified address, `0.0.0.0`
+
+Proxy-only egress stays off unless the gateway's environment meets all three of these conditions:
+
+* `HTTPS_PROXY` or `HTTP_PROXY` is set.
+* `NO_PROXY` and `no_proxy` are empty. If your platform injects either into pods, set both to an empty value on the gateway container.
+* `CLAUDE_GATEWAY_ALLOW_LOOPBACK` isn't turned on. Give a collector or IdP on the pod's own loopback an address the proxy can reach, because the gateway refuses `localhost`-style names while proxy-only egress is active.
+
+You turn it on with an environment variable, so that nothing in `gateway.yaml` can relax the gateway's address check.
+
+Set `CLAUDE_GATEWAY_PROXY_IS_EGRESS_BOUNDARY=1` in the gateway's environment, next to the proxy variables:
 
 ```bash theme={null}
 export HTTPS_PROXY=http://proxy.corp.example.com:3128
@@ -177,29 +236,17 @@ export no_proxy=
 export CLAUDE_GATEWAY_PROXY_IS_EGRESS_BOUNDARY=1
 ```
 
-The gateway logs one `network:` line at boot while proxy-only egress is active.
+In the proxy, allow every destination the gateway needs, including an internal collector and any host configured by IP address.
 
-Each row below is one class of outbound request on a gateway with `HTTPS_PROXY` set, by default and while proxy-only egress is active.
+To confirm it's active, find the `network: proxy <host> is the egress boundary` line in the boot log at the default log level. If one of the three conditions isn't met, the log shows a warning naming the variable, and the gateway keeps the default behavior.
+
+The following table shows how outbound requests leave a gateway that has `HTTPS_PROXY` set:
 
 | Outbound request | Default | Proxy-only egress active |
 | - | - | - |
 | `provider: anthropic` upstreams, Workload Identity Federation token exchange, `telemetry.forward_to` exports | Resolved and checked locally, then `CONNECT` to the checked IP address through the proxy. A telemetry collector listed in `NO_PROXY` is reached directly instead | Hostname handed to the proxy |
-| IdP discovery, JWKS, token, and userinfo | Direct unless [`oidc.use_proxy: true`](#idp-requests-through-a-forward-proxy), then `CONNECT` to the checked IP address | Hostname handed to the proxy, unless `oidc.use_proxy: false` keeps an internal IdP direct |
+| IdP discovery, JWKS, token, and userinfo | Direct unless [`oidc.use_proxy: true`](#idp-requests-through-a-forward-proxy), then `CONNECT` to the checked IP address, or to the hostname if you [connect by hostname](#connect-to-the-idp-by-hostname) | Hostname handed to the proxy, unless `oidc.use_proxy: false` keeps an internal IdP direct |
 | Amazon Bedrock, Claude Platform on AWS, Claude Models on Google Cloud (Anthropic managed), Google Cloud's Agent Platform, and Microsoft Foundry upstreams; Google group lookups | Hostname handed to the proxy | Unchanged |
-
-Proxy-only egress stays off unless the gateway's environment meets all three of these conditions:
-
-* `HTTPS_PROXY` or `HTTP_PROXY` is set.
-* `NO_PROXY` and `no_proxy` are empty. If your platform injects either into pods, set both to an empty value on the gateway container. Listing a telemetry collector in `NO_PROXY` keeps proxy-only egress off.
-* `CLAUDE_GATEWAY_ALLOW_LOOPBACK` isn't turned on. A collector or IdP on the pod's own loopback can't be combined with proxy-only egress, because a loopback address handed to the proxy would be the proxy host's own, so give those services an address the proxy can reach instead. For the same reason the gateway refuses `localhost`-style names outright while proxy-only egress is active.
-
-When one of those conditions isn't met, the gateway logs a warning at boot naming the variable that stopped it and keeps the default behavior.
-
-Once proxy-only egress is active, allow every destination in the proxy, including an internal collector and any host configured by IP address. You can still keep an internal IdP direct with [`oidc.use_proxy: false`](#idp-requests-through-a-forward-proxy).
-
-> [!WARNING]
->
-> Turn this on only when the proxy's allowlist is at least as strict as the gateway's own check. The proxy must refuse cloud metadata endpoints such as `169.254.169.254` and `metadata.google.internal`, link-local addresses, and the proxy host's own loopback, and it must refuse them by the address a name resolves to, not only by name, because the gateway no longer catches a hostname that resolves to one of them. A proxy that connects anywhere it's asked removes the gateway's [SSRF guard](https://code.claude.com/docs/en/claude-apps-gateway-deploy.md#threat-model-summary) for these requests.
 
 ### `session`
 
@@ -219,39 +266,42 @@ The `store` block points the gateway at its PostgreSQL database, which holds dev
 | `postgres_url` | Yes | `postgres://` or `postgresql://` URL with one host, not a comma-separated list. The gateway runs its own schema migrations at boot and on upgrade, so the role needs rights to create and alter tables on the target schema. See [Upgrades](https://code.claude.com/docs/en/claude-apps-gateway-deploy.md#upgrades) and [Postgres](https://code.claude.com/docs/en/claude-apps-gateway-deploy.md#postgres). |
 | `username` | No | Overrides the user in `postgres_url` |
 | `password` | No | Database credential. Set it here rather than in `postgres_url` so the credential stays out of the URL. Accepts any characters and takes precedence over URL credentials. |
-| `max_connections` | No | Postgres connection-pool size per replica. Default `5`, which is conservative and friendly to shared databases. With [spend limits](#admin) enabled, the gateway makes a few database operations per inference request, so raise it for a dedicated database under load, within what [Size the connection pool](https://code.claude.com/docs/en/claude-apps-gateway-deploy.md#size-the-connection-pool) allows. |
-| `connect_timeout_seconds` | No | Seconds the gateway waits when it opens a Postgres connection. A whole number from `1` to `60`, default `5`. Raise it if connection attempts time out when a new gateway instance starts. Requires Claude Code v2.1.274 or later on the gateway server. Earlier versions refuse to start when the key is set. |
-| `readiness_grace_seconds` | No | How many seconds `/readyz` keeps reporting ready after Postgres stops answering. A whole number from `0` to `3600`, default `0`. See [Outage behavior](https://code.claude.com/docs/en/claude-apps-gateway-deploy.md#outage-behavior) for how to pick a value. Requires Claude Code v2.1.282 or later on the gateway server. Earlier versions refuse to start when the key is set. |
+| `max_connections` | No | Postgres connection-pool size per replica. Default `5`. With [spend limits](#admin) enabled, the gateway makes a few database operations per inference request, so raise it for a dedicated database under load, within what [Size the connection pool](https://code.claude.com/docs/en/claude-apps-gateway-deploy.md#size-the-connection-pool) allows. |
+| `connect_timeout_seconds` | No | Seconds the gateway waits when it opens a Postgres connection. A whole number from `1` to `60`, default `5`. Raise it if connection attempts time out when a new gateway instance starts. Requires Claude Code v2.1.274 or later on the gateway server. |
+| `readiness_grace_seconds` | No | How many seconds `/readyz` keeps reporting ready after Postgres stops answering. A whole number from `0` to `3600`, default `0`. See [Outage behavior](https://code.claude.com/docs/en/claude-apps-gateway-deploy.md#outage-behavior) for how to pick a value. Requires Claude Code v2.1.282 or later on the gateway server. |
 
 For local development, point `postgres_url` at a throwaway Postgres container, for example `docker run --rm -p 127.0.0.1:5432:5432 -e POSTGRES_HOST_AUTH_METHOD=trust postgres`.
 
 ### `upstreams`
 
-`upstreams` is an ordered list. The gateway forwards inference to the first upstream that resolves the requested model, passing over any upstream whose [`groups` list](#send-each-team-to-its-own-upstream) leaves the developer out.
+`upstreams` is an ordered list. The gateway forwards inference to the first upstream that resolves the requested model, passing over any upstream whose [`groups` list](#send-each-team-to-its-own-upstream) excludes the developer.
 
-On `5xx`, `429`, `401`, `403`, `404`, or timeout the gateway fails over to the next upstream; other `4xx` doesn't, because those errors are attributable to the request. A `401` or `403` can mean that the upstream rejected the gateway's credential or denied it access, for example to the requested model. A `404` means that upstream doesn't serve the requested model, so a later upstream in the list still can.
-
-Failover on `404` requires gateway v2.1.198 or later. Earlier releases returned the first `404` to the client even when a later upstream in the list served the model.
+On `5xx`, `429`, `401`, `403`, `404`, or timeout the gateway fails over to the next upstream; other `4xx` doesn't, because those errors are attributable to the request. Failover on `404` requires gateway v2.1.198 or later.
 
 The gateway doesn't fail over on these `429` and `403` responses:
 
 * **`429`**: an upstream with `forward_user_identity: true` returned it to a request that carried the developer's email. See [how a per-user limit denial reaches the developer](#per-user-identity-headers-for-a-proxy-you-run).
 * **`403`**: Amazon Bedrock returned it to a request that carried a [user profile ID](https://platform.claude.com/docs/en/manage-claude/user-profiles/platforms#amazon-bedrock), for a reason other than the gateway's AWS credentials or Bedrock IAM permissions. Check whether Anthropic has [restricted or banned that user profile](https://platform.claude.com/docs/en/manage-claude/user-profiles/manage-profiles#check-whether-anthropic-has-restricted-or-banned-a-profile). This exception requires gateway v2.1.348 or later.
 
-Multiple upstreams of the same provider must set a distinct `name:`.
-
-Amazon Bedrock, Claude Platform on AWS, Google Cloud's Agent Platform, and Microsoft Foundry clients are built once at startup, and their SDKs refresh credentials internally, so rotating cloud credentials doesn't require a restart. Static Anthropic API keys and bearers are read at startup; see [Anthropic API](#anthropic-api).
+> [!NOTE]
+>
+> After you rotate a key, token, or key file that you gave an upstream in its `auth` block, [restart the gateway](https://code.claude.com/docs/en/claude-apps-gateway-deploy.md#upgrades), because it reads them at startup. A new token in [`identity_token_file`](#anthropic-api) takes effect without a restart.
 
 #### Upstream error messages
 
-The gateway returns one upstream's error response, or its own `502`, depending on how the upstreams answered:
+When an upstream returns a status the gateway doesn't [fail over](#upstreams) on, the developer receives that upstream's response.
 
-* **An upstream returned a status the gateway doesn't [fail over](#multiple-upstreams) on**: that upstream's response. The gateway tries no further upstreams.
-* **Every upstream the gateway tried failed in a way it [fails over on](#multiple-upstreams)**: the last `429`. When none returned a `429`, the gateway prefers, in order, the last `401` or `403`, the last `404`, and the last `501`. When none returned any of those, the gateway's own `502`, `all upstreams failed (N attempted)`. N counts your [`upstreams`](#upstreams) entries, including skipped ones, minus any whose [`groups`](#send-each-team-to-its-own-upstream) list leaves the developer out.
+When every upstream the gateway tries fails in a way it fails over on, the developer receives the first of these responses that applies:
 
-When the gateway returns an upstream's response, it keeps the upstream's status code. Whether it keeps the upstream's message depends on the provider. An Anthropic API upstream's error body reaches the developer unchanged.
+1. The last `429`
+2. The last `401` or `403`
+3. The last `404`
+4. The last `501`
+5. The gateway's own `502`, `all upstreams failed (N attempted)`. N counts your [`upstreams`](#upstreams) entries, including skipped ones, minus any whose [`groups`](#send-each-team-to-its-own-upstream) list excludes the developer.
 
-The Amazon Bedrock, Claude Platform on AWS, Google Cloud's Agent Platform, and Microsoft Foundry upstreams can name your account IDs, role ARNs, and project IDs in their error text. The gateway records that full text in the [operational log](https://code.claude.com/docs/en/claude-apps-gateway-deploy.md#logs). What the developer sees from those upstreams depends on the rejection:
+When the gateway returns an upstream's response, it keeps the upstream's status code. An Anthropic API upstream's error body reaches the developer unchanged.
+
+The Amazon Bedrock, Claude Platform on AWS, Google Cloud's Agent Platform, and Microsoft Foundry upstreams can name your account IDs, role ARNs, and project IDs in their error text. The gateway records that full text in the [operational log](https://code.claude.com/docs/en/claude-apps-gateway-deploy.md#logs). The developer sees messages such as these from those upstreams:
 
 * `400` or `413` in Anthropic's standard error envelope: the upstream's own message, such as `prompt is too long`. Claude Platform on AWS, Agent Platform, and Microsoft Foundry return this envelope for model API rejections.
 * `400` or `413` in the provider's own shape: a `capability_rejected:` token. When the gateway can't classify the rejection, `upstream rejected the request` on a `400` or `request too large for this upstream` on a `413`.
@@ -272,15 +322,15 @@ upstreams:
       api_key: ${ANTHROPIC_API_KEY}
     # OR an OAuth bearer (e.g. a Workload-Identity-Federation-exchanged token):
     #   oauth_token: ${file:/var/run/secrets/anthropic-oauth-token}
-    # base_url: https://api.anthropic.com   # default; override for a forward proxy
+    # base_url: https://api.anthropic.com   # default
 ```
 
 The two credential forms differ in the header they send:
 
-* **`api_key`**: sends `x-api-key`. Rotate it in the Claude Console and update the env var.
+* **`api_key`**: sends `x-api-key`
 * **`oauth_token`**: sends `Authorization: Bearer`. Use the bearer form when your org issues short-lived tokens instead of long-lived API keys. The bearer is read once at startup, so refresh by remounting the secret and restarting.
 
-Instead of a static key or bearer, you can use Workload Identity Federation. Create a federation rule by following the [Workload Identity Federation guide](https://platform.claude.com/docs/en/manage-claude/workload-identity-federation), then mount your workload's OIDC JWT as a file, such as a Kubernetes projected service-account token or a CI platform's id-token. The gateway exchanges the JWT for a short-lived bearer and refreshes it automatically. The token file is re-read on every exchange, so rotated projected tokens are picked up without a restart.
+To use Workload Identity Federation instead of a static key or bearer, [create a federation rule](https://platform.claude.com/docs/en/manage-claude/workload-identity-federation). Then mount your workload's OIDC JWT as a file, such as a Kubernetes projected service-account token or a CI platform's id-token. The gateway exchanges the JWT for a short-lived bearer and refreshes it automatically.
 
 ```yaml theme={null}
 upstreams:
@@ -330,7 +380,7 @@ Set `forward_user_identity` only on an upstream whose `base_url` is a proxy you 
 
 #### Amazon Bedrock
 
-For the client-side Amazon Bedrock deployment that the gateway replaces or fronts, see [Claude Code on Amazon Bedrock](https://code.claude.com/docs/en/amazon-bedrock.md). The gateway-side upstream:
+To send inference through [Amazon Bedrock](https://code.claude.com/docs/en/amazon-bedrock.md), add a `bedrock` upstream with a region and AWS credentials:
 
 ```yaml theme={null}
 upstreams:
@@ -351,16 +401,16 @@ upstreams:
 
 An empty `auth` block uses the AWS SDK's default credential chain: env vars, `~/.aws/credentials`, ECS task role, EC2 instance metadata, or IRSA on EKS. In production, give the gateway pod an IAM role instead of embedding static keys in a container image.
 
-Explicit credentials must be complete: the gateway fails at boot when `aws_access_key_id` and `aws_secret_access_key` aren't set together, or when `aws_session_token` is set without them. Before v2.1.207, a partial `auth:` block passed validation.
+The AWS setup for an Amazon Bedrock upstream covers permissions, model access, credentials, and regions:
 
 | Setup | How |
 | - | - |
-| IAM permissions | Grant the gateway's principal `bedrock:InvokeModel` and `bedrock:InvokeModelWithResponseStream` on both the inference-profile ARNs and the underlying foundation-model ARNs. For the built-in catalog in US regions: `arn:aws:bedrock:<region>:<account>:inference-profile/us.anthropic.*` and `arn:aws:bedrock:*::foundation-model/anthropic.*`. Also grant `bedrock:CountTokens` on the foundation-model ARNs. The gateway uses it, at no charge, to count the input tokens of a request the client abandoned, so [spend limits](#admin) stay accurate. Without it the gateway falls back to a one-token Bedrock request for that count. |
+| IAM permissions | Grant the gateway's principal `bedrock:InvokeModel` and `bedrock:InvokeModelWithResponseStream` on both the inference-profile ARNs and the underlying foundation-model ARNs. For the built-in catalog in US regions: `arn:aws:bedrock:<region>:<account>:inference-profile/us.anthropic.*` and `arn:aws:bedrock:*::foundation-model/anthropic.*`. Also grant `bedrock:CountTokens` on the foundation-model ARNs so the gateway can count input tokens. If you omit it, the gateway or Claude Code can send a billed model request to get a count. |
 | Model access | Amazon Bedrock enables model access by default in commercial regions. The remaining account-level gate is Anthropic's one-time use case form: if no one in your AWS account has submitted it, open the Amazon Bedrock console, select an Anthropic model from the Model catalog, and complete the form. See [Submit use case details](https://code.claude.com/docs/en/amazon-bedrock.md#1-submit-use-case-details) for the AWS Organizations form and the permissions the submitter needs. |
 | EKS (IRSA) | Create an IAM role with the policy above and a trust policy for your cluster's OIDC provider scoped to the gateway's service account. Annotate the service account with `eks.amazonaws.com/role-arn: arn:aws:iam::<acct>:role/claude-gateway`. `auth: {}` picks it up. |
 | ECS / EC2 | Attach the IAM role to the task definition or instance profile. `auth: {}` picks it up. |
 | Anywhere else | Pass credentials via the `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, and `AWS_SESSION_TOKEN` env vars, or set them explicitly in `auth:` with `${VAR}` expansion |
-| Region | `region:` is the API endpoint region. Cross-region inference profiles route across the geo (US, EU, APAC) regardless of which one you pick. For non-US regions or provisioned-throughput ARNs, add a [`models:`](#models) block with the right per-upstream IDs. |
+| Region | `region:` is the API endpoint region. Cross-region inference profiles route across the geo (US, EU, APAC). For non-US or [AWS GovCloud (US)](#aws-govcloud-us) regions, or provisioned-throughput ARNs, add a [`models:`](#models) block with the right per-upstream IDs. |
 
 ##### Apply an Amazon Bedrock guardrail
 
@@ -379,11 +429,11 @@ upstreams:
 
 Also grant `bedrock:ApplyGuardrail` on the guardrail to the principal that signs this upstream's requests: the gateway's AWS principal, or with [`assume_role`](#bedrock-in-another-aws-account) the role named in `role_arn`.
 
-Set `guardrail` on every `bedrock` upstream or on none. The gateway refuses to start on a mix, because [failover](#multiple-upstreams) could otherwise send a request to a Bedrock upstream that has no guardrail.
+A guardrail affects other upstreams and requests in these ways:
 
-The guardrail covers Bedrock upstreams only. If you list another provider in `upstreams`, the gateway sends requests to that provider without the guardrail, or refuses to start if that provider is [`mantle`](#amazon-bedrock-mantle-endpoint).
-
-When a `/v1/messages` request whose body carries an `amazon-bedrock-*` field, such as `amazon-bedrock-guardrailConfig`, reaches a Bedrock upstream that has `guardrail` set, the gateway answers 400 instead of forwarding it.
+* **Other `bedrock` upstreams**: set `guardrail` on every one or on none. The gateway refuses to start on a mix, because [failover](#multiple-upstreams) could otherwise send a request to a Bedrock upstream that has no guardrail.
+* **Other providers**: the guardrail covers Bedrock upstreams only. The gateway sends requests to another provider in `upstreams` without the guardrail, or refuses to start if that provider is [`mantle`](#amazon-bedrock-mantle-endpoint).
+* **Requests with an `amazon-bedrock-*` body field**: the gateway answers 400 when a `/v1/messages` request with a field such as `amazon-bedrock-guardrailConfig` reaches a Bedrock upstream that has `guardrail` set.
 
 > [!WARNING]
 >
@@ -438,7 +488,7 @@ If your AWS account or organization enforces a guardrail, see [Amazon Bedrock's 
 
 ##### Log which guardrail filter fired
 
-To find out which Amazon Bedrock guardrail filter blocked a developer's request, set `guardrail_trace: true` on the Bedrock upstream, restart the gateway, and have the developer send the request again. Then find the request's `guardrail.trace` event in the [audit log](https://code.claude.com/docs/en/claude-apps-gateway-deploy.md#logs). Requires Claude Code v2.1.314 or later on the gateway server. An earlier gateway refuses to start when it finds `guardrail_trace`.
+To find out which Amazon Bedrock guardrail filter blocked a developer's request, set `guardrail_trace: true` on the Bedrock upstream, restart the gateway, and have the developer send the request again. Then find the request's `guardrail.trace` event in the [audit log](https://code.claude.com/docs/en/claude-apps-gateway-deploy.md#logs). Requires Claude Code v2.1.314 or later on the gateway server.
 
 ```yaml theme={null}
 upstreams:
@@ -451,7 +501,9 @@ upstreams:
     guardrail_trace: true              # default false; beside guardrail, not inside it
 ```
 
-The gateway writes a `guardrail.trace` event, without the matched text, when a filter fired or the guardrail's action is `INTERVENED`. Find the developer's events by `email` or `sub`. One streamed request can produce several events, and one of them can have an empty `filters` list, so read every event that has the same `request_id`:
+The gateway writes a `guardrail.trace` event, without the matched text, when a filter fired or the guardrail's action is `INTERVENED`. Find the developer's events by `email` or `sub`. One streamed request can produce several events, and one of them can have an empty `filters` list, so read every event that has the same `request_id`.
+
+A `guardrail.trace` event has these fields:
 
 | Field | What it holds |
 | - | - |
@@ -468,6 +520,28 @@ The gateway writes a `guardrail.trace` event, without the matched text, when a f
 The event leaves out the text a filter matched, including the `match` field of Bedrock's trace. Developers don't receive Bedrock's trace data, because the gateway removes it from each reply, streamed or not.
 
 If a client sends an `amazon-bedrock-*` field in a `/v1/messages` request body, the gateway answers 400 on an upstream that sets `guardrail_trace`.
+
+##### AWS GovCloud (US)
+
+To use Amazon Bedrock in AWS GovCloud (US), change the upstream's region, your model IDs, and your IAM permissions. In GovCloud, use `us-gov.` inference profiles in place of the `us.` profiles in the gateway's built-in catalog.
+
+1. Set the upstream's `region` field to `us-gov-west-1` or `us-gov-east-1`.
+2. Run `aws bedrock list-inference-profiles --region <region>` to see the profiles your account has.
+3. List each model you serve in the [`models`](#models) block with its `us-gov.` profile in the `upstream_model` field, keyed by the upstream's name, such as `bedrock: us-gov.anthropic.claude-sonnet-5` for an upstream with no `name` field.
+4. Set `auto_include_builtin_models: false` to expose only the models you list.
+5. In the [IAM permissions](#amazon-bedrock), write `arn:aws-us-gov:` for `arn:aws:` and `us-gov.anthropic.*` for `us.anthropic.*`.
+6. Check that your `models` block includes Claude Code's default model and its [Haiku model for background tasks](https://code.claude.com/docs/en/llm-gateway-protocol.md#requests-and-defaults-by-connection-method). If it omits either one, add a policy as described after these steps.
+
+Your first [policy](#managed) can [turn off settings from other managed sources](#precedence-with-other-managed-sources). To add the policy from step 6, follow these steps:
+
+1. Set the policy's `availableModels` key to the `id` of each entry in your `models` block.
+2. [Have sessions start on a model the policy allows](#start-sessions-on-a-model-the-policy-allows).
+
+To use the FIPS endpoint, set the upstream's `base_url` field to `https://bedrock-runtime-fips.<region>.amazonaws.com`, because `AWS_USE_FIPS_ENDPOINT=true` doesn't move model requests.
+
+> [!WARNING]
+>
+> If the gateway also has upstreams outside GovCloud, a developer's whole conversation can go to one of them without notice. To prevent that, give every upstream a [`groups` list](#send-each-team-to-its-own-upstream), and keep each developer's groups on upstreams that are all inside or all outside GovCloud. Requires v2.1.314 or later on the gateway server.
 
 ##### Bedrock in another AWS account
 
@@ -526,7 +600,7 @@ models:
 
 ##### Per-developer AWS cost attribution
 
-By default the gateway signs every Bedrock request with one credential, so AWS sees all developers' requests under a single IAM principal. Add `session_name: email` to [`assume_role`](#bedrock-in-another-aws-account) and the gateway calls `sts:AssumeRole` once per developer per hour, with the session name set to that developer's email, and signs their requests with the returned credentials, so each developer's requests reach AWS under their own assumed-role session. The role can be in the gateway's own account.
+By default the gateway signs Bedrock requests with one credential, so AWS sees all developers' requests under a single IAM principal. Add `session_name: email` to the [`assume_role`](#bedrock-in-another-aws-account) block and the gateway signs each developer's model requests with their own assumed-role session, named by their email. The role can be in the gateway's own account.
 
 Requires a gateway running Claude Code v2.1.281 or later. [Cost attribution on AWS](https://code.claude.com/docs/en/claude-apps-gateway-on-aws.md#cost-attribution) covers the IAM role and where AWS billing shows the sessions.
 
@@ -544,17 +618,13 @@ upstreams:
       session_name: email              # or sub
 ```
 
-Set the `session_name` key to `email` or `sub` to choose whether the developer's email or user ID becomes their AWS `RoleSessionName`.
+Token-counting calls, and the one-token request that the gateway sends when it can't count, appear in AWS under the session `claude-apps-gateway`. In session names, a character other than ASCII letters, digits, and `_+,.@-` appears as `=XX` hex per UTF-8 byte. A name longer than 64 characters becomes a prefix plus a hash.
 
-The gateway writes any character other than ASCII letters, digits, and `_+,.@-` as `=XX` hex per UTF-8 byte. It shortens a session name longer than 64 characters to a prefix plus a hash, so each one stays valid and unique. A request from a developer whose token lacks the claim isn't sent through this upstream, and the operator log says to switch to `sub` or set [`oidc.email_claim`](#oidc).
-
-An active developer costs one STS call per hour per gateway replica, and concurrent first requests share one call.
-
-The gateway also makes one call of its own on this role: the token count for a request the client abandoned, so that [spend limits](https://code.claude.com/docs/en/claude-apps-gateway-spend-limits.md) stay accurate. That count and its [one-token fallback request](#amazon-bedrock) are signed by the shared `claude-apps-gateway` session, so AWS attributes the fallback to `claude-apps-gateway` rather than to the developer.
+To name sessions by user ID, set `session_name: sub`. If a developer's token lacks the claim that `session_name` names, their requests aren't sent through this upstream, and the operator log says to switch to `sub` or set [`oidc.email_claim`](#oidc).
 
 #### Amazon Bedrock Mantle endpoint
 
-The `mantle` provider sends inference to Amazon Bedrock's [Mantle endpoint](https://code.claude.com/docs/en/amazon-bedrock.md#use-the-mantle-endpoint). It requires Claude Code v2.1.283 or later on the gateway server. Earlier gateway releases reject it at boot, so upgrade every replica before adding it.
+The `mantle` provider sends inference to Amazon Bedrock's [Mantle endpoint](https://code.claude.com/docs/en/amazon-bedrock.md#use-the-mantle-endpoint). It requires Claude Code v2.1.283 or later on every gateway replica.
 
 The example below puts Mantle first, with an Amazon Bedrock upstream behind it to serve every model the `models` field leaves out:
 
@@ -575,18 +645,17 @@ The table below lists the fields specific to a `mantle` upstream.
 | - | - | - |
 | `region` | Yes | AWS region. The gateway derives the endpoint from it as `https://bedrock-mantle.<region>.api.aws/anthropic`. |
 | `models` | Yes | The models your AWS account has been granted on Mantle, named as clients send them, such as `claude-haiku-4-5`. Only these go to this upstream, and every other model skips to the next one. |
-| `auth` | No | Takes the same keys as the [Amazon Bedrock](#amazon-bedrock) upstream's `auth` block, under the same rules. |
+| `auth` | No | Takes the same keys as the [Amazon Bedrock](#amazon-bedrock) upstream's `auth` block. |
 | `assume_role` | No | The role that this upstream's requests go through, with the same keys as [on a `bedrock` upstream](#bedrock-in-another-aws-account), including `session_name` for [per-developer attribution](#per-developer-aws-cost-attribution). Requires a gateway running Claude Code v2.1.318 or later. An earlier gateway exits at startup with `Unrecognized key(s) in object: 'assume_role'`. |
 | `base_url` | No | Override the derived endpoint. Keep the `/anthropic` path at the end. |
 
-Grant [Mantle's IAM actions](https://code.claude.com/docs/en/amazon-bedrock.md#use-the-mantle-endpoint) to the `assume_role` role if you set one, otherwise to the upstream's AWS identity.
+Grant [Mantle's IAM actions](https://code.claude.com/docs/en/amazon-bedrock.md#use-the-mantle-endpoint) to this upstream's `assume_role` role if you set one, otherwise to the upstream's AWS identity.
 
 For a Mantle model ID that the gateway doesn't know, add an entry to the top-level [`models:`](#models) block whose `upstream_model` maps this upstream's name to that ID. Then put that entry's `id` in this upstream's `models` field too.
 
-A `bedrock` upstream's `guardrail` and `assume_role` settings don't extend to the requests Mantle serves:
-
-* **`guardrail`**: the gateway applies no [Bedrock guardrail](#apply-an-amazon-bedrock-guardrail) to requests it sends to Mantle, so it refuses to start when a `mantle` upstream is listed while any `bedrock` upstream sets `guardrail`.
-* **`assume_role`**: set it on the `mantle` upstream itself. Without it, requests that Mantle serves are sent with the `mantle` upstream's own `auth` credentials.
+> [!WARNING]
+>
+> The gateway doesn't apply a [Bedrock guardrail](#apply-an-amazon-bedrock-guardrail) to requests it sends to Mantle. It refuses to start if you list a `mantle` upstream while any `bedrock` upstream sets `guardrail`.
 
 For what Mantle's own error responses mean, see [Mantle endpoint errors](https://code.claude.com/docs/en/amazon-bedrock.md#mantle-endpoint-errors).
 
@@ -631,6 +700,8 @@ Claude Models on Google Cloud (Anthropic managed) is the Anthropic-operated Clau
 
 Before you add the upstream, upgrade your gateway replicas to Claude Code v2.1.307 or later and [set up the service in a Google Cloud project](https://platform.claude.com/docs/en/build-with-claude/claude-models-on-google-cloud/anthropic-managed#set-up-your-account). Grant `roles/claude.user` on that project to the identity that the gateway's Google credentials resolve to.
 
+This example authenticates with Application Default Credentials:
+
 ```yaml theme={null}
 upstreams:
   - provider: anthropicGoogleCloud
@@ -645,7 +716,9 @@ Both `project_id` and `workspace_id` are required: `project_id` is the ID of the
 
 #### Google Cloud Agent Platform
 
-For the equivalent client-side setup, see [Claude Code on Google Cloud](https://code.claude.com/docs/en/google-vertex-ai.md). The gateway-side upstream:
+To send model requests to Google Cloud's Agent Platform, add an upstream with the `vertex` provider. For the client-side setup, see [Claude Code on Google Cloud](https://code.claude.com/docs/en/google-vertex-ai.md).
+
+In this example, the empty `auth` block uses Application Default Credentials:
 
 ```yaml theme={null}
 upstreams:
@@ -656,12 +729,12 @@ upstreams:
     # OR a service account key file:
     # auth: { service_account_json: /secrets/sa.json }
     # Override the aiplatform endpoint for Private Service Connect:
-    # base_url: https://us-east5-aiplatform.p.googleapis.com
+    # base_url: https://us-east5-aiplatform-<endpoint-name>.p.googleapis.com/v1
 ```
 
-An empty `auth` block uses Application Default Credentials: `GOOGLE_APPLICATION_CREDENTIALS`, GCE metadata, or GKE Workload Identity. Service-account JSON key files are supported but discouraged; use Workload Identity or attach a service account to the GCE or Cloud Run instance.
-
 Set `region: global` to use the [global endpoint for Google Cloud's Agent Platform](https://cloud.google.com/vertex-ai/generative-ai/docs/learn/locations) instead of a regional one. Google then routes each request to an available region, so you don't track per-region model availability. Setting a specific region pins every request to it.
+
+In Google Cloud, set up permissions, model access, and credentials for an Agent Platform upstream:
 
 | Setup | How |
 | - | - |
@@ -670,6 +743,7 @@ Set `region: global` to use the [global endpoint for Google Cloud's Agent Platfo
 | GKE (Workload Identity) | Bind a GCP service account to the gateway's Kubernetes service account and annotate the KSA with `iam.gke.io/gcp-service-account: claude-gateway@<proj>.iam.gserviceaccount.com`. `auth: {}` picks it up. |
 | Cloud Run / GCE | Set the service's service account to one with `roles/aiplatform.user`. `auth: {}` picks it up. |
 | Anywhere else | `auth: { service_account_json: /secrets/sa.json }`, the path to a JSON key file mounted as a secret. The field takes a file path, not the key contents, so no `${file:…}` expansion is involved. |
+| Anywhere else, with Workload Identity Federation | Set up [Workload Identity Federation](https://docs.cloud.google.com/iam/docs/workload-identity-federation), then create a credential configuration file with [`gcloud iam workload-identity-pools create-cred-config`](https://docs.cloud.google.com/sdk/gcloud/reference/iam/workload-identity-pools/create-cred-config). Put the file on the gateway, set `GOOGLE_APPLICATION_CREDENTIALS` to its path, and use `auth: {}`. If you chose a token file as the credential source, refresh that file before its token expires. |
 
 #### Microsoft Foundry
 
@@ -697,11 +771,9 @@ upstreams:
 
 #### Static headers on upstream requests
 
-To add fixed headers to the requests the gateway sends to one upstream, set `headers:` on that upstream. Use it when a proxy you run in front of the provider routes or attributes traffic by a header.
+To add fixed headers to the requests the gateway sends to one upstream, set `headers:` on that upstream. Use it when a proxy you run in front of the provider routes or attributes traffic by a header. The provider receives the headers too unless your proxy removes them.
 
-`headers:` requires Claude Code v2.1.277 or later on the gateway server. An earlier gateway refuses to start when it finds the key. Upgrade every replica before you add the key, and remove the key before you roll back to an earlier version.
-
-The headers go to the server that `base_url` names, or to the provider's own endpoint when `base_url` is unset. The provider receives them too unless your proxy removes them.
+`headers:` requires Claude Code v2.1.277 or later on every gateway replica.
 
 This example reaches a `provider: vertex` upstream through a proxy at `upstream-proxy.internal.example.com`. It sets the `x-source` header the proxy reads, and sends a token from the `PROXY_TOKEN` environment variable as `x-proxy-token`:
 
@@ -710,7 +782,7 @@ upstreams:
   - provider: vertex
     region: us-east5
     project_id: example-prod
-    base_url: https://upstream-proxy.internal.example.com
+    base_url: https://upstream-proxy.internal.example.com/v1
     auth: {}
     headers:
       x-source: claude-apps-gateway
@@ -721,15 +793,13 @@ Values are printable ASCII text with no space at either end. Quote a number, `tr
 
 To keep a secret out of the config file, use [secret expansion](#secret-expansion) to load the value from an environment variable with `${VAR}` or from a file with `${file:/path}`. A `${VAR}` that resolves to an empty value stops the gateway from starting.
 
-`headers:` works on every provider, and each upstream sends only its own.
-
-Not every request that the gateway sends to an upstream carries them:
+This table shows which requests to an upstream carry its headers:
 
 | Request the gateway sends to this upstream | Carries `headers:` |
 | - | - |
-| `/v1/messages`, streaming or not, and `/v1/messages/count_tokens` | Yes |
+| `/v1/messages`, streaming or not, on any provider, and `/v1/messages/count_tokens` on a provider other than `bedrock` | Yes |
 | A request that failed over from another upstream | Yes, this upstream's `headers:` only |
-| Amazon Bedrock's `CountTokens` call for a request the client abandoned | No |
+| Amazon Bedrock's `CountTokens` call, for `/v1/messages/count_tokens` and for a request the client abandoned | No. Have your proxy pass `/model/{id}/count-tokens` without these headers |
 | The Workload Identity Federation token exchange | No |
 
 On an Amazon Bedrock or Claude Platform on AWS upstream that signs requests with AWS SigV4, these headers are part of the signature, so your proxy must pass them through unchanged.
@@ -742,20 +812,14 @@ If you use a name the gateway reserves, it refuses to start, and the startup err
 
 #### Multiple upstreams
 
-The same provider can appear more than once with a distinct `name:`. This covers different regions, different accounts via different credential chains, provisioned throughput versus on-demand, and cross-provider fallback.
+To fail over across regions, accounts, or providers, list more than one upstream. The gateway tries them in order and moves to the next one on [a response that fails over](#upstreams). Multiple upstreams of the same provider must set a distinct `name:`.
 
-The gateway tries upstreams in order. `5xx`, `429`, `401`, `403`, `404`, timeouts, and missing-endpoint (`501`) fail over, apart from [some `429` and `403` responses](#upstreams).
-
-`429` is per-upstream capacity, so provisioned-throughput (PT) exhaustion fails over to on-demand. If you set [`forward_user_identity: true`](#per-user-identity-headers-for-a-proxy-you-run) on an upstream, a `429` to a request that carried the developer's email is a per-user denial instead and doesn't fail over.
-
-The gateway keeps no record of failed upstreams, so while an upstream is down, every request that reaches it still tries it and waits for it to fail before moving on.
+While an upstream is down, every request that reaches it still tries it and waits for it to fail before moving on.
 
 The gateway waits this long for a response to start:
 
 * **`provider: anthropic` upstreams**: [`timeouts.upstream_ttfb_ms`](#http-tuning), 120 seconds by default
 * **Other providers**: up to one hour. To shorten that wait for streaming requests, set `timeouts.upstream_ttfb_ms` on gateway v2.1.295 or later. Non-streaming model requests wait up to one hour either way
-
-`404` is per-upstream model availability, so an upstream that hasn't enabled a model doesn't block a later upstream that serves it. An upstream that can't resolve the requested model is skipped without a network round-trip.
 
 This example routes a provisioned-throughput Amazon Bedrock allotment first, overflows to on-demand and a second account, and falls back to the Anthropic API last:
 
@@ -795,23 +859,23 @@ models:
       anthropic-fallback: claude-opus-4-8
 ```
 
+Common routing choices map to these settings:
+
 | Lever | How |
 | - | - |
-| Different regions | One Amazon Bedrock upstream per region, each with its own `region:`. With [`auto_include_builtin_models: true`](#models) the cross-region inference profiles route automatically; for region-pinned deployments use a `models:` block. |
+| Different regions | One Amazon Bedrock upstream per region, each with its own `region:`. For non-US or [AWS GovCloud (US)](#aws-govcloud-us) regions, use a [`models:`](#models) block. |
 | Different accounts | One Amazon Bedrock upstream per account. The default chain (`auth: {}`) uses the pod's identity; for a second account, add [`assume_role`](#bedrock-in-another-aws-account) to reach it with short-lived credentials, or set explicit credentials or a bearer token in `auth:`. |
 | Different teams | Give each team's upstream a `groups` list, so that only developers in those IdP groups reach it. See [Send each team to its own upstream](#send-each-team-to-its-own-upstream). |
-| Provisioned throughput | Map the model to the provisioned-throughput ARN in `models:` for that upstream's name. Other upstreams keep the on-demand ID, so PT capacity is exhausted before failing over. |
+| Provisioned throughput | Map the model to the provisioned-throughput ARN in `models:` for that upstream's name. Other upstreams keep the on-demand ID, so provisioned capacity is exhausted before failing over. |
 | VPC / FIPS endpoints | Set `base_url:` on the upstream to your VPC endpoint or FIPS endpoint URL |
 | Model-scoped routing | A custom model `id`, one that isn't a built-in Claude model, skips the upstreams absent from its `upstream_model:` map. An upstream with a `models` list, which a [`mantle` upstream](#amazon-bedrock-mantle-endpoint) must have, is tried only for those models. |
-| Built-in model routing | On an upstream with no `models` or `groups` list, the gateway tries built-in models in order and uses the provider's default ID where the `upstream_model:` map has no entry. For a built-in model the provider has a default ID for, the map changes which ID an upstream receives rather than whether it is tried. An upstream that rejects the ID follows the same [failover rules](#upstreams) as any other upstream error. |
+| Built-in model routing | On an upstream with no `models` or `groups` list, the gateway tries built-in models in order and uses the provider's default ID where the `upstream_model:` map has no entry. For a built-in model the provider has a default ID for, the map changes which ID an upstream receives rather than whether it is tried. |
 
 Failing over between cloud providers, or to the direct Anthropic API, changes which agreement, geography, and other terms govern the request.
 
-The CLI applies the same feature gating to gateways regardless of which upstream serves a given request, so by default failover doesn't send a body field an upstream would reject. If you set the [one-hour cache TTL](#one-hour-prompt-cache) in a policy, it goes to every upstream in the list, so set it only if all of them accept it.
-
 #### Send each team to its own upstream
 
-To send each team's requests to its own AWS account or Google Cloud project, list one upstream per team and give each one a `groups` list. Only developers in a listed IdP group reach that upstream, on the first try and on [failover](#multiple-upstreams). Every provider takes `groups`. Requires Claude Code v2.1.314 or later on the gateway server.
+To send each team's requests to its own AWS account or Google Cloud project, list one upstream per team and give each one a `groups` list. Only developers in a listed IdP group reach that upstream, on the first try and on [failover](#multiple-upstreams). Every provider takes `groups`. Requires Claude Code v2.1.314 or later on every gateway replica.
 
 This example gives the `payments-eng` and `search-eng` groups an AWS account each, and adds an upstream with no `groups` list that every developer can use:
 
@@ -852,14 +916,12 @@ To keep the team on one upstream, give every upstream a `groups` list, and make 
 
 To get each developer to the upstream you intend, write entries that match exactly and put open upstreams last:
 
-* **Entries**: write each group exactly as your IdP sends it in the [groups claim](#oidc), which [`match.groups`](#managed) also reads. The gateway refuses to start when it finds an empty list or an empty entry. It doesn't check an entry against your IdP, so an entry that matches no one raises no warning.
+* **Entries**: write each group exactly as your IdP sends it in the [groups claim](#oidc), which [`match.groups`](#managed) also reads. The gateway doesn't check entries against your IdP, so a misspelled group loads without a warning.
 * **Order**: put an upstream that has no `groups` list last. It serves everyone, so listed earlier it takes a team's requests ahead of that team's own upstream.
 
 > [!WARNING]
 >
-> A gateway earlier than v2.1.314 refuses to start when it finds `groups`, so upgrade every replica before you add it.
->
-> Before you roll back, remove each upstream that has a `groups` list and every `upstream_model` key or pricing override that names it, and keep at least one upstream. With only the `groups` key gone, that upstream is open to every developer. A key or override that still names a removed upstream stops the gateway from starting, with `references unknown upstream`.
+> Before you roll back to a gateway earlier than v2.1.314, remove each upstream that has a `groups` list and every `upstream_model` key or pricing override that names it. Keep at least one upstream. With only the `groups` key gone, that upstream is open to every developer. A key or override that still names a removed upstream stops the gateway from starting, with `references unknown upstream`.
 
 ##### What happens when a developer is in no listed group
 
@@ -871,15 +933,13 @@ API Error: 400 you aren't in a group that can use this gateway. Ask your adminis
 
 Add the developer to a listed group in your IdP, or add an upstream with no `groups` list.
 
-The gateway reads a developer's groups again at each token refresh. If your IdP leaves groups out of a refresh, the developer then has none:
-
-* **[`oidc.allowed_groups`](#oidc) is set**: the gateway refuses the refresh, and the session ends
-* **Otherwise, an upstream has no `groups` list**: the developer's requests move to it
-* **Otherwise, every upstream has a `groups` list**: the developer's requests fail with that error
+The gateway reads a developer's groups again at each token refresh. If your IdP omits groups from a refresh, the developer then has none, and the session ends if you set [`oidc.allowed_groups`](#oidc). Otherwise, their requests move to an upstream with no `groups` list, or fail with that error when every upstream has one.
 
 If your IdP's userinfo endpoint returns the groups claim and `oidc.google_groups` isn't set, set [`oidc.userinfo_fallback`](#oidc) to `true` to fill in the groups from there.
 
 ## Optional sections
+
+A `gateway.yaml` file can also include these sections.
 
 ### `login_notice`
 
@@ -889,9 +949,9 @@ To show developers a notice when they sign in, set the top-level `login_notice` 
 login_notice: This gateway is for Example Corp staff. For access questions, email it-help@example.com.
 ```
 
-Developers see the text under `Notice from <gateway hostname>` on the gateway's verification page in the browser and on the interactive sign-in screen in the terminal. Line breaks in the text become spaces. The notice appears before sign-in, so anyone who can reach the gateway can read it.
+Developers see the text under `Notice from <gateway hostname>` on the gateway's verification page in the browser and on the interactive sign-in screen in the terminal. The notice appears before sign-in, so anyone who can reach the gateway can read it.
 
-Requires Claude Code v2.1.319 or later on the gateway server, and also on the developer's machine for the terminal screen. An earlier gateway refuses to start when it finds the key. Upgrade every replica before you add the key, and remove the key before you roll back.
+Requires Claude Code v2.1.319 or later on every gateway replica, and also on the developer's machine for the terminal screen.
 
 ### `admin`
 
@@ -916,6 +976,8 @@ admin:
   pooled_priority_order: [eng-platform, eng-all]
 ```
 
+The `admin` block takes these fields:
+
 | Field | Required | Description |
 | - | - | - |
 | `write_keys` | No | Array of `{id, key}`. An `x-api-key` matching one of these can list, set, and delete spend limits. Key values must be at least 32 characters; `id`s must be unique across `read_keys` and `write_keys`. |
@@ -928,6 +990,7 @@ admin:
 | `group_limit_mode` | No | `min` (default) or `max`. When a developer is in several groups with caps, `min` enforces the most restrictive and `max` the least. Used by both enforcement and `/effective`. |
 | `pooled_conflict_rule` | No | `default_order` (default) or `priority_list`. The order the gateway tries a developer's pooled budgets in. See [Pooled budget order](#pooled-budget-order). Requires v2.1.319 or later. |
 | `pooled_priority_order` | With `priority_list` | Up to 50 group names, each listed once and spelled as your IdP sends it. The groups whose pooled budgets the gateway tries first. See [Pooled budget order](#pooled-budget-order). Requires v2.1.319 or later. |
+| `billing_group_tag` | No | A short label, such as `team`. Turns on [logging spend by group](https://code.claude.com/docs/en/claude-apps-gateway-spend-limits.md#log-spend-by-group). Requires v2.1.327 or later. |
 
 #### Pooled budget order
 
@@ -940,22 +1003,24 @@ For a developer in several such groups, each request counts against the first bu
 
 If you list groups without `pooled_conflict_rule: priority_list`, the gateway ignores the list and logs a warning at boot.
 
-A gateway server earlier than v2.1.319 refuses to start when it finds `pooled_conflict_rule` or `pooled_priority_order`. Upgrade every replica before you add either key, and remove both keys before you roll back.
-
 ### `enforcement`
 
 The `enforcement` block controls how spend-limit checks behave when the store is unavailable.
 
 | Field | Required | Description |
 | - | - | - |
-| `fail_closed_on_error` | No | Default `false`. Spend enforcement fails open on a Postgres outage, so inference stays up. Set `true` to fail closed: over-cap developers are blocked, but so is everyone else if the store is unreachable. Requires an [`admin:`](#admin) block: spend enforcement only runs when `admin` is configured, and the gateway refuses to start if you set this `true` without one. |
+| `fail_closed_on_error` | No | Default `false`. Spend enforcement fails open on a Postgres outage, so inference stays up. Set `true` to fail closed: over-cap developers are blocked, but so is everyone else if the store is unreachable. Setting `true` requires an [`admin:`](#admin) block. |
 
 ### `pricing`
 
-The `pricing` block tells the spend meter what to charge instead of USD list price, so caps and [`/effective`](https://code.claude.com/docs/en/claude-apps-gateway-spend-limits#%2Feffective) reflect your contracted rates. Amounts stay in USD and remain an estimate, not an invoice. Two prerequisites:
+The `pricing` block tells the spend meter what to charge instead of USD list price, so caps and [`/effective`](https://code.claude.com/docs/en/claude-apps-gateway-spend-limits#%2Feffective) reflect your contracted rates. Amounts stay in USD and remain an estimate.
+
+The block has two prerequisites:
 
 * Claude Code v2.1.227 or later on the gateway server. Earlier versions reject the unknown key at boot.
-* An [`admin:`](#admin) block or, in v2.1.268 or later, a [`managed:`](#managed) block with at least one policy. The gateway refuses to start with `pricing` set and neither block, because nothing would read it.
+* An [`admin:`](#admin) block or, in v2.1.268 or later, a [`managed:`](#managed) block with at least one policy.
+
+This example sets Sonnet 4.6 rates for the `bedrock-eu` upstream, then meters every amount at 85%:
 
 ```yaml theme={null}
 pricing:
@@ -969,37 +1034,50 @@ pricing:
       cache_write: 4.125
 ```
 
+The block takes two fields:
+
 | Field | Required | Description |
 | - | - | - |
 | `multiplier` | No | Default `1`. The meter multiplies every metered amount by this, whether list-priced or overridden, so `0.85` bills 85% of the price. Must be greater than 0 and at most 10, and a value above 1 is a [markup](#mark-prices-up). |
-| `overrides` | No | Rows of `{upstream, model, input, output, cache_read, cache_write}` in USD per million tokens. All four rates are required. Each must be greater than 0 and at most 10000. |
+| `overrides` | No | Rows of `{upstream, model, input, output, cache_read, cache_write_5m, cache_write_1h}` in USD per million tokens. Each rate must be greater than 0 and at most 10000. |
 
-How the meter matches an override row:
+Each `overrides` row needs all five rates, except that the legacy `cache_write` fills in whichever cache write rate isn't set. Before v2.1.334, use `cache_write` in place of the two cache write keys.
 
-* A row replaces list price for requests that `upstream`, an [`upstreams[].name`](#upstreams), serves for `model`. That includes the higher [fast mode](https://code.claude.com/docs/en/fast-mode.md#understand-the-cost-tradeoff) rate, so fast and standard requests meter at the same four rates.
-* A built-in ID such as `claude-sonnet-4-6`, matched like [`models[].id`](#models), covers every dated form, regional Amazon Bedrock form, or Google Cloud's Agent Platform form the meter prices as that model. Any other string, such as an alias or an inference-profile ARN, matches the ID the client sent or the string sent upstream, case-insensitively.
-* Where rows overlap, the meter picks the most specific row rather than the first row: a row whose `model` is the exact model string sent upstream, then a row matching the exact ID the client sent, then a row naming the built-in model.
-* An unknown upstream name fails boot, and so do two rows for one upstream that name the same model, including two spellings of one built-in model. The gateway warns at boot about a row no requestable model can use.
-* Web-search requests stay at the \$0.01 list price; the multiplier still applies to them.
+To set Haiku 5.5's [long-prompt rates](https://code.claude.com/docs/en/claude-apps-gateway-spend-limits.md#long-prompt-rates), add a `long_prompt` block to its row, containing `above_prompt_tokens: 100000`, `input`, `output`, `cache_read`, `cache_write_5m`, and `cache_write_1h`. Requires v2.1.334 or later.
 
-For per-region rates, give each region its own named upstream and one row per upstream.
+#### How the meter matches an override row
+
+An override row replaces list price for one model on one upstream. Set the `upstream` field to an [`upstreams[].name`](#upstreams) value. For per-region rates, give each region its own named upstream and one row per upstream.
+
+In the `model` field, write one of these:
+
+* **A built-in ID**, such as `claude-sonnet-4-6`: covers every dated form, regional Amazon Bedrock form, or Google Cloud's Agent Platform form the meter prices as that model
+* **Any other string**, such as an alias or an inference-profile ARN: matches the ID the client sent or the string sent upstream, case-insensitively
+
+Two rows for one upstream that name the same model fail boot. That includes two spellings of one built-in model, such as `claude-sonnet-4-6` and `us.anthropic.claude-sonnet-4-6`.
+
+Where other rows overlap, the meter picks the most specific one, in this order:
+
+1. The row whose `model` is the exact string sent upstream
+2. The row matching the exact ID the client sent
+3. The row naming the built-in model
+
+A row's rates also replace the higher [fast mode](https://code.claude.com/docs/en/fast-mode.md#understand-the-cost-tradeoff) rate, so fast and standard requests meter at the same rates. Web-search requests stay at the \$0.01 list price, times the multiplier.
 
 #### Mark prices up
 
-With v2.1.271 or later on the gateway server, you can set `multiplier` above 1, up to 10, to meter more than the provider charges, for example an internal chargeback rate. This example meters every request at 120% of the price:
+To meter more than the provider charges, for example at an internal chargeback rate, set `multiplier` above 1, up to 10. Requires Claude Code v2.1.271 or later on every gateway replica.
+
+This example meters every request at 120% of the price:
 
 ```yaml theme={null}
 pricing:
   multiplier: 1.2
 ```
 
-With an [`admin:`](#admin) block, the markup also applies to spend limits. The meter counts 120% of the price, so developers reach their caps sooner. The gateway logs a warning at boot that says so.
+With an [`admin:`](#admin) block, the markup also applies to spend limits. The meter counts 120% of the price, so developers reach their caps sooner.
 
-The multiplier doesn't change what the upstream provider charges for the requests.
-
-If the gateway also [sends the rates to signed-in clients](#send-the-rates-to-signed-in-clients), developers need Claude Code v2.1.271 or later to see the markup. Earlier clients ignore a `multiplier` above 1 and show costs without it.
-
-A gateway server earlier than v2.1.271 refuses to start if you set a `multiplier` above 1.
+If the gateway also [sends the rates to signed-in clients](#send-the-rates-to-signed-in-clients), developers need Claude Code v2.1.271 or later to see the markup.
 
 #### Send the rates to signed-in clients
 
@@ -1014,7 +1092,9 @@ Developers matched by a policy then see the `pricing` rates in `/usage`, the sta
 
 ### `models`
 
-The `models` block is an optional admin-curated model list, served at `/v1/models` and used to translate model IDs per upstream. It is required for non-US Amazon Bedrock regions, Amazon Bedrock provisioned-throughput ARNs, and Microsoft Foundry deployment names.
+The `models` block is an optional admin-curated model list, served at `/v1/models` and used to translate model IDs per upstream. It is required for non-US and [AWS GovCloud (US)](#aws-govcloud-us) Amazon Bedrock regions, Amazon Bedrock provisioned-throughput ARNs, and Microsoft Foundry deployment names.
+
+This example maps one model to its ID on three upstreams:
 
 ```yaml theme={null}
 auto_include_builtin_models: true   # false: expose only the list below
@@ -1034,7 +1114,9 @@ To let developers use the `fable` alias with `auto_include_builtin_models: false
 
 ### `managed`
 
-The `managed` block defines role-based access policies keyed on IdP groups or email domain. Policies are evaluated in order; by default the first match is selected, then merged onto the `match: {}` catch-all base. A user who matches two role policies gets only the first, so the second policy's deny rules don't apply unless you [apply every matching policy](#apply-every-matching-policy). Policies are served per-user at `GET /managed/settings` with ETag/304 caching.
+The `managed` block defines role-based access policies keyed on IdP groups or email domain. Policies are evaluated in order; by default the first match is selected, then merged onto the `match: {}` catch-all base. A user who matches two role policies gets only the first, so the second policy's deny rules don't apply unless you [apply every matching policy](#apply-every-matching-policy).
+
+This example limits contractors to one model and denies them `WebFetch` and `WebSearch`:
 
 ```yaml theme={null}
 managed:
@@ -1062,17 +1144,20 @@ A `match: {}` catch-all, conventionally listed last, is treated as a base layer.
   * `blockedMarketplaces` and `deniedModels`
   * The `hooks` event-type arrays
 * **Record-typed keys**: `env`, `modelOverrides`, and `skillOverrides`. These shallow-merge, so a per-role `env` block overrides keys it sets and inherits the rest from the base.
+* **`sandbox`**: when you set a `sandbox` block in a policy other than `match: {}`, copy the rest of the catch-all's `sandbox` block into it, because yours replaces the catch-all's.
 
 `availableModels` is also enforced server-side at `/v1/messages`, so a denied model returns `400` regardless of what the client sends. An empty list denies every model. The check also covers the model a session starts on before the developer picks one, so [start sessions on a model the policy allows](#start-sessions-on-a-model-the-policy-allows).
 
-The gateway validates the `model` value itself before it relays a request, so a malformed value never reaches an upstream. It rejects the request with a `400` in two cases:
+A request with a malformed `model` value fails at the gateway with a `400` and one of these messages:
 
-* When the value is missing or empty, the gateway rejects the request with the message `model is required`. That check requires a gateway running Claude Code v2.1.228 or later.
-* When the value is present but isn't a string, the gateway rejects the request with the message `model must be a string`. Requires a gateway running Claude Code v2.1.221 or later.
+* **`model is required`**: the value is missing or empty. Requires gateway v2.1.228 or later.
+* **`model must be a string`**: the value isn't a string. Requires gateway v2.1.221 or later.
+
+This table shows which users each form of the `match` block selects:
 
 | Matcher | Behavior |
 | - | - |
-| `match: {}` | Matches every authenticated user. Start with one of these and add group-scoped policies above it later. |
+| `match: {}` | Matches every authenticated user |
 | `match: { groups: [a, b] }` | Matches if the JWT's `groups` claim contains any of the listed groups. Case-sensitive: groups must match the IdP's exact casing. |
 | `match: { email_domain: example.com }` | Matches the part after the last `@` in the JWT's `email` claim, case-insensitive. Accepts one domain per policy. |
 | `match: { groups: [a], email_domain: example.com }` | Both conditions must match |
@@ -1085,7 +1170,7 @@ Put organization-wide deny rules in the `match: {}` policy, because a group poli
 >
 > The gateway keeps no user directory of its own. It authorizes each request from the user's IdP token, reading group membership from the token's `groups` claim and evaluating policies against it. There is no roster to enumerate and no accounts to pre-create, and therefore no SCIM endpoint, because there is nothing for SCIM to sync into.
 >
-> Run user and group lifecycle management at the source of truth, which is your IdP's native SCIM provisioning or a dedicated identity-governance platform. SCIM provisioning of Claude accounts themselves is a [Claude for Enterprise](https://code.claude.com/docs/en/admin-setup.md) capability.
+> Manage users and groups in your IdP.
 >
 > Policy edits and group changes take different amounts of time to reach developers:
 >
@@ -1096,9 +1181,9 @@ Put organization-wide deny rules in the `match: {}` policy, because a group poli
 
 #### Apply every matching policy
 
-A user who matches several role policies gets only the first unless you set `policy_mode: layered` beside `policies`. With `layered`, every policy that matches the user applies, down to the first `match: {}` policy.
+To apply every policy that matches a user, down to the first `match: {}` policy, set `policy_mode: layered` beside `policies`. Requires Claude Code v2.1.316 or later on every gateway replica.
 
-`policy_mode` requires Claude Code v2.1.316 or later on the gateway server. A gateway on a version that lacks it refuses to start when it finds the key. Upgrade every replica before you add the key, and remove the key before you roll back to an earlier version. This example has one group that loses `WebFetch` and one that gains Opus:
+This example has one group that loses `WebFetch` and one that gains Opus:
 
 ```yaml theme={null}
 managed:
@@ -1124,16 +1209,19 @@ The table shows what a user in both `no-web` and `opus-users` receives under the
 | `enforceAvailableModels` | `true` | `true` |
 | `permissions.deny` | `WebFetch` | `WebFetch` |
 
-The gateway merges each matching policy onto the ones listed below it, by the same [merge rules](#managed) as the base layer:
+If you set `policy_mode: layered`, the gateway merges each matching policy onto the ones below it in the `policies` list, by these rules:
 
 * **Allow-lists, single values, and blocks such as `sandbox`**: each comes whole from the first-listed matching policy that sets it, so two groups' `availableModels` lists don't add up.
 * **Deny-lists and hook arrays**: these add up across every matching policy, so a user in two groups gets both groups' deny rules.
 * **`env`, `modelOverrides`, and `skillOverrides`**: entries merge by name, and the first-listed matching policy that sets a name supplies its value.
-* **`desktop` keys**: these merge by [the rules for the base `desktop` block](#how-a-role-policy-inherits-the-base-desktop-block).
+* **`managedMcpServers`**: from gateway v2.1.321, servers add up by name, so after you upgrade the gateway, users can get more servers and the credentials in those servers' `headers`. If you set it to `{}` in a policy's `cli` or `code` block, that block takes no servers from the policies below it.
+* **`desktop` keys except `managedMcpServers`**: these merge by [the rules for the base `desktop` block](#how-a-role-policy-inherits-the-base-desktop-block).
 
 > [!WARNING]
 >
 > Policies can add up to looser rules than any one of them gives alone. For example, the `match: {}` policy sets `sandbox.enabled: true`, one group's policy sets `permissions.allow: ["Bash"]`, and another group's sets `sandbox.enabled: false`. A user in both groups receives `Bash` allowed with the sandbox off. In this case, list the policy that allows `Bash` first, and copy the `match: {}` policy's whole `sandbox` block into it.
+
+##### Settings that `policy_mode: layered` refuses
 
 With `layered`, the gateway refuses to start on some settings, including these:
 
@@ -1172,12 +1260,7 @@ At boot, the gateway checks the `match` block of every policy and the [`admin_gr
 * An empty `email_domain`
 * An `email_domain` that contains `@`, whitespace, or a comma. The gateway trims the value and strips one leading `@` before this check. Write one bare domain, such as `example.com`.
 
-Before v2.1.232, the gateway started with these values. Each value had this effect:
-
-* An empty `email_domain`: the gateway skipped the domain check, so a policy with an empty `email_domain` and no `groups` list matched every authenticated user
-* An empty `groups` list: the policy matched no one
-* An `email_domain` containing `@`, whitespace, or a comma: the policy matched no one
-* An empty entry in `groups` or in `admin_groups`: the entry matched a user only when that user's IdP `groups` claim also contained an empty entry. In `admin_groups`, that match granted admin access. If your `admin_groups` list never contained an empty entry, no one gained admin access this way.
+Before v2.1.232, the gateway started with these values. A policy with an empty `email_domain` and no `groups` list then matched every authenticated user, and an empty `admin_groups` entry could grant admin access.
 
 #### Choose `cli` or `code`
 
@@ -1272,7 +1355,7 @@ managed:
 Because these settings arrive over the network, the CLI shows each developer a security approval dialog before applying settings such as the following:
 
 * `hooks`
-* `env` variables that require the developer's approval, such as proxy and base-URL variables
+* `env` variables that require the developer's approval, such as proxy and base-URL variables, and the `OTEL_EXPORTER_OTLP_ENDPOINT` value that the gateway's [telemetry](#telemetry) settings push
 * shell-execution settings such as `apiKeyHelper` and `statusLine`
 * the sandbox binary settings `sandbox.bwrapPath`, `sandbox.socatPath`, and `sandbox.ripgrep`
 * Sandbox settings that intercept traffic, inject credentials, or weaken isolation, such as `sandbox.network.tlsTerminate` and the proxy port settings. [Security approval dialogs](https://code.claude.com/docs/en/server-managed-settings.md#security-approval-dialogs) lists them all.
@@ -1280,8 +1363,6 @@ Because these settings arrive over the network, the CLI shows each developer a s
 [Approval memory](https://code.claude.com/docs/en/server-managed-settings.md#approval-memory) covers how long an approval lasts and when the dialog appears again.
 
 Claude Code applies some delivered `env` variables without showing the developer the approval dialog, such as model selection settings and numeric limits. Other delivered variables can require the developer's approval; a non-empty proxy, base-URL, or `OTEL_EXPORTER_OTLP_ENDPOINT` value always does. When a delivered variable needs approval, the dialog names it. [Environment variables and the approval dialog](https://code.claude.com/docs/en/server-managed-settings.md#environment-variables-and-the-approval-dialog) has the details, including four privacy toggles whose delivered value decides whether they need approval.
-
-The gateway's [telemetry](#telemetry) configuration pushes `OTEL_EXPORTER_OTLP_ENDPOINT`, so setting `telemetry.forward_to` triggers the dialog on each interactive client. The dialog protects the developer's machine from a compromised or hostile gateway, not the organization from the developer.
 
 A [non-interactive run](https://code.claude.com/docs/en/server-managed-settings.md#security-approval-dialogs), such as `claude -p`, an Agent SDK session, or a session in Claude Desktop's Code tab, can't show the dialog. It applies the pushed settings for that run only and doesn't record them as approved, so the developer's next interactive session still shows the dialog.
 
@@ -1291,11 +1372,17 @@ The `cli` key was named `settings` in earlier releases, and the gateway still ac
 
 #### Test a policy before deployment
 
-To test a policy change, start the gateway against a throwaway Postgres database. The gateway connects to Postgres and applies its schema migrations before it checks the contents of `cli`, `code`, and `desktop` blocks. When it can't reach the database, the start stops at `could not connect to Postgres` and reports nothing about their contents.
+To check a config file and its policies in CI or before you deploy, use `--check config`, which requires Claude Code v2.1.334 or later:
+
+```bash theme={null}
+claude gateway --config gateway.yaml --check config
+```
+
+Set each `${VAR}` the file references and provide each `${file:/path}` file. The check runs without a database.
 
 #### Context window in terminal sessions
 
-Terminal sessions signed in through `/login` use the 1M context window for Opus 4.7 and later, Sonnet 5 and later, and the Fable models. By default, sessions compact near the [auto-compact window tuned for the model](https://code.claude.com/docs/en/model-config.md#compaction-near-400k-on-a-1m-model), which is 400K tokens on current models. To get these defaults on a machine with an older Claude Code version, have the developer update:
+Terminal sessions signed in through `/login` use the 1M context window for Opus 4.7 and later, Sonnet 5 and later, Haiku 5.5, and the Fable models. By default, sessions compact near the [auto-compact window tuned for the model](https://code.claude.com/docs/en/model-config.md#compaction-near-400k-on-a-1m-model), which is 400K tokens on these models. To get these defaults on a machine that runs a version before v2.1.334, have the developer update:
 
 * **Before v2.1.334**: sessions with the 1M window compacted at about 967K tokens
 * **Before v2.1.287**: Claude Code treated the Opus and Fable models as having a 200K window unless the model ID ended in `[1m]`
@@ -1352,8 +1439,6 @@ The gateway checks each entry at boot with [the same rules Claude Code applies o
 
 If you write a `${VAR}` reference in `gateway.yaml`, the gateway resolves it from its environment at boot through [secret expansion](#secret-expansion) before it runs the entry checks, so every matching client receives the literal value and can read it. The [header guidance for provided servers](https://code.claude.com/docs/en/managed-mcp.md#provide-servers-through-managed-settings) applies to the expanded value.
 
-The gateway rejects the `.mcp.json` spelling `mcpServers` in a `cli` block, and its boot error names `managedMcpServers` as the key to use. Before v2.1.259, the gateway rejected any MCP server definition in a `cli` block.
-
 #### Claude Desktop overlay
 
 If your organization also deploys [Claude Desktop](https://code.claude.com/docs/en/desktop.md), the same gateway serves both clients. Point `bootstrapUrl`, in Claude Desktop's [managed configuration](https://claude.com/docs/third-party/claude-desktop/configuration), at `<listen.public_url>/user/bootstrap`. Claude Desktop derives the OAuth issuer from that URL, runs the same device-code sign-in against this gateway, and fetches its configuration from the response.
@@ -1361,8 +1446,6 @@ If your organization also deploys [Claude Desktop](https://code.claude.com/docs/
 > [!NOTE]
 >
 > Requires Claude Code v2.1.203 or later on the gateway server, and an explicit opt-in: `/user/bootstrap` returns 404 unless the policy matching the user carries a `desktop` key. An empty `desktop: {}` opts a policy in, and a `desktop` key on the `match: {}` base layer opts in every policy that inherits it. The audit log records each request as `desktop_bootstrap.serve` or `desktop_bootstrap.denied`.
-
-If you don't deploy Claude Desktop, leave `desktop` out of your policies entirely; the gateway then returns 404 from `/user/bootstrap` for every user.
 
 ##### Settings the gateway derives for Claude Desktop
 
@@ -1383,12 +1466,10 @@ The gateway omits keys with no Claude Desktop equivalent, such as `hooks` and sc
 
 Apart from [some provider and model variables](https://code.claude.com/docs/en/desktop.md#managed-settings), the Claude Code settings a policy holds under its [`code`](#choose-cli-or-code) key apply in Claude Desktop's Code tab when all of these hold:
 
-* The policy also has a `desktop` key, and an empty `desktop: {}` counts
-* Claude Desktop is version 2.9939.2 or later
-* The Claude Code managed settings on the machine [name this gateway](#client-side-managed-settings)
-* That machine reaches the gateway over HTTPS on a private network
-
-The last two conditions apply to whichever machine runs Claude Code for the session. For a local session, that is the user's own computer. For a Code tab session over SSH, it is the remote host.
+1. The policy also has a `desktop` key, and an empty `desktop: {}` counts
+2. Claude Desktop is version 2.9939.2 or later
+3. The Claude Code managed settings on the machine that runs the session [name this gateway](#client-side-managed-settings). Over SSH, that machine is the remote host.
+4. That machine reaches the gateway over HTTPS on a private network
 
 Deploy the [client-side managed settings](#client-side-managed-settings) to those machines before you rename `cli` to `code`. When the first two conditions hold and either of the last two fails, a user the policy matches gets one of these results:
 
@@ -1416,10 +1497,8 @@ managed:
       desktop:
         isLocalDevMcpEnabled: false
         disableAutoUpdates: true
-        banner: { text: "Contractor build: internal use only" }
+        banner: { enabled: true, text: "Contractor build: internal use only" }
 ```
-
-Every key is optional; Claude Desktop applies its own default for any key you omit.
 
 ##### What the gateway rejects at boot
 
@@ -1427,10 +1506,8 @@ The gateway fails at boot when a `desktop` block contains:
 
 * A recognized key whose value Claude Desktop would reject or silently drop, such as an empty value.
 * A key the gateway computes itself: the inference connection, the model list, and the OTLP relay. Configure those through [`upstreams`](#upstreams), [`models`](#models), and the [`telemetry`](#telemetry) section's `forward_to`.
-* A legacy alias of a current key. In the boot error, the gateway names the canonical key to write.
+* A legacy alias of a current key.
 * From v2.1.300, any key whose name starts with `selfHosted`, such as the keys for a self-hosted session host. Remove these keys before you upgrade the gateway to v2.1.300 or later.
-
-If you use a deprecated value or entry shape, such as a `managedMcpServers` entry without `transport`, the gateway starts and logs a warning that names the replacement.
 
 Before v2.1.232, the gateway accepted a fixed list of 11 feature-gate keys, such as `chatTabEnabled` and `disableAutoUpdates`, and rejected every other key at boot. Before v2.1.227, the gateway also rejected `chatTabEnabled` and `chatAdvancedFileAnalysisEnabled` at boot.
 
@@ -1447,15 +1524,19 @@ In each case, if the name or value is real in a newer Claude Desktop release, [u
 
 ##### Keys that need a later gateway or Claude Desktop version
 
-`userPluginMarketplacesEnabled` and `userPluginUploadsEnabled` need Claude Code v2.1.260 or later on the gateway server and Claude Desktop 1.37937.0 or later on members' machines.
+These `desktop` keys and values need a minimum Claude Code version on the gateway server:
 
-`blockReadsOutsideWorkingDirectories`, `disableBypassPermissionsMode`, `configRecheckIntervalMinutes`, and `sshClientPath` need Claude Code v2.1.281 or later on the gateway server. So do the `required` value of `microsoftAuthBroker` and the `continuousAccessEvaluation` field of a Microsoft 365 `managedMcpServers` entry. Claude Desktop releases that predate the `required` value read it as `disabled`, so set `required` only after every member's Claude Desktop supports it. Claude Desktop's [managed configuration reference](https://claude.com/docs/third-party/claude-desktop/configuration) lists the release that first reads each key.
+| Gateway server | Keys and values |
+| - | - |
+| v2.1.260 or later | `userPluginMarketplacesEnabled` and `userPluginUploadsEnabled` |
+| v2.1.281 or later | `blockReadsOutsideWorkingDirectories`, `disableBypassPermissionsMode`, `configRecheckIntervalMinutes`, `sshClientPath`, the `required` value of `microsoftAuthBroker`, and the `continuousAccessEvaluation` field of a Microsoft 365 `managedMcpServers` entry |
+| v2.1.293 or later | [`sshTransport`](https://claude.com/docs/third-party/claude-desktop/configuration#sshtransport) |
 
-> [!NOTE]
->
-> [`sshTransport`](https://claude.com/docs/third-party/claude-desktop/configuration#sshtransport) needs Claude Code v2.1.293 or later on the gateway server.
+Claude Desktop's [managed configuration reference](https://claude.com/docs/third-party/claude-desktop/configuration) lists the release that first reads each key. Update Claude Desktop on members' machines before you rely on settings such as these:
 
-If you set `orgPluginSettings` in a policy's `desktop` block, the gateway serves it in the array form that Claude Desktop 1.15200.0 and later reads. Older desktops ignore the array and enforce no plugin tool policy, so update members to 1.15200.0 or later before you rely on it.
+* **`userPluginMarketplacesEnabled` and `userPluginUploadsEnabled`**: need Claude Desktop 1.37937.0 or later
+* **`microsoftAuthBroker: required`**: releases that predate the `required` value read it as `disabled`, so set it only after every member's Claude Desktop supports it
+* **`orgPluginSettings`**: releases before 1.15200.0 ignore the array form that the gateway serves and enforce no plugin tool policy
 
 ##### How a role policy inherits the base `desktop` block
 
@@ -1464,7 +1545,7 @@ The gateway fills in keys a policy's `desktop` block doesn't set from the `match
 * `disabledBuiltinTools`: the gateway uses the union of the base's list and the policy's list
 * `builtinToolPolicy`: if you set a tool to a value other than `allow` in the base, the gateway keeps that value even if you set `allow` for the same tool in a role policy
 
-For every other key, if you set it in the role policy, the gateway uses the role policy's value. The gateway replaces an array or a nested object such as `banner` whole, so if you set `banner.text` in a role policy, the gateway drops the base's `banner.backgroundColor`.
+For every other key, if you set it in the role policy, the gateway uses the role policy's value. The gateway replaces an array or a nested object such as `banner` whole, so if you set `banner.text` in a role policy, the gateway omits the base's `banner.backgroundColor` value. Under `policy_mode: layered`, the `managedMcpServers` key follows [its own merge rule](#apply-every-matching-policy).
 
 ##### When a policy change reaches Claude Desktop
 
@@ -1515,17 +1596,23 @@ The variable also reaches the terminal sessions of developers the policy matches
 
 #### Precedence with other managed sources
 
-If a device also has an MDM-delivered policy or a local `managed-settings.json`, gateway-delivered settings rank first. [Precedence within the managed tier](https://code.claude.com/docs/en/managed-settings.md#precedence-within-the-managed-tier) on the managed settings page says when the local sources apply, and has the [keys Claude Code reads from every admin source](https://code.claude.com/docs/en/managed-settings.md#keys-read-from-every-admin-source) regardless of which source it selected, such as the sandbox lock keys, `forceRemoteSettingsRefresh`, and the per-variable `env` merge. A [`policyHelper`](https://code.claude.com/docs/en/settings-reference#policyhelper) configured in an MDM profile or the managed settings file runs only when the gateway delivers no settings; the entry says what its output replaces.
+Claude Code sessions that use a [gateway sign-in](https://code.claude.com/docs/en/claude-apps-gateway#ci-pipelines-and-remote-machines), including non-interactive `claude -p` runs and Agent SDK sessions, receive the gateway's policies. If the gateway is unreachable at startup, signed-in sessions exit with an error.
 
-Embedding hosts such as [Claude Desktop](https://code.claude.com/docs/en/desktop.md) can supply policy through the SDK `managedSettings` option. [Parent settings from embedding hosts](https://code.claude.com/docs/en/managed-settings.md#parent-settings-from-embedding-hosts) says when Claude Code applies it, and [Restrict parent settings](https://code.claude.com/docs/en/claude-apps-gateway#restrict-parent-settings) lists which allow-direction settings still apply without the `allowManaged*Only` locks.
+If a device also has an MDM-delivered policy or a local `managed-settings.json`, gateway-delivered settings rank first. When the gateway delivers settings, Claude Code by default ignores most keys in those local sources.
 
-Gateway policies apply to every Claude Code invocation on the machine, including non-interactive `claude -p` runs and sessions spawned by the Agent SDK. If the gateway is unreachable at startup, signed-in sessions exit with an error rather than running without their policy.
+Each of the other sources has its own rule:
+
+* **MDM policy or `managed-settings.json`**: see [when the local sources apply](https://code.claude.com/docs/en/managed-settings.md#precedence-within-the-managed-tier) and the [keys Claude Code reads from every admin source](https://code.claude.com/docs/en/managed-settings.md#keys-read-from-every-admin-source), such as the sandbox lock keys, `forceRemoteSettingsRefresh`, and `env`
+* **[`policyHelper`](https://code.claude.com/docs/en/settings-reference#policyhelper) in an MDM profile or the managed settings file**: it runs only when the gateway delivers no settings
+* **Embedding hosts such as [Claude Desktop](https://code.claude.com/docs/en/desktop.md)**: a host can supply policy through the SDK `managedSettings` option. See [when Claude Code applies it](https://code.claude.com/docs/en/managed-settings.md#parent-settings-from-embedding-hosts) and [how to restrict it with the `allowManaged*Only` locks](https://code.claude.com/docs/en/claude-apps-gateway#restrict-parent-settings).
 
 ### `telemetry`
 
 The CLI sends metrics, logs, and, when enabled, traces to the gateway, which relays them verbatim to each configured destination. The exports use OpenTelemetry Protocol (OTLP) over HTTP. To skip the relay and have sessions export straight to your collector, [name the collector in a policy](#export-directly-to-your-collector). See [Monitoring usage](https://code.claude.com/docs/en/monitoring-usage.md) for the metrics and events the CLI emits.
 
-In sessions signed in through `/login`, the CLI stamps each export with the authenticated user's identity, read from the gateway-issued JWT: the `user.id`, `user.email`, and `user.groups` attributes. Per-developer cost and usage attribution therefore works with no developer-side configuration. Events that Claude Code logs before the developer signs in [don't carry this identity](https://code.claude.com/docs/en/monitoring-usage.md#standard-attributes). To see which attribute follows a change in a developer's groups, see [Group changes during an open session](#group-changes-during-an-open-session).
+#### Identity attributes in telemetry
+
+In sessions signed in through `/login`, the CLI stamps each export with the authenticated user's identity, read from the gateway-issued JWT: the `user.id`, `user.email`, and `user.groups` attributes. Events that Claude Code logs before the developer signs in [don't carry this identity](https://code.claude.com/docs/en/monitoring-usage.md#standard-attributes).
 
 [Claude Desktop](#claude-desktop-overlay) and Cowork sessions signed in through the gateway stamp their telemetry with `user.email` and `user.groups` alongside `enduser.id`, so you can cover terminal, Desktop, and Cowork usage with one query on `user.email` or `user.groups`. `user.groups` is the comma-separated IdP group list.
 
@@ -1537,9 +1624,16 @@ If a user's group list is longer than 255 characters once percent-encoded, or a 
 
 The gateway leaves `enduser.sub` off when the subject is longer than 255 characters once percent-encoded, or contains a space, a character outside printable ASCII, or one of `,` `;` `=` `\` `"` `%`. That user's Desktop and Cowork telemetry keeps its other attributes.
 
-You need Claude Code v2.1.265 or later on the gateway server for `user.email` and `user.groups` on Desktop and Cowork telemetry, and Claude Desktop 1.24012 or later on each developer's machine for `user.groups`.
+To get these attributes on Desktop and Cowork telemetry, you need:
 
-You need Claude Code v2.1.274 or later on the gateway server for `enduser.sub`.
+* **`user.email` and `user.groups`**: Claude Code v2.1.265 or later on the gateway server. `user.groups` also needs Claude Desktop 1.24012 or later on each developer's machine.
+* **`enduser.sub`**: Claude Code v2.1.274 or later on the gateway server
+
+#### Set telemetry destinations
+
+To relay telemetry to your collectors, list each one under the `telemetry.forward_to` key.
+
+This example sends metrics to two destinations:
 
 ```yaml theme={null}
 telemetry:
@@ -1551,19 +1645,23 @@ telemetry:
       metrics: true
       logs: false
       traces: false
-    - url: https://api.datadoghq.com/api/v2/otlp
+    - url: https://otlp.vendor.example.com   # no /v1/metrics: the gateway appends the signal path
       headers:
-        DD-API-KEY: ${DD_API_KEY}
+        api-key: ${VENDOR_API_KEY}
 ```
 
 > [!WARNING]
 >
 > Each destination opts into `metrics`, `logs`, and `traces` independently, and the default is metrics only. The signals differ in sensitivity:
 >
-> * **Metrics**: aggregate counters such as token counts, request counts, and latency
+> * **Metrics**: aggregate counters such as token counts, cost, and session counts
 > * **Logs and traces**: can carry full Bash commands, tool inputs, and file paths, covering anything Claude Code does on a developer's machine
 >
 > Enable logs and traces only on destinations with the access controls and retention policy that data warrants.
+
+Without a `forward_to` destination for a signal, the gateway accepts and discards it. If developers already export Claude Code telemetry to one of your collectors, add it as a `forward_to` destination so it keeps receiving their data after they sign in. Enable logs or traces on it if they export those.
+
+Both protobuf and JSON OTLP encodings are relayed, and any OpenTelemetry-compatible backend works as a destination.
 
 Each `forward_to` URL must use `https://`, with one exception for a collector on the gateway's own loopback interface:
 
@@ -1578,6 +1676,8 @@ To reach an internal collector directly, add it to `NO_PROXY` by hostname or by 
 
 With [proxy-only egress](#proxy-only-egress) turned on, allow the collector in the proxy instead, since any `NO_PROXY` entry keeps proxy-only egress off.
 
+#### Telemetry settings on developer machines
+
 Telemetry is off in the CLI by default. When you set both `telemetry.forward_to` and `listen.public_url`, the gateway turns it on for connected clients by pushing six environment variables through `/managed/settings`:
 
 * `CLAUDE_CODE_ENABLE_TELEMETRY=1`
@@ -1589,20 +1689,14 @@ When you [add your own labels](#add-your-own-labels), the gateway also pushes `O
 
 Before Claude Code v2.1.265 on the gateway server, the gateway pushed all three exporter selectors as `otlp`, including for signals no destination opted into.
 
-The pushed endpoint is built from the public URL, so metrics and logs need no OTEL configuration from developers or policies.
-
 Developers signed in through `/login` can't redirect exports with their own OTEL configuration:
 
 * **Locally set variables**: Claude Code applies the pushed variables at the managed tier, so each one overrides the value a developer sets for it locally.
 * **Locally configured endpoints**: with OTLP/HTTP export enabled, the CLI ignores any locally configured endpoint, whether or not the gateway pushed the telemetry variables. Its exports go to the gateway unless a policy [names your collector as the endpoint](#export-directly-to-your-collector).
 
-Without a `forward_to` destination for a signal, the gateway accepts and discards it. If developers already export Claude Code telemetry to one of your collectors, add it as a `forward_to` destination, with logs or traces enabled if they export those, so it keeps receiving their data after they sign in. To skip the relay instead, [name the collector in a policy](#export-directly-to-your-collector).
-
 [Traces](https://code.claude.com/docs/en/monitoring-usage.md#traces-beta) also require `CLAUDE_CODE_ENHANCED_TELEMETRY_BETA=1` on each client. Set it in a managed policy's `env` block, since the gateway doesn't push it. Developers approve it in the same [security approval dialog](#managed) that the pushed endpoint already triggers.
 
 Set it to `1` only in the policies whose groups you want traced. A policy that doesn't set it inherits the value from your `match: {}` catch-all policy if that policy sets one, per the [merge rules](#managed). To keep a group's clients from sending traces even when a developer sets the variable locally, set it to `0` in that group's policy.
-
-Both protobuf and JSON OTLP encodings are relayed, and any OpenTelemetry-compatible backend works as a destination.
 
 #### Send cumulative metrics
 
@@ -1630,19 +1724,24 @@ telemetry:
     deployment.environment.name: prod
 ```
 
-The gateway refuses to start when a label breaks one of these rules, and the startup error names the label:
+The gateway refuses to start when a label breaks a rule, and the startup error names the label. The rules include:
 
-* Names use only letters, digits, `.`, `_`, and `-`
-* Names aren't reserved. Compared in any letter case, the reserved names are everything that starts with `user.`, `enduser.`, or `identity.`, plus `service.name`, `service.version`, `claude.deployment_mode`, `host.arch`, `os.type`, `os.version`, and `wsl.version`
-* Values are non-empty printable ASCII with no space and none of `, ; = \ " %`
-* Values are at most 255 characters as the gateway counts them after percent-encoding, so `/`, `:`, and `@` each count as three
-* Values are text, so quote a number, `true`, or `false`
+* **Names**: don't use a reserved name in any letter case. The reserved names are everything that starts with `user.`, `enduser.`, or `identity.`, plus `service.name`, `service.version`, `claude.deployment_mode`, `host.arch`, `os.type`, `os.version`, and `wsl.version`.
+* **Values**: use printable ASCII with no spaces and none of `, ; = \ " %`, and quote a number, `true`, or `false`
 
-You need Claude Code v2.1.281 or later on the gateway server to set `telemetry.resource_attributes`. An earlier gateway refuses to start when it finds the key. Upgrade every replica before you add the key, and remove the key before you roll back to an earlier version.
+You need Claude Code v2.1.281 or later on every gateway replica to set `telemetry.resource_attributes`.
 
-Terminal sessions signed in through `/login` receive the labels as `OTEL_RESOURCE_ATTRIBUTES`, pushed with the other [telemetry variables](#telemetry). If you set `OTEL_RESOURCE_ATTRIBUTES` in a policy's `env` block, terminal sessions that policy matches get that value instead of the labels. Claude Desktop receives the labels from the gateway alongside `user.email` and the other identity attributes.
+If you set `OTEL_RESOURCE_ATTRIBUTES` in a policy's `env` block, terminal sessions that policy matches get that value instead of the labels.
 
 Claude Code also copies each label onto every metric data point, so you can filter metrics by it in a backend that doesn't index resource attributes. To turn that copy off, see [Metrics cardinality control](https://code.claude.com/docs/en/monitoring-usage.md#metrics-cardinality-control).
+
+#### Authenticate exports with Google Cloud credentials
+
+To relay telemetry straight to Google Cloud, have the gateway authenticate its exports with Google Cloud credentials. Requires Claude Code v2.1.284 or later on the gateway server.
+
+1. Make Application Default Credentials available on the gateway server, and give the account behind them [the roles that Google's Telemetry API needs](https://docs.cloud.google.com/stackdriver/docs/otlp/overview#auth), such as `roles/telemetry.writer`.
+2. In a [`telemetry.forward_to`](#telemetry) destination, set the `auth` field to `{ google: {} }` and the `url` field to Google's OTLP host, `telemetry.googleapis.com`, with `https://` in front.
+3. Under [`telemetry.resource_attributes`](#add-your-own-labels), set `cloud.region`, `service.instance.id`, and `gcp.project_id` as labels. Google requires a location and an instance for metrics.
 
 #### Group changes during an open session
 
@@ -1674,16 +1773,14 @@ Claude Code checks the endpoint before it exports a signal directly, and keeps t
 
 * The endpoint comes from the gateway itself. If you set the same variable in an MDM profile or a local `managed-settings.json`, exports stay on the relay.
 * The URL uses `https://`, or `http://` to a loopback address
-* The URL resolves to a path ending in `/v1/<signal>`, with no query or fragment. Claude Code builds that path itself from the generic variable. It uses a per-signal variable such as `OTEL_EXPORTER_OTLP_METRICS_ENDPOINT` as written, so include the full path there.
+* The URL resolves to a path ending in `/v1/<signal>`, with no query or fragment. Claude Code uses a per-signal variable such as `OTEL_EXPORTER_OTLP_METRICS_ENDPOINT` as written, so include the full path there.
 * The URL isn't the gateway's own host. An endpoint addressed to the gateway keeps the relay path and its session token.
-* Neither you nor the developer has configured [`otelHeadersHelper`](https://code.claude.com/docs/en/settings-reference#otelheadershelper) in any settings source. With a helper configured, every signal stays on the relay.
+* [`otelHeadersHelper`](https://code.claude.com/docs/en/settings-reference#otelheadershelper) isn't set in any settings source, by you or the developer
 
-The endpoint you name changes only where exports go. You still choose which signals export at all with the `OTEL_*_EXPORTER` selectors.
+To turn export on, set these variables in the same `env` block:
 
-The endpoint alone doesn't turn export on, so also set the variables that do, unless the gateway already pushes them:
-
-* If the gateway already [pushes the telemetry variables](#telemetry), they cover enablement, selectors, and protocol, and your explicit endpoint overrides the pushed `<public_url>` value. Set an `OTEL_*_EXPORTER` selector to `otlp` yourself only for a signal that no `forward_to` destination enables.
-* If it doesn't, also set `CLAUDE_CODE_ENABLE_TELEMETRY=1`, the `OTEL_*_EXPORTER` selectors, and `OTEL_EXPORTER_OTLP_PROTOCOL=http/protobuf`.
+* **The gateway [pushes the telemetry variables](#telemetry-settings-on-developer-machines)**: they cover enablement, selectors, and protocol. Set an `OTEL_*_EXPORTER` selector to `otlp` yourself only for a signal that no `forward_to` destination enables. Your endpoint overrides the pushed `<public_url>` value.
+* **The gateway doesn't push them**: set `CLAUDE_CODE_ENABLE_TELEMETRY=1`, the `OTEL_*_EXPORTER` selectors, and `OTEL_EXPORTER_OTLP_PROTOCOL=http/protobuf`.
 
 When the developer signs out, or signs in to a different gateway, exports to the collector stop and Claude Code drops each remaining batch rather than sending it.
 
@@ -1757,7 +1854,7 @@ Give the load-test deployment its own empty database, because the gateway refuse
 
 ## Complete example
 
-This full reference config exercises every core section; the [HTTP tuning blocks](#http-tuning) keep their defaults. Copy it, delete what you don't need, and fill in your values. The config in the [Quickstart](https://code.claude.com/docs/en/claude-apps-gateway#quickstart) is a minimal version of this.
+This example sets the core sections and leaves the [HTTP tuning blocks](#http-tuning) at their defaults. Copy it, delete what you don't need, and fill in your values.
 
 ```yaml gateway.yaml theme={null}
 # Run with:
@@ -1779,7 +1876,7 @@ listen:
   #   cert: /certs/gateway.crt
   #   key: /certs/gateway.key
   # trusted_proxies:
-  #   - 10.0.0.0/8
+  #   - <your-proxy-source-ranges>
 
 oidc:
   issuer: https://example.okta.com
@@ -1828,6 +1925,7 @@ store:
 #   # group_limit_mode: min
 #   # pooled_conflict_rule: priority_list
 #   # pooled_priority_order: [eng-platform, eng-all]
+#   # billing_group_tag: team
 
 # enforcement:
 #   fail_closed_on_error: false
@@ -1925,9 +2023,11 @@ telemetry:
 
 ## Client-side managed settings
 
-Everything above configures the gateway server. You point developer machines at the gateway separately, on each device, through Claude Code's [managed settings](https://code.claude.com/docs/en/managed-settings.md). The gateway can't push the login keys itself, because they're what tell the client where the gateway is.
+Point each developer machine at the gateway through Claude Code's [managed settings](https://code.claude.com/docs/en/managed-settings.md). The gateway can't push the login keys itself, because they're what tell the client where the gateway is.
 
-For the CLI, set these keys in the per-OS `managed-settings.json`. The two login keys route each developer's `/login` to your gateway:
+For the CLI, deploy a `managed-settings.json` file to each device, typically via your MDM platform. For the file path, see [where each mechanism stores the policy](https://code.claude.com/docs/en/managed-settings.md#where-each-mechanism-stores-the-policy).
+
+In this example file, the two login keys route each developer's `/login` to your gateway:
 
 ```json theme={null}
 {
@@ -1939,21 +2039,26 @@ For the CLI, set these keys in the per-OS `managed-settings.json`. The two login
 
 `parentSettingsBehavior: "merge"` keeps Claude Desktop's delivery of the egress allowlist to its embedded Claude Code sessions working; [Deliver policy to Claude Desktop sessions](https://code.claude.com/docs/en/claude-apps-gateway#deliver-policy-to-claude-desktop-sessions) explains the mechanism and where the opt-in must sit.
 
-To stop developers from bypassing the gateway with a cloud provider variable or an `ANTHROPIC_BASE_URL` of their own, add `"allowedProviders": ["gateway"]` to the same file. Claude Code then refuses every session on the machine that isn't set up for a Cloud gateway, and admits a gateway only when it is the one `forceLoginGatewayUrl` names or one whose URL the file's `env` block sets as `ANTHROPIC_BASE_URL`. `claude gateway` refuses to run on a machine that sets the list, so keep the key off the gateway host. See the [`allowedProviders`](https://code.claude.com/docs/en/settings-reference#allowedproviders) entry in the settings reference. Requires Claude Code v2.1.285 or later.
+To refuse Claude Code sessions that aren't on the gateway that `forceLoginGatewayUrl` names, add [`"allowedProviders": ["gateway"]`](https://code.claude.com/docs/en/settings-reference#allowedproviders) beside the login keys. Requires Claude Code v2.1.285 or later. Leave the `allowedProviders` key off the gateway host, where `claude gateway` refuses to run with it.
 
-Deploy the `managed-settings.json` file to each device, typically via your MDM platform. The file path differs by platform. See [where each mechanism stores the policy](https://code.claude.com/docs/en/managed-settings.md#where-each-mechanism-stores-the-policy).
-
-By default, a registry policy on Windows or a managed-preferences plist on macOS replaces the `managed-settings.json` file rather than merging with it, apart from the [exception keys and cross-source checks above](#precedence-with-other-managed-sources). All three keys in this snippet follow the highest-priority-source rule, so fleets that deliver policy through Group Policy or configuration profiles must put all three in that mechanism instead.
+> [!NOTE]
+>
+> If you deliver settings through Group Policy on Windows or a configuration profile on macOS, Claude Code ignores [most keys](https://code.claude.com/docs/en/managed-settings.md#how-claude-code-combines-managed-sources) in the `managed-settings.json` file by default. Put all of the file's keys in that policy or profile too. Keep deploying the file: on Windows, Claude Code can use it when it can't read the registry.
 
 ### Connect Claude Desktop to a Claude apps gateway
 
-For Claude Desktop, set the `bootstrapUrl` key in Claude Desktop's own [managed configuration](https://claude.com/docs/third-party/claude-desktop/configuration) to `<listen.public_url>/user/bootstrap`. The sign-in flow then matches the CLI's once a policy opts in server-side with a `desktop` key; without the opt-in, `/user/bootstrap` returns 404. See [Claude Desktop overlay](#claude-desktop-overlay) for the server-side half.
+For Claude Desktop, set the `bootstrapUrl` key in Claude Desktop's own [managed configuration](https://claude.com/docs/third-party/claude-desktop/configuration) to `<listen.public_url>/user/bootstrap`. On the gateway, opt users in with a `desktop` key in their policy, as [Claude Desktop overlay](#claude-desktop-overlay) describes.
+
+If you set the `allowedProviders` key in `managed-settings.json`, Claude Desktop's Cowork and Code tab sessions must also match the list:
+
+* **Claude Desktop signed in through your gateway**: for users whose gateway policy delivers settings under the [`code`](#choose-cli-or-code) key, Cowork and Code tab sessions already count as `"gateway"`. For other users, also add [`"customEndpoint"`](https://code.claude.com/docs/en/settings-reference#allowedproviders) and pin the gateway's URL as `ANTHROPIC_BASE_URL` in the `env` block of `managed-settings.json`.
+* **Claude Desktop signed in to claude.ai**: to keep Cowork working, add [`"anthropic"`](https://code.claude.com/docs/en/settings-reference#allowedproviders) to the list, which also allows Claude Code sessions that connect directly to Anthropic.
 
 ### Set gateway sign-in keys in a managed source
 
-Claude Code honors [`forceLoginGatewayUrl`](https://code.claude.com/docs/en/settings-reference#forcelogingatewayurl), [`gatewayInternalNetworks`](https://code.claude.com/docs/en/settings-reference#gatewayinternalnetworks), and the `"gateway"` value of [`forceLoginMethod`](https://code.claude.com/docs/en/settings-reference#forceloginmethod) from a managed source on the machine: `managed-settings.json`, the macOS plist or Windows HKLM registry, or a policy helper. Setting them in the gateway payload doesn't configure the gateway sign-in. For a developer's own `~/.claude/settings.json`, see [Set the gateway URL in user settings](https://code.claude.com/docs/en/claude-apps-gateway#set-the-gateway-url-in-user-settings).
+Claude Code honors [`forceLoginGatewayUrl`](https://code.claude.com/docs/en/settings-reference#forcelogingatewayurl), [`gatewayInternalNetworks`](https://code.claude.com/docs/en/settings-reference#gatewayinternalnetworks), and the `"gateway"` value of [`forceLoginMethod`](https://code.claude.com/docs/en/settings-reference#forceloginmethod) from a managed source on the machine: `managed-settings.json`, the macOS plist or Windows HKLM registry, or a policy helper. For a developer's own `~/.claude/settings.json`, see [Set the gateway URL in user settings](https://code.claude.com/docs/en/claude-apps-gateway#set-the-gateway-url-in-user-settings).
 
-Leave `forceLoginMethod` and `forceLoginOrgUUID` out of the payload. Claude Code still reads both keys from the payload for its startup credential check, so a developer who keeps an Anthropic-issued credential on the machine gets the startup exit described under [Administrator policy requires a Cloud gateway sign-in](https://code.claude.com/docs/en/errors.md#administrator-policy-requires-a-cloud-gateway-sign-in) even after they sign in.
+Leave `forceLoginMethod` and `forceLoginOrgUUID` out of the gateway payload. Claude Code still reads both keys from the payload for its startup credential check. A developer who keeps an Anthropic-issued credential on the machine then sees the startup exit described under [Administrator policy requires a Cloud gateway sign-in](https://code.claude.com/docs/en/errors.md#administrator-policy-requires-a-cloud-gateway-sign-in) even after they sign in.
 
 ## Related
 

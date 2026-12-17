@@ -22,9 +22,11 @@ This example provisions Claude apps gateway on Google Cloud with Google Cloud's 
 
 ## What you'll build
 
+This diagram shows how the parts of the example deployment connect:
+
 ![Diagram of Claude apps gateway on Google Cloud: Claude Code clients connect over HTTPS to the gateway (Cloud Run or GKE), which runs inside a VPC alongside a private-IP Cloud SQL database for session state. The gateway signs users in via OIDC against Google Workspace, reads config and secrets from Secret Manager, forwards model requests to Google Cloud's Agent Platform, and pulls its image from Artifact Registry at deploy.](https://mintcdn.com/claude-code/-uq-4JE0W_JO5Er5/images/claude-gateway-gcp-architecture.svg?fit=max\&auto=format\&n=-uq-4JE0W_JO5Er5\&q=85\&s=cb705151c69128ac0da235852d5600ab)
 
-The deployment consists of:
+The deployment has these parts:
 
 * **Cloud Run** service or **GKE** Deployment running the gateway container
 * **Artifact Registry** repository for the gateway image
@@ -35,10 +37,12 @@ The deployment consists of:
 
 ## Prerequisites
 
-* A GCP project with billing enabled, and permission to create the resources above
+Have these in place before you start:
+
+* A GCP project with billing enabled, and permission to create the [example's resources](#what-you’ll-build)
 * The `gcloud` CLI, authenticated with `gcloud auth login`, and Docker installed locally
 * For the GKE track: `kubectl`, and a GKE cluster on the VPC created in the walkthrough below
-* Access to the Claude models you need in Model Garden, in a region that publishes them
+* Access to the Claude models you need in Model Garden
 * A Google Workspace OAuth 2.0 web-application client with redirect URI `https://<gateway-host>/oauth/callback`; see [Identity provider setup](https://code.claude.com/docs/en/claude-apps-gateway-deploy.md#identity-provider-setup)
 * A TLS hostname for the gateway, typically an internal DNS name pointing at the load balancer
 
@@ -46,7 +50,7 @@ Set the project and region once:
 
 ```bash theme={null}
 export PROJECT_ID=<your-project>
-export REGION=us-east5   # a region where the Claude models you need are published in Model Garden
+export REGION=us-east5
 gcloud config set project "$PROJECT_ID"
 ```
 
@@ -72,15 +76,9 @@ gcloud services enable \
   container.googleapis.com
 ```
 
-The APIs you need depend on the deployment path:
-
-* `compute` and `servicenetworking`: needed for the private-IP Cloud SQL path
-* `run`: Cloud Run only
-* `container`: GKE only
-
 **2. Create the service account and grant IAM**
 
-The gateway runs as a dedicated service account with permission to call Google Cloud's Agent Platform. It reaches Cloud SQL over the VPC with a password user, so no Cloud SQL IAM role is required:
+Create a dedicated service account for the gateway, with permission to call Google Cloud's Agent Platform:
 
 ```bash theme={null}
 gcloud iam service-accounts create claude-gateway --display-name="Claude apps gateway"
@@ -90,7 +88,7 @@ gcloud projects add-iam-policy-binding "$PROJECT_ID" \
   --member="serviceAccount:${SA}" --role="roles/aiplatform.user" --condition=None
 ```
 
-Then enable the Claude models for the project in Model Garden; models publish to specific regions, so check each model card.
+Then enable the Claude models for the project in Model Garden.
 
 **3. Build and push the image to Artifact Registry**
 
@@ -110,7 +108,7 @@ docker push "${REGION}-docker.pkg.dev/${PROJECT_ID}/claude-gateway/gateway:<vers
 
 **4. Provision Cloud SQL for PostgreSQL**
 
-Create the instance on a VPC via Private Services Access so it has no public IP; this also satisfies projects where `constraints/sql.restrictPublicIp` is enforced:
+Create the instance on a VPC via Private Services Access so it has no public IP:
 
 ```bash theme={null}
 VPC=cc-gateway-vpc
@@ -141,20 +139,22 @@ The Cloud Run or GKE runtime must be on, or routed into, this VPC.
 
 **5. Write gateway.yaml**
 
-The `upstreams` block points at Google Cloud's Agent Platform with `auth: {}`, so the gateway authenticates via Application Default Credentials from the runtime service account. See the [configuration reference](https://code.claude.com/docs/en/claude-apps-gateway-config.md) for every field.
+The `upstreams` block points at Google Cloud's Agent Platform with `auth: {}`, so the gateway authenticates via Application Default Credentials from the runtime service account. Set the upstream's `region` field to `global`, or to a region that offers each model your developers use. See the [configuration reference](https://code.claude.com/docs/en/claude-apps-gateway-config.md) for field details.
 
 Two `listen` fields describe what fronts the gateway:
 
 * `public_url`: the external `https://` origin, required for any non-loopback bind; see the [`listen` reference](https://code.claude.com/docs/en/claude-apps-gateway-config#listen). The gateway builds the IdP `redirect_uri` and its discovery document only from this value, never from `X-Forwarded-*` headers.
-* `trusted_proxies`: the front end's source ranges. The gateway honors `X-Forwarded-For` only when the TCP peer is in this list, then walks the chain past trusted hops, so per-IP sign-in rate limits and audit events record developer IPs instead of the load balancer's.
+* `trusted_proxies`: the front end's source ranges, plus its own IP address if it's a load balancer or an Ingress. The gateway honors `X-Forwarded-For` only when the TCP peer is in this list, then walks the chain past trusted hops to find the developer's IP. Audit events and per-IP sign-in rate limits use that IP.
 
-Set `trusted_proxies` to match your front end. An external GKE Ingress of class `gce` isn't listed: it provisions a public forwarding-rule address, which the `/login` [private-network check](https://code.claude.com/docs/en/claude-apps-gateway#prerequisites) rejects.
+For a load balancer or an Ingress, [reserve an internal IP address](https://docs.cloud.google.com/vpc/docs/reserve-static-internal-ip-address) and create the front end with it. An external GKE Ingress of class `gce` provisions a public forwarding-rule address, which the `/login` [private-network check](https://code.claude.com/docs/en/claude-apps-gateway#prerequisites) rejects.
 
-| Front end | `trusted_proxies` |
+Add the addresses for your front end to `trusted_proxies`:
+
+| Front end | Add to `trusted_proxies` |
 | - | - |
-| Cloud Run reached directly, no load balancer | `[169.254.0.0/16]` |
-| Internal Application Load Balancer in front of Cloud Run | `169.254.0.0/16` plus your proxy-only subnet's CIDR |
-| GKE internal Ingress, class `gce-internal` | Your proxy-only subnet's CIDR |
+| Cloud Run reached directly, no load balancer | `169.254.0.0/16` |
+| Internal Application Load Balancer in front of Cloud Run | `169.254.0.0/16`, your proxy-only subnet's CIDR, and the load balancer's IP address |
+| GKE internal Ingress, class `gce-internal` | Your proxy-only subnet's CIDR and the Ingress's IP address |
 
 The example below uses the internal-load-balancer-in-front-of-Cloud-Run values.
 
@@ -163,7 +163,7 @@ listen:
   host: 0.0.0.0
   port: 8080
   public_url: https://claude-gateway.internal.example.com
-  trusted_proxies: [169.254.0.0/16, <your-proxy-only-subnet-cidr>]
+  trusted_proxies: [169.254.0.0/16, <your-proxy-only-subnet-cidr>, <your-load-balancer-ip>]
 
 oidc:
   issuer: https://accounts.google.com
@@ -184,7 +184,7 @@ store:
 
 upstreams:
   - provider: vertex
-    region: <your-region>                        # must match $REGION
+    region: <your-region>                        # one that offers your models, or global
     project_id: <your-project>
     auth: {}                                     # ADC via the runtime service account
 ```
@@ -213,7 +213,7 @@ How the secrets reach the container differs by track:
 
 > [tab] Cloud Run
 >
-> The command below deploys for production behind an internal load balancer.
+> The command below deploys the service with internal-only ingress.
 >
 > ```bash theme={null}
 > gcloud run deploy claude-gateway \
@@ -235,14 +235,14 @@ How the secrets reach the container differs by track:
 > >
 > > Each instance holds up to [`store.max_connections`](https://code.claude.com/docs/en/claude-apps-gateway-config#store) Postgres connections, five by default. Use [Size the connection pool](https://code.claude.com/docs/en/claude-apps-gateway-deploy.md#size-the-connection-pool) to check `--max-instances=8` against the connections your database has left for the gateway, and include the extra instances a rolling update starts.
 >
-> The invoker IAM check must be open or disabled. The gateway runs its own OIDC and its clients carry no GCP token, so Cloud Run's invoker check has to admit unauthenticated requests. The gateway's OIDC sign-in authenticates the request once it reaches the container, with `allowed_email_domains` gating which domains may sign in.
+> Cloud Run's invoker IAM check has to allow unauthenticated requests, because the gateway runs its own OIDC and its clients don't send a GCP token. The gateway's OIDC sign-in authenticates the request once it reaches the container, with `allowed_email_domains` gating which domains may sign in.
 >
 > Two flags admit unauthenticated requests:
 >
 > * `--no-invoker-iam-check`: disables the check with no `allUsers` binding to manage, and works under Domain Restricted Sharing
 > * `--allow-unauthenticated`: grants `allUsers` the `run.invoker` role; use it if your organization doesn't allow `--no-invoker-iam-check`
 >
-> Ingress restriction via `--ingress` is a separate, independent layer from the invoker check; keep it set to limit the service to your corporate network.
+> With either flag, keep `--ingress` set to limit the service to your corporate network.
 >
 > By default the Cloud Run `*.run.app` URL resolves to a public address, which the `/login` [private-network check](https://code.claude.com/docs/en/claude-apps-gateway#prerequisites) rejects. Two topologies give developers a privately resolvable hostname, and Cloud Run provisions neither for you:
 >
@@ -289,13 +289,13 @@ How the secrets reach the container differs by track:
 >
 > Attach a BackendConfig with a raised `timeoutSec` to the gateway Service: the load balancer backend service behind GKE Ingress defaults to a 30-second timeout, which cuts off long streaming responses.
 >
-> Don't apply an egress NetworkPolicy that blocks `169.254.169.254` on a Workload Identity cluster; the pod must reach the metadata server for credentials. The gateway's built-in [SSRF guard](https://code.claude.com/docs/en/claude-apps-gateway-deploy.md#threat-model-summary) is the defense there.
+> Don't apply an egress NetworkPolicy that blocks `169.254.169.254` on a Workload Identity cluster; the pod must reach the metadata server for credentials.
 >
 > The gateway logs a boot warning that the metadata endpoint is reachable and suggests applying an egress NetworkPolicy. Under Workload Identity that warning is expected, because the pod needs the endpoint.
 
 **8. Push the gateway URL to developer machines**
 
-The gateway is now running, but developers can't reach it from `/login` until the gateway URL is on their machines. Deploy the full [managed settings snippet](https://code.claude.com/docs/en/claude-apps-gateway#set-the-gateway-url), with `forceLoginMethod`, `forceLoginGatewayUrl`, and the `parentSettingsBehavior: "merge"` opt-in, to each device via MDM. There is no gateway option in the login picker for a developer to select manually.
+The gateway is now running, but developers can't reach it from `/login` until the gateway URL is on their machines. Deploy the full [managed settings snippet](https://code.claude.com/docs/en/claude-apps-gateway#set-the-gateway-url), with `forceLoginMethod`, `forceLoginGatewayUrl`, and the `parentSettingsBehavior: "merge"` opt-in, to each device via MDM.
 
 ## Terraform reference
 
@@ -305,13 +305,13 @@ The [reference deployment assets](https://github.com/anthropics/claude-code/tree
 * `terraform/`: the same deployment as infrastructure-as-code, for a greenfield deploy: a targeted apply to create the Artifact Registry repo, then build and push the image, then a full apply
 * `gateway.yaml.example` and a `Dockerfile` for the distroless runtime image
 
-The artifacts default Cloud Run ingress to `internal`, matching the deploy command on this page; that setting works with or without an internal Application Load Balancer in front of the service, and the artifacts don't create the load balancer either. The artifacts also default the invoker layer to an `allUsers` `run.invoker` grant rather than `--no-invoker-iam-check`, the inverse of this page's walkthrough; either works, and the choice depends on your organization's policy constraints.
+Like the deploy command on this page, the assets default Cloud Run ingress to `internal` and don't create a load balancer. Unlike that command, they default to an `allUsers` `run.invoker` grant rather than `--no-invoker-iam-check`.
 
 The assets are provided as working examples, not as a supported production artifact; review and adapt them to your environment.
 
 ## Troubleshooting
 
-For gateway boot and login errors, see the platform-agnostic [troubleshooting table](https://code.claude.com/docs/en/claude-apps-gateway-deploy.md#troubleshooting). The entries below are specific to Google Cloud.
+For gateway boot and login errors, see the platform-agnostic [troubleshooting tables](https://code.claude.com/docs/en/claude-apps-gateway-deploy.md#troubleshooting). The entries below are specific to Google Cloud.
 
 | Symptom | Cause | Fix |
 | - | - | - |
@@ -319,7 +319,7 @@ For gateway boot and login errors, see the platform-agnostic [troubleshooting ta
 | `--no-invoker-iam-check` rejected with `invoker_iam_disabled is not currently available` | Blocked by `constraints/run.managed.requireInvokerIam` | Use `--allow-unauthenticated`. If Domain Restricted Sharing via `constraints/iam.allowedPolicyMemberDomains` blocks that too, use the GKE track, which exposes the gateway at the network layer with no `allUsers` binding. |
 | `Container manifest type … must support amd64/linux` at deploy | Image was built on a non-amd64 host, or buildx emitted an OCI image index | Build with `--platform=linux/amd64 --provenance=false` |
 | Gateway boot exits with a Postgres connection-timeout error on Cloud Run | Service isn't attached to the VPC, or Cloud SQL has no private IP on that VPC | Deploy with `--network` and `--subnet` for Direct VPC egress, and create the Cloud SQL instance with `--no-assign-ip` and `--network` pointing at the same VPC |
-| Google Cloud's Agent Platform requests return `403 PERMISSION_DENIED` | Runtime isn't using the `claude-gateway` service account, or the model isn't enabled in Model Garden for the project | Set `--service-account` on Cloud Run or bind Workload Identity on GKE, and enable each Claude model in Model Garden for the target region |
+| Google Cloud's Agent Platform requests return `403 PERMISSION_DENIED` | Runtime isn't using the `claude-gateway` service account, or the model isn't enabled in Model Garden for the project | Set `--service-account` on Cloud Run or bind Workload Identity on GKE, and enable each Claude model in Model Garden |
 | Streaming responses cut off after a fixed duration | Front-end request timeout: the load balancer backend service behind GKE Ingress defaults to 30 seconds and Cloud Run to 300 seconds | Attach a BackendConfig with a raised `timeoutSec` on GKE, or deploy with `--timeout=3600` on Cloud Run |
 
 ## Next steps
