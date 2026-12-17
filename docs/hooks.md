@@ -514,7 +514,7 @@ The equivalent shell form needs quoting to handle paths with spaces or special c
 }
 ```
 
-Both forms support the same [path placeholders](#reference-scripts-by-path), and both export them as the environment variables `CLAUDE_PROJECT_DIR`, `CLAUDE_PLUGIN_ROOT`, and `CLAUDE_PLUGIN_DATA` on the spawned process, so a script can read `process.env.CLAUDE_PLUGIN_ROOT` regardless of how it was launched.
+Exec form and shell form support the same [path placeholders](#reference-scripts-by-path). In either form, your script can read the `CLAUDE_PROJECT_DIR` environment variable. A plugin's hook scripts can also read the `CLAUDE_PLUGIN_ROOT` and `CLAUDE_PLUGIN_DATA` variables.
 
 Plugin hooks additionally substitute [`${user_config.*}`](https://code.claude.com/docs/en/plugins/manifest-reference#user-configuration) values, in exec form only: the value is substituted into `command` and into each `args` element as a plain string, so no shell re-parses it.
 

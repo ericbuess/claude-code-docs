@@ -122,7 +122,7 @@ Every key below links to its entry. Scope lists the [files](https://code.claude.
 | [`fallbackModel`](#fallbackmodel) | Name [backup models](https://code.claude.com/docs/en/model-config.md#fallback-model-chains) for when the primary is overloaded | Model and responses | Any file |
 | [`fastMode`](#fastmode) | Turn [fast mode](https://code.claude.com/docs/en/fast-mode.md) on for sessions where it's available | Model and responses | Any file |
 | [`fastModePerSessionOptIn`](#fastmodepersessionoptin) | Require people to turn [fast mode](https://code.claude.com/docs/en/fast-mode.md) on each session | Model and responses | Any file |
-| [`feedbackDrafts`](#feedbackdrafts) | Control whether Claude queues [feedback drafts](https://code.claude.com/docs/en/tools-reference.md#sendfeedback-tool-behavior) for you to review | Privacy and telemetry | User or managed |
+| [`feedbackDrafts`](#feedbackdrafts) | Removed on December 7, 2026, together with [Claude-drafted feedback](https://code.claude.com/docs/en/tools-reference.md#sendfeedback-tool-behavior) | Privacy and telemetry | User or managed |
 | [`feedbackSurveyRate`](#feedbacksurveyrate) | Change how often the [session quality survey](https://code.claude.com/docs/en/data-usage.md#session-quality-surveys) appears | Privacy and telemetry | Any file |
 | [`fileCheckpointingEnabled`](#filecheckpointingenabled) | Turn off or on the file snapshots that [`/rewind`](https://code.claude.com/docs/en/checkpointing) restores | Memory and context | Any file |
 | [`fileSuggestion`](#filesuggestion) | Supply [`@` file autocomplete](https://code.claude.com/docs/en/interactive-mode#quick-commands) from your own command | Interface and terminal | Any file |
@@ -1076,7 +1076,7 @@ Claude Code doesn't refuse shell commands the same way:
 * [Actions no mode auto-approves](https://code.claude.com/docs/en/permission-modes.md#actions-no-mode-auto-approves) covers when a shell command that reads such a path prompts you
 * [Sandboxed commands under the block](#sandboxed-commands-under-the-block) covers what a sandboxed command can read
 
-A Bash command that the shell parser can't trace, such as one that changes directory more than once or runs a subshell, prompts you even in `bypassPermissions` mode. The prompt appears whatever paths the command names. This prompt doesn't apply when the command runs in the [sandbox](https://code.claude.com/docs/en/sandboxing.md) and the sandbox enforces the block.
+A Bash command that the shell parser can't trace, such as one that changes directory more than once or runs a subshell, triggers a permission prompt even in `bypassPermissions` mode. That includes commands that name only paths inside your working directories. This permission prompt doesn't apply when the command runs in the [sandbox](https://code.claude.com/docs/en/sandboxing.md) and the sandbox enforces the block.
 
 In auto mode or plan mode on a direct connection to the Anthropic API, the [auto mode classifier](https://code.claude.com/docs/en/permission-modes.md#how-the-classifier-evaluates-actions) can review [shell commands that would otherwise prompt you](https://code.claude.com/docs/en/permission-modes.md#actions-no-mode-auto-approves).
 
@@ -2657,12 +2657,14 @@ Idle compaction is on by default for conversations that meet all of these condit
 * **Size**: the conversation's context has reached the token threshold, which you can [change](#change-the-idle-compaction-threshold) from its default of 200,000
 * **Idle time**: about an hour has passed since the last request, and your computer stays awake until then
 
-To turn idle compaction off, set this key to `false`.
+If you see `Resumed from a summary to save usage`, Claude Code compacted the session you [resumed](https://code.claude.com/docs/en/sessions.md#resume-a-session).
+
+To turn off idle compaction and the automatic summary on resume, set this key to `false`.
 
 * **Scope**: [`Any file`](#scopes)
 * **Type**: Boolean
   * `true`: Claude Code compacts idle conversations that meet the conditions
-  * `false`: Claude Code doesn't compact while your session is idle
+  * `false`: Claude Code doesn't compact while your session is idle or automatically on resume
 * **Default**: `true`
 * **Per-session overrides**: [`DISABLE_AUTO_COMPACT`](https://code.claude.com/docs/en/env-vars) turns idle compaction off along with auto-compaction
 
@@ -5862,7 +5864,7 @@ The desktop app ignores any other value, and a value that isn't a Boolean, such 
 
 ## Privacy and telemetry
 
-Control how long Claude Code keeps session data and what it sends. The switches that turn off usage metrics and error reports are environment variables, not settings keys: set `DISABLE_TELEMETRY`, `DISABLE_ERROR_REPORTING`, or `CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC` in the [`env`](#env) key or in the shell. [Telemetry services](https://code.claude.com/docs/en/data-usage.md#telemetry-services) says what each one stops. Two exceptions turn off from a settings file: [`feedbackDrafts`](#feedbackdrafts) below for Claude-drafted feedback, and [`feedbackSurveyRate`](#feedbacksurveyrate) below for the session survey.
+Control how long Claude Code keeps session data and what it sends. The switches that turn off usage metrics and error reports are environment variables: set `DISABLE_TELEMETRY`, `DISABLE_ERROR_REPORTING`, or `CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC` in the [`env`](#env) key or in the shell. [Telemetry services](https://code.claude.com/docs/en/data-usage.md#telemetry-services) says what each one stops. To turn off the session survey from a settings file, use the [`feedbackSurveyRate`](#feedbacksurveyrate) key.
 
 ### `attributionProject`
 
@@ -5901,6 +5903,19 @@ If the line shows a UUID, check that it matches the address of a Project you can
 
 To use the key from a repository's own settings files, [trust the repository's folder](https://code.claude.com/docs/en/permissions.md#project-allow-rules-and-workspace-trust), or a folder above it whose trust covers it. `claude -p` and SDK runs read this key from a repository's files only if that trust is already in place, directly or through a folder above it.
 
+#### Set the claude.ai Project for a session
+
+To report this session's usage under a claude.ai Project, run `/project` with the Project's address or ID, such as `/project https://claude.ai/project/4b1d7e2a-9c3f-4e8a-b6d1-2f5a7c9e0b13`. Run `/project` alone to see the current Project. The Project you set applies until Claude Code restarts, unless [another source takes precedence](#which-source-sets-the-project). On v2.1.347 or later, a [background session](https://code.claude.com/docs/en/agent-view.md) keeps that Project across restarts. Before v2.1.347, the Project stopped applying when you moved the session to the background.
+
+Requires Claude Code v2.1.345 or later, [feature-flag fetching](https://code.claude.com/docs/en/env-vars.md#features-that-need-feature-flag-fetching), and a session that meets the [requirements for sending the Project](#attributionproject). Available in beta on Enterprise plans, depending on your organization's [data and compliance setup](https://support.claude.com/en/articles/18251257-track-spend-by-cost-code-with-project-tags).
+
+You can save or clear a Project you set with `/project`:
+
+* **Save it**: in the terminal, run `/project <id> --save` to keep the Project for later sessions started in the same folder. Sessions in other folders of the repository can use it too. The command's confirmation says which ones do.
+* **Clear it**: run `/project clear` to stop using the Project. If you saved it, run `/project clear --save` in the same folder.
+
+To apply a Project to a one-shot `claude -p` run or to [teammates in split panes](https://code.claude.com/docs/en/agent-teams.md#choose-a-display-mode), set the `CLAUDE_CODE_ATTRIBUTION_PROJECT` environment variable to the Project's ID before you start Claude Code.
+
 #### Usage through a Claude apps gateway
 
 Usage reports can't show Claude apps gateway usage by Project. If your administrator set `admin.billing_group_tag`, set `attributionProject` to one of your IdP groups to log your spend under that billing group. Requires v2.1.327 or later on the gateway and your machine.
@@ -5912,8 +5927,9 @@ The gateway gets the value even when `CLAUDE_CODE_ATTRIBUTION_HEADER` is `0`, an
 When more than one place names a Project, Claude Code sends the first of these with a valid value:
 
 1. The [`CLAUDE_CODE_ATTRIBUTION_PROJECT`](https://code.claude.com/docs/en/env-vars#variables) environment variable
-2. The highest-precedence [settings file](https://code.claude.com/docs/en/settings.md#settings-precedence) that sets `attributionProject`. If that value isn't a valid Project ID, Claude Code skips the lower files and goes to the organization default.
-3. Your organization's default from `attributionProjectPolicy`
+2. A Project you set with [`/project`](#set-the-claude-ai-project-for-a-session), unless your administrator set `attributionProject` in managed settings
+3. The highest-precedence [settings file](https://code.claude.com/docs/en/settings.md#settings-precedence) that sets `attributionProject`. If that value isn't a valid Project ID, Claude Code skips the lower files and goes to the organization default.
+4. Your organization's default from `attributionProjectPolicy`
 
 #### Fix startup line problems in an interactive session
 
@@ -5976,23 +5992,9 @@ Claude Code deletes each transcript once it's older than both this limit and [`c
 
 ### `feedbackDrafts`
 
-Control [Claude-drafted feedback](https://code.claude.com/docs/en/tools-reference.md#sendfeedback-tool-behavior): whether Claude can queue feedback drafts for you to review, and whether Claude Code shows a card when Claude queues one.
-
-* **Scope**: [`User or managed`](#scopes)
-* **Type**: string, one of `"notify"`, `"quiet"`, or `"off"`
-  * `"notify"`: Claude Code shows a card above the prompt when Claude queues a draft, up to [three cards in a session](https://code.claude.com/docs/en/tools-reference.md#what-you-see-when-claude-drafts) by default
-  * `"quiet"`: Claude drafts without a card. You see the count of queued drafts in the prompt footer and review them in `/feedback`
-  * `"off"`: Claude Code removes the SendFeedback tool, so Claude can't queue drafts
-* **Default**: `"notify"`
-* **Per-session overrides**: [`CLAUDE_CODE_SEND_FEEDBACK`](https://code.claude.com/docs/en/env-vars) set to `0` turns the feature off for one session
-
-```json settings.json theme={null}
-{
-  "feedbackDrafts": "quiet"
-}
-```
-
-Appears in `/config` as **Claude-drafted feedback**, which writes this key to your user settings. You see the `/config` row only in sessions [where Claude can draft feedback](https://code.claude.com/docs/en/tools-reference.md#sessions-without-claude-drafted-feedback); setting `"off"` doesn't hide it, so you can turn the feature back on from the same row. A value in managed settings takes precedence over your user setting, so when an administrator sets this key, the row shows the managed value and changing it has no effect. Claude Code ignores this key in project and local settings.
+> [!WARNING]
+>
+> Removed on December 7, 2026, together with [Claude-drafted feedback](https://code.claude.com/docs/en/tools-reference.md#sendfeedback-tool-behavior).
 
 ### `feedbackSurveyRate`
 

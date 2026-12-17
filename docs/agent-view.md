@@ -804,7 +804,7 @@ Each entry describes one session:
 | `state` | Background sessions | One of `working`, `blocked`, `done`, `failed`, or `stopped`. See [Read session state from a script](#read-session-state-from-a-script) for what each value means |
 | `pid`, `status` | While the process is alive | Process ID and one of `busy`, `waiting`, or `idle` |
 | `waitingFor` | When `status` is `waiting` | What the session is blocked on: `permission prompt` for an approval, `input needed` for a question from Claude or an MCP server's input request, `sandbox request`, `worker request`, or `dialog open` |
-| `sessionId`, `name` | When set | `sessionId` is the full session UUID, usable with [`claude --resume`](https://code.claude.com/docs/en/sessions). An interactive session's `name` is its [default display name](https://code.claude.com/docs/en/sessions.md#name-your-sessions) until you name the session or accept a plan in it |
+| `sessionId`, `name` | When set | `sessionId` is the full session UUID, usable with [`claude --resume`](https://code.claude.com/docs/en/sessions). For an interactive session you haven't named, `name` is [one that Claude Code assigns](https://code.claude.com/docs/en/sessions.md#name-your-sessions) |
 
 ### Read session state from a script
 
@@ -1010,9 +1010,7 @@ On macOS 15 and later, a command that works in your terminal can fail with `conn
 
 ### A session is slow to respond after attaching
 
-When a session that has finished or is waiting for your next message stays unattached for about an hour, the supervisor stops its process to free resources. Attaching starts a fresh process from where it left off and switches to the session immediately while the process restarts. Sessions that are working, paused on a permission prompt or other dialog, or [pinned](#organize-the-list) aren't stopped this way, so pin a session with `Ctrl+T` to keep it responsive.
-
-While the process starts, Claude Code shows the tail of the session's transcript formatted the way the live session renders it, with markdown, highlighted code blocks, and tool calls as dimmed rows, above a dimmed prompt area with a `Session is starting` note. The live session replaces it as soon as it's ready.
+If you see a `Session is starting` note after you attach, wait for the [supervisor](#the-supervisor-process) to restart the session's process. To keep a session responsive, [pin it](#organize-the-list) in agent view with `Ctrl+T`.
 
 ### `.claude/worktrees/` is filling up
 

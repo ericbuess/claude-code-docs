@@ -44,6 +44,7 @@ Most flags have a corresponding environment variable. When both are set, the fla
 | `--exit-if-unused-min <n>` | `SELF_HOSTED_RUNNER_IDLE_SHUTDOWN_MS` | `0` | Exit after N minutes of polling with no work ever assigned, for autoscaler scale-down. `0` disables. |
 | `--git-host-rewrite <from>=<to>` | none | unset | Rewrite `https://<from>/...` source URLs to `https://<to>/...` before cloning, for split-horizon DNS. Repeatable; flag only. |
 | `--git-ssh-rewrite <host>` | none | unset | Rewrite `https://<host>/...` source URLs to `git@<host>:...` before cloning, for SSH-only git hosts. Repeatable; flag only. For Bitbucket Cloud, see [Rewrite git URLs for private networks](https://code.claude.com/docs/en/self-hosted-environments-deploy.md#rewrite-git-urls-for-private-networks). |
+| `--health-host 127.0.0.1` | none | every network interface | Serve `/healthz` and `/metrics` on `127.0.0.1` only. Requires Claude Code v2.1.341 or later. |
 | `--health-port <port>` | `SELF_HOSTED_RUNNER_HEALTH_PORT` | `8080` | Port for the `/healthz` and `/metrics` listener. Set `0` to disable. |
 | `--hold-idle-file <path>` | `SELF_HOSTED_RUNNER_HOLD_IDLE_FILE` | unset | File your host keeps changing to hold an idle session on the runner. See [Keep an idle session while its processes run](https://code.claude.com/docs/en/self-hosted-environments-deploy.md#keep-an-idle-session-while-its-processes-run). Requires Claude Code v2.1.311 or later. |
 | `--hooks-dir <path>` | `SELF_HOSTED_RUNNER_HOOKS_DIR` | unset | Directory of lifecycle hook scripts. See [Lifecycle hooks](https://code.claude.com/docs/en/self-hosted-environments-configuration.md#lifecycle-hooks). |
@@ -148,7 +149,7 @@ These runner settings are read from the environment only and cover behavior most
 
 ## Telemetry
 
-Session children send operational telemetry to Anthropic unless you turn it off. No code or repository content is sent. Set telemetry variables on the runner process; the runner re-asserts them after applying server-provided environment variables, so the operator's setting takes precedence over the server's.
+Session children send operational telemetry to Anthropic unless you turn it off. For what telemetry contains, see [Telemetry services](https://code.claude.com/docs/en/data-usage.md#telemetry-services). Set telemetry variables on the runner process; the runner re-asserts them after applying server-provided environment variables, so the operator's setting takes precedence over the server's.
 
 One control is specific to self-hosted environments: `CLAUDE_CODE_BYOC_ENABLE_DATADOG=1` opts in to Datadog operational metrics, which are off by default in self-hosted environments. The general Claude Code telemetry controls, `DISABLE_TELEMETRY`, `DO_NOT_TRACK`, `DISABLE_ERROR_REPORTING`, and `CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC`, apply to session children as documented in the [environment variable reference](https://code.claude.com/docs/en/env-vars.md). [`CLAUDE_CODE_DISABLE_FEATURE_FLAGS`](https://code.claude.com/docs/en/env-vars#variables) is related but different: setting `CLAUDE_CODE_DISABLE_FEATURE_FLAGS=1` disables feature-flag fetching, and telemetry stays on unless `DISABLE_TELEMETRY` is also set. `CLAUDE_CODE_DISABLE_FEATURE_FLAGS` requires Claude Code v2.1.319 or later.
 
@@ -176,6 +177,10 @@ Alert on `last_poll_age_ms`, but don't use it in a liveness probe; keep that pro
 
 The orchestrator's own `/healthz`, on its health port, always returns `200`. The body carries a `connected` field reporting whether the most recent poll succeeded, plus per-state spawn-queue counts in `queue_counts`. To see why `connected` is `false`, read the top-level `last_error` field, which each successful poll resets to `null`. Gate readiness and alerting on `connected` rather than the status code.
 
+> [!TIP]
+>
+> For an HTTP readiness probe, use the orchestrator's `GET /readyz` endpoint. The endpoint returns `200` when the most recent poll succeeded and `503` otherwise. Requires Claude Code v2.1.341 or later.
+
 When the [SCM connector](#scm-connector-flags) is configured, the orchestrator's `/healthz` body also carries `scm_connector_connected` and a `scm_connector` object with `connected`, `last_connected_at`, `last_error`, `reconnects`, and `requests_forwarded`. Both fields are `null` when `--scm-connector-host` isn't set.
 
 ## Prometheus metrics
@@ -192,6 +197,7 @@ Each runner serves Prometheus metrics at `GET /metrics` on the same port as `/he
 | `claude_code_self_hosted_runner_environment_secret_expiration_timestamp_seconds` | Unix time when the runner's environment secret expires. Create a new secret on the environment's **Configuration** tab before then, because no runner can register with an expired one. Absent on a runner started with a [work order](https://code.claude.com/docs/en/self-hosted-environments-configuration.md#on-demand-runners). Requires v2.1.346 or later. |
 | `claude_code_self_hosted_runner_last_poll_age_seconds` | Seconds since the last successful poll. Alert if over 60. |
 | `claude_code_self_hosted_runner_poll_errors_total{error_kind}` | Cumulative PollWork failures by kind: `transport`, `timeout`, `5xx`, `429`, or `4xx`. All five series are present from process start; alert on `rate(...[5m]) > 0`. |
+| `claude_code_self_hosted_runner_turn_api_errors_total{error_kind}` | Turns that ended on an API error, by kind, such as `claude_code_version_too_old`, `tls_untrusted_ca`, `429`, or `5xx`. Requires Claude Code v2.1.341 or later. |
 | `claude_code_self_hosted_runner_sessions_started_total{client_platform}` | Session child processes spawned over the runner's lifetime, one series per session origin such as `web_claude_ai`, `ios`, `android`, `desktop_app`, or `claude_code_cli`, or `unknown` when the server didn't send one. Slack sessions carry either `claude_in_slack` or `claude-in-slack` depending on which Slack integration created them, so match both with a regex selector such as `{client_platform=~"claude[-_]in[-_]slack"}`. Use `sum()` for the fleet total. |
 | `claude_code_self_hosted_runner_sessions_completed_total{client_platform}` | Sessions that ended cleanly, labeled the same way. Broader than a plain clean exit: see [session lifecycle counter semantics](#session-lifecycle-counter-semantics) for what counts. |
 | `claude_code_self_hosted_runner_sessions_failed_total{client_platform}` | Sessions that ended in failure, labeled the same way. Same caveat: see [session lifecycle counter semantics](#session-lifecycle-counter-semantics). |
@@ -208,6 +214,8 @@ Each runner serves Prometheus metrics at `GET /metrics` on the same port as `/he
 | `claude_code_self_hosted_runner_session_start_hook_errors_total` | `SessionStart` hooks that reported an error outcome, one per failing hook execution |
 | `claude_code_self_hosted_runner_hook_no_verdict_total{tier,reason,call_refused}` | `PreToolUse` hook runs that failed without deciding a tool call, by a `reason` label such as `timed_out`. The `tier` label is `managed` for hooks from [managed settings](https://code.claude.com/docs/en/managed-settings.md), and the `call_refused` label is `true` when the failure blocked the call. Requires v2.1.345 or later on the runner and child. |
 | `claude_code_self_hosted_runner_session_idle_seconds{session_id,client_platform}` | Per-session gauge of seconds since the session went idle. Useful for terminating sessions stuck on an unanswered permission prompt. |
+| `claude_code_self_hosted_runner_release_calls_total{outcome}` | The runner's calls to [release a session](#runner-cli-flags), by outcome: `released`, `declined`, or `failed`. Requires Claude Code v2.1.341 or later. |
+| `claude_code_self_hosted_runner_session_release_refused_seconds{session_id,client_platform}` | For a session waiting at a permission prompt, seconds since the runner's first declined or failed call to release the session. Requires Claude Code v2.1.341 or later. |
 
 The orchestrator serves its own series at `GET /metrics` on the same port as its `/healthz`:
 
@@ -225,6 +233,7 @@ The orchestrator serves its own series at `GET /metrics` on the same port as its
 | `claude_code_self_hosted_orchestrator_pool_pending_sessions` | Total sessions waiting on a runner for this environment. Environment-wide aggregate, identical on every orchestrator instance: use `MAX` rather than `SUM` across instances. |
 | `claude_code_self_hosted_orchestrator_pool_active_sessions` | Sessions currently assigned to an alive runner in this environment. Environment-wide aggregate, identical on every orchestrator instance: use `MAX` rather than `SUM` across instances. |
 | `claude_code_self_hosted_orchestrator_spawn_hooks_total{result}` | Cumulative `spawn-runner` hook outcomes: `ok`, `retryable`, `non_retryable`. Counts orchestrator hook invocations, not session children the runners spawn: not comparable to `sessions_started_total`, since capacity above one, warm pools, and runners spawned again for the same session all diverge the two. |
+| `claude_code_self_hosted_orchestrator_spawn_hook_failures_total{cause}` | `spawn-runner` hook failures by cause: `exit_code`, `timeout`, `signal`, `exec_error`, `session_refused`, or `setup_error`. Requires Claude Code v2.1.341 or later. |
 | `claude_code_self_hosted_orchestrator_spawn_hook_duration_seconds` | Histogram of hook durations |
 | `claude_code_self_hosted_orchestrator_spawn_hook_slots`, `claude_code_self_hosted_orchestrator_spawn_hook_slots_busy` | Total and busy `spawn-runner` hook slots. The `--hook-concurrency` flag sets the total. When every slot is busy, the orchestrator waits for a free slot before it polls for sessions. Requires Claude Code v2.1.348 or later. |
 | `claude_code_self_hosted_orchestrator_nack_errors_total{error_kind}` | Spawn failures the orchestrator couldn't report to Anthropic, by why the report failed: `transport`, `timeout`, `5xx`, `429`, or `4xx`. Requires Claude Code v2.1.348 or later. |

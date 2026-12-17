@@ -28,7 +28,7 @@ For detail on a specific category, follow up with the dedicated command:
 
 | Command | Shows |
 | :- | :- |
-| `/memory` | Memory file locations across user and project scopes with the option to open each in your editor, plus access to the auto memory folder and the auto memory toggle |
+| `/memory` | Memory file locations across user and project scopes with the option to open each in your editor, plus access to saved memories and the auto memory toggle |
 | `/skills` | Available skills from project, user, and plugin sources |
 | `/hooks` | Active hook configurations |
 | `/mcp` | Connected MCP servers and their status |

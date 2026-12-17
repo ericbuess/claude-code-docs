@@ -119,7 +119,7 @@ The spend a developer sees is the gateway's own [estimate](#how-requests-are-pri
 
 ## Admin API reference
 
-The endpoints below are served under `/v1/organizations/spend_limits`.
+This table lists the admin endpoints that a Claude apps gateway serves:
 
 | Method and path | Description |
 | - | - |
@@ -129,18 +129,18 @@ The endpoints below are served under `/v1/organizations/spend_limits`.
 | `DELETE /v1/organizations/spend_limits/{id}` | Delete one cap. Returns `{type: "spend_limit_deleted", id}`. |
 | `GET /v1/organizations/spend_limits/effective` | Resolved cap and to-date spend per principal per period. |
 | `GET /v1/organizations/spend_limits/audit` | Admin mutation trail, newest-first. Query: `?limit=&after_id=`. |
+| `GET /v1/organizations/analytics/cost` | Cost report: spend in USD cents for a range of up to 31 days from the required `starting_at` timestamp. For a row per developer or group, set `group_by[]` to `actor` or `rbac_group_id`. A developer in several groups counts in each group's row. Query: `?starting_at=&ending_at=&time_bucket_width=&group_by[]=&actor_ids[]=&rbac_group_ids[]=&order_by=&order=&limit=&page=`. Requires gateway v2.1.317 or later. |
 
 Conventions mirror Anthropic's Admin API:
 
-* A `type` on every object
 * `spl_`-prefixed IDs
-* Amounts as whole-number strings of USD cents; `POST` rejects any other `currency` with `400`
+* Cap amounts as whole-number strings of USD cents; `POST` rejects any other `currency` with `400`
 * The `{type: "error", error: {type, message}, request_id}` error envelope
-* A `request-id` response header on every admin response, success or error; error bodies also carry it as `request_id`
+* A `request-id` response header on admin responses, success or error; error bodies also carry it as `request_id`
 
 Every mutation writes a before/after row to `admin_audit` in the same transaction, attributed to `admin-key:<id>` or `oidc:<sub>`.
 
-The gateway serves the spend-limits endpoints only. Other Admin API surfaces, such as the `spend_limit_increase_requests` queue, aren't part of the gateway's admin API.
+The gateway doesn't serve Anthropic's `spend_limit_increase_requests` endpoints.
 
 ### `/effective`
 
@@ -163,7 +163,7 @@ Group-sourced caps resolve against those last-seen groups with the same `group_l
 
 > [!WARNING]
 >
-> `q=` and `user_ids[]=` ride GET query strings, so any fronting proxy or load balancer captures them in its access logs. If your PII log policy is strict, scrub these parameters there.
+> `q=`, `user_ids[]=`, `page=`, and the cost report's `actor_ids[]=` ride GET query strings, so any fronting proxy or load balancer captures them in its access logs. If your PII log policy is strict, scrub these parameters there. A `page=` token contains the last row's identifying values as base64url.
 
 ### `/audit`
 

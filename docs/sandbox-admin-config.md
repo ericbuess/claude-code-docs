@@ -35,7 +35,10 @@ On Windows, Bash sandboxing runs only in WSL2. If your policy sets the `sandbox.
 * **Move developers to WSL2**: have them [install Claude Code in WSL2](https://code.claude.com/docs/en/setup.md#install-in-wsl), then [prepare their WSL2 setup](#prepare-linux-and-windows-machines). If you use [server-managed settings](https://code.claude.com/docs/en/server-managed-settings.md), pick this option, because those settings reach native Windows computers too.
 * **Skip Windows computers**: deliver the policy through MDM or a `managed-settings.json` file to macOS and Linux computers only
 
-If you set the `enabled` key and omit the `failIfUnavailable` key, Bash commands run unsandboxed on native Windows. If the `allowUnsandboxedCommands` key is also `false`, Claude Code refuses PowerShell commands on native Windows, other than some [excluded commands](https://code.claude.com/docs/en/sandbox-setup.md#run-commands-outside-the-sandbox-with-excludedcommands).
+If you change the `failIfUnavailable` key to `false` or remove it, Claude Code starts on native Windows but can't sandbox commands:
+
+* **Bash tool**: commands run unsandboxed
+* **PowerShell tool**: if you also set the [`sandbox.allowUnsandboxedCommands`](https://code.claude.com/docs/en/settings-reference#sandbox-allowunsandboxedcommands) key to `false`, commands don't run, except for some [excluded commands](https://code.claude.com/docs/en/sandbox-setup.md#run-commands-outside-the-sandbox-with-excludedcommands). On most computers without [Git for Windows](https://code.claude.com/docs/en/setup.md#install-on-native-windows), PowerShell is Claude's only shell.
 
 ## Deploy a Bash sandboxing policy
 
