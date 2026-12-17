@@ -3255,9 +3255,17 @@ Grep returns this dict shape in each output mode. Which optional keys are presen
 
 ```python theme={null}
 {
-    "task": {"id": str, "subject": str},  # Created task with assigned ID
+    "task": {  # Created task with assigned ID
+        "id": str,
+        "subject": str,
+        "description": str | None,  # Optional; the description Claude Code saved
+    },
 }
 ```
+
+To display a new task's description, read the `task.description` key, and fall back to the streamed [`tool_use` input](https://code.claude.com/docs/en/agent-sdk/todo-tracking#monitor-todo-changes) when the key is absent.
+
+The `task.description` key requires Python Agent SDK 0.2.177 or later. If you set the `cli_path` option, use Claude Code v2.1.317 or later.
 
 ### TaskUpdate
 

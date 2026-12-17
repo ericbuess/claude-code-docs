@@ -230,11 +230,13 @@ Tracing is off by default. To enable it, set both `CLAUDE_CODE_ENABLE_TELEMETRY=
 
 Spans redact user prompt text, tool input details, and tool content by default. Set `OTEL_LOG_USER_PROMPTS=1`, `OTEL_LOG_TOOL_DETAILS=1`, and `OTEL_LOG_TOOL_CONTENT=1` to include them.
 
-When tracing is active, Bash and PowerShell subprocesses automatically inherit a `TRACEPARENT` environment variable containing the W3C trace context of the active tool execution span. This lets any subprocess that reads `TRACEPARENT` parent its own spans under the same trace, enabling end-to-end distributed tracing through scripts and commands that Claude runs.
+When tracing is active, Claude Code can pass W3C trace context to the services and commands it calls, so they can add their own spans to Claude Code's trace:
 
-When tracing is active and Claude Code is connected directly to the Anthropic API, each model request carries a W3C `traceparent` header set to the `claude_code.llm_request` span's context, and the API's `traceresponse` header is recorded as a span link. Together these connect Claude Code's client-side spans to the server-side trace through any compliant intermediary. Outbound HTTP MCP requests carry `traceparent` the same way. The header is not sent to third-party providers.
+* **Model requests**: Claude Code adds the `traceparent` header to requests from your conversation and subagents sent directly to the Anthropic API, or to Claude Platform on AWS with `ANTHROPIC_AWS_BASE_URL` unset. On Amazon Bedrock, Google Cloud's Agent Platform, Microsoft Foundry, or Claude Platform on AWS with `ANTHROPIC_AWS_BASE_URL` set, add it by setting `CLAUDE_CODE_PROPAGATE_TRACEPARENT=1`. The header contains the `claude_code.llm_request` span's context.
+* **MCP requests over `http` or `sse`**: by default, Claude Code adds the `traceparent` header to these requests only when `ANTHROPIC_BASE_URL` is unset or points at the Anthropic API.
+* **Local commands**: by default, Claude Code sets the `TRACEPARENT` environment variable only when `ANTHROPIC_BASE_URL` is unset or points at the Anthropic API. Commands that get it include Bash, PowerShell, hook, and status line commands. For a Bash or PowerShell command that Claude runs, the variable contains the `claude_code.tool.execution` span's context.
 
-By default, the `traceparent` header on model and HTTP MCP requests is sent only when `ANTHROPIC_BASE_URL` is unset or points at the Anthropic API, since some proxies reject unrecognized headers. The subprocess `TRACEPARENT` variable is controlled by the same switch for consistency. If you run Claude Code through a custom `ANTHROPIC_BASE_URL` proxy and want trace context propagated, set `CLAUDE_CODE_PROPAGATE_TRACEPARENT=1`.
+If `ANTHROPIC_BASE_URL` points at a proxy that accepts unrecognized headers, set `CLAUDE_CODE_PROPAGATE_TRACEPARENT=1` to pass trace context to model requests, `http` and `sse` MCP requests, and local commands.
 
 In Agent SDK and non-interactive sessions started with `-p`, Claude Code also reads `TRACEPARENT` and `TRACESTATE` from its own environment when starting each interaction span. This lets an embedding process pass its active W3C trace context into the subprocess so Claude Code's spans appear as children of the caller's distributed trace. Interactive sessions ignore inbound `TRACEPARENT` to avoid accidentally inheriting ambient values from CI or container environments.
 
@@ -336,7 +338,6 @@ Each retry attempt is also recorded as a `gen_ai.request.attempt` span event wit
 | `bash_command_class` | For the Bash tool: category of the command's first program from a fixed list, such as `vcs` or `package_manager`. `other` for a program outside the list, `unparsed` when the line can't be parsed. Requires Claude Code v2.1.268 or later | |
 | `bash_argv0` | For the Bash tool: the command's first program when it's on the same fixed list, such as `git` or `npm`. `other` for any program outside the list. Requires Claude Code v2.1.268 or later | |
 | `duration_ms` | Wall-clock duration including permission wait and execution | |
-| `result_tokens` | Approximate token size of the tool result | |
 | `agent_id` | Identifier of the subagent or teammate that ran the tool. Absent on the main session | |
 | `parent_agent_id` | Identifier of the agent that spawned this one. Absent for the main session and for agents spawned directly from it | |
 | `workflow.run_id` | Run identifier of the Workflow tool run that spawned this agent, prefixed `wf_`. Absent for agents not spawned by a workflow | |
@@ -768,7 +769,7 @@ Incremented when creating git commits via Claude Code.
 
 #### Cost counter
 
-Incremented after each API request.
+Incremented after API requests. If you use credentials such as an API key, [cloud account](https://code.claude.com/docs/en/third-party-integrations.md), or Enterprise `/login` sign-in, the counter includes [Claude Code's own auto mode classifier requests](https://code.claude.com/docs/en/auto-mode-classifier-billing.md#find-classifier-requests-in-your-usage-data) on v2.1.326 and later. In that case, your totals can step up after you upgrade.
 
 The `agent.name`, `skill.name`, `plugin.name`, `mcp_server.name`, and `mcp_tool.name` attributes can replace a name with a `"custom"` or `"third-party"` placeholder. If you set `OTEL_LOG_TOOL_DETAILS=1`, they carry the real names instead. Before v2.1.273, the cost and token counters and the `api_request`, `api_error`, and `api_refusal` events carried the redacted values even with `OTEL_LOG_TOOL_DETAILS=1` set.
 
@@ -790,7 +791,7 @@ The `agent.name`, `skill.name`, `plugin.name`, `mcp_server.name`, and `mcp_tool.
 
 #### Token counter
 
-Incremented after each API request.
+Incremented for the same requests as the [cost counter](#cost-counter).
 
 **Attributes**:
 

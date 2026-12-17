@@ -68,7 +68,7 @@ As the loop runs, the SDK yields a stream of messages. Each message carries a ty
 * **`AssistantMessage`:** emitted for each content block in Claude's responses, including the final text-only one. Each carries a single content block, such as text or a tool call, and the messages from one response share a message ID.
 * **`UserMessage`:** emitted after each tool execution with the tool result content sent back to Claude. Also emitted for any user inputs you stream mid-loop.
 * **`StreamEvent`:** only emitted when partial messages are enabled. Contains raw API streaming events (text deltas, tool input chunks). See [Stream responses](https://code.claude.com/docs/en/agent-sdk/streaming-output.md).
-* **`ResultMessage`:** marks the end of the agent loop. Contains the final text result, token usage, cost, and session ID. Check the `subtype` field to determine whether the task succeeded or hit a limit. A small number of trailing system events, such as `prompt_suggestion`, can arrive after it, so iterate the stream to completion rather than breaking on the result. See [Handle the result](#handle-the-result).
+* **`ResultMessage`:** marks the end of the agent loop. Contains the final text result, token usage, cost, and session ID. Check the `subtype` and `is_error` fields to determine whether the task succeeded, failed, or hit a limit. A small number of trailing system events, such as `prompt_suggestion`, can arrive after it, so iterate the stream to completion. See [Handle the result](#handle-the-result).
 
 These five types cover the full agent loop lifecycle. Both SDKs also yield observability events such as rate-limit status and task notifications that are not required to drive the loop. See the [Python message types reference](https://code.claude.com/docs/en/agent-sdk/python.md#message-types) and [TypeScript message types reference](https://code.claude.com/docs/en/agent-sdk/typescript.md#message-types) for the complete lists.
 
@@ -76,7 +76,7 @@ These five types cover the full agent loop lifecycle. Both SDKs also yield obser
 
 Which messages you handle depends on what you're building:
 
-* **Final results only:** handle `ResultMessage` to get the output, cost, and whether the task succeeded or hit a limit.
+* **Final results only:** handle `ResultMessage` to get the output, cost, and whether the task succeeded, failed, or hit a limit.
 * **Progress updates:** handle `AssistantMessage` to see what Claude is doing each turn, including which tools it called.
 * **Live streaming:** enable partial messages (`include_partial_messages` in Python, `includePartialMessages` in TypeScript) to get `StreamEvent` messages in real time. See [Stream responses in real-time](https://code.claude.com/docs/en/agent-sdk/streaming-output.md).
 
@@ -103,13 +103,15 @@ How you check message types depends on the SDK:
 >                     elif isinstance(block, ToolUseBlock):
 >                         print(f"Tool call: {block.name}")
 >             if isinstance(message, ResultMessage):
->                 if message.subtype == "success":
+>                 if message.subtype == "success" and message.is_error:
+>                     print(f"Error: {message.result}")
+>                 elif message.subtype == "success":
 >                     print(message.result)
 >                 else:
 >                     print(f"Stopped: {message.subtype}")
 >     except Exception as error:
 >         # A single-shot query() raises after yielding an error result. If the
->         # failure was an error result, the error subtype branches above have
+>         # failure was an error result, the branches above have
 >         # already run; connection or process failures yield no result message.
 >         print(f"Session ended with an error: {error}")
 >
@@ -133,7 +135,9 @@ How you check message types depends on the SDK:
 >       }
 >     }
 >     if (message.type === "result") {
->       if (message.subtype === "success") {
+>       if (message.subtype === "success" && message.is_error) {
+>         console.log(`Error: ${message.result}`);
+>       } else if (message.subtype === "success") {
 >         console.log(message.result);
 >       } else {
 >         console.log(`Stopped: ${message.subtype}`);
@@ -142,7 +146,7 @@ How you check message types depends on the SDK:
 >   }
 > } catch (error) {
 >   // A single-shot query() throws after yielding an error result. If the
->   // failure was an error result, the error subtype branches above have
+>   // failure was an error result, the branches above have
 >   // already run; connection or process failures yield no result message.
 >   console.log(`Session ended with an error: ${error}`);
 > }
@@ -324,13 +328,13 @@ When the loop ends, the `ResultMessage` tells you what happened and gives you th
 
 | Result subtype | What happened | `result` field available? |
 | :- | :- | :-: |
-| `success` | Claude finished the task normally | Yes |
+| `success` | The loop ended. Check `is_error` and `stop_reason` to see whether Claude finished the task | Yes |
 | `error_max_turns` | Hit the `maxTurns` limit before finishing | No |
 | `error_max_budget_usd` | Hit the `maxBudgetUsd` limit before finishing | No |
 | `error_during_execution` | An error interrupted the loop (for example, a cancelled request) | No |
 | `error_max_structured_output_retries` | No valid structured output was produced within the configured retry limit: every attempt failed validation, or a model fallback retracted the completed output with no successful retry | No |
 
-The `result` field holds the final text output and is only present on the `success` variant, so always check the subtype before reading it.
+The `result` field contains the final text output and is only present on the `success` variant. Check the `subtype` and `is_error` fields before you read it. When the loop ends on a failed API request such as a failed sign-in or a rate limit, `is_error` is `true` and the subtype is still `success`. The `result` field then contains the error text, which can be empty.
 
 All result subtypes carry `total_cost_usd`, `usage`, `num_turns`, and `session_id` so you can track cost and resume even after errors. Guard for these cases:
 
@@ -404,7 +408,9 @@ async def run_agent():
             if isinstance(message, ResultMessage):
                 session_id = message.session_id  # Save for potential resumption
 
-                if message.subtype == "success":
+                if message.subtype == "success" and message.is_error:
+                    print(f"Error: {message.result}")
+                elif message.subtype == "success":
                     print(f"Done: {message.result}")
                 elif message.subtype == "error_max_turns":
                     # Agent ran out of turns. Resume with a higher limit.
@@ -417,7 +423,7 @@ async def run_agent():
                     print(f"Cost: ${message.total_cost_usd:.4f}")
     except Exception as error:
         # A single-shot query() raises after yielding an error result. If the
-        # failure was an error result, the error subtype branches above have
+        # failure was an error result, the branches above have
         # already run; connection or process failures yield no result message.
         print(f"Session ended with an error: {error}")
 
@@ -447,7 +453,9 @@ try {
 
     // Handle the final result
     if (message.type === "result") {
-      if (message.subtype === "success") {
+      if (message.subtype === "success" && message.is_error) {
+        console.log(`Error: ${message.result}`);
+      } else if (message.subtype === "success") {
         console.log(`Done: ${message.result}`);
       } else if (message.subtype === "error_max_turns") {
         // Agent ran out of turns. Resume with a higher limit.
@@ -462,7 +470,7 @@ try {
   }
 } catch (error) {
   // A single-shot query() throws after yielding an error result. If the
-  // failure was an error result, the error subtype branches above have
+  // failure was an error result, the branches above have
   // already run; connection or process failures yield no result message.
   console.log(`Session ended with an error: ${error}`);
 }

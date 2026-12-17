@@ -76,7 +76,7 @@ A Markdown table with more than 200 rows renders its first 200 rows followed by 
 
 ### Auto-compaction stops with a thrashing error
 
-If you see `Autocompact is thrashing: the context refilled to the limit...`, automatic compaction succeeded but a file or tool output immediately refilled the context window several times in a row. Claude Code stops retrying to avoid wasting API calls on a loop that isn't making progress.
+If you see `Autocompact is thrashing: the context refilled to the limit...`, automatic compaction succeeded but the context immediately refilled to the limit several times in a row. One cause is a large file or tool output.
 
 To recover:
 

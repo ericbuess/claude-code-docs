@@ -1785,7 +1785,7 @@ The `message` field is a [`BetaMessage`](https://platform.claude.com/docs/en/api
 * `'model_not_found'`: the selected model doesn't exist or isn't available to your account or deployment
 * `'overloaded'`: appears on [`api_retry` events](https://code.claude.com/docs/en/headless#handle-api-retries) when the API returns a 529 because the server is at capacity. When an HTTP 529 ends the turn, the assistant message carries `'server_error'`. A 429 against your quota is `'rate_limit'`
 * `'account_on_hold'`: [your account is on hold](https://code.claude.com/docs/en/errors.md#your-account-is-on-hold)
-* `'cloud_credential_error'`: Claude Code couldn't obtain usable AWS or Google Cloud credentials on the machine it runs on, so no request reached the cloud provider. The usual cause is a cloud sign-in that expired or was never completed on that machine, though a briefly unreachable credential service reports the same value. See [Could not load AWS or Google Cloud credentials](https://code.claude.com/docs/en/errors.md#could-not-load-aws-or-google-cloud-credentials). Requires TypeScript Agent SDK v0.3.267 or later, which bundles Claude Code v2.1.267
+* `'cloud_credential_error'`: Claude Code couldn't obtain usable AWS, Google Cloud, or Azure credentials on the machine it runs on. See the fixes for [AWS or Google Cloud credentials](https://code.claude.com/docs/en/errors.md#could-not-load-aws-or-google-cloud-credentials) and [Azure credentials](https://code.claude.com/docs/en/troubleshoot-install.md#bedrock-agent-platform-or-foundry-credentials-not-loading). Requires TypeScript Agent SDK v0.3.267 or later, which bundles Claude Code v2.1.267. For Azure, the value requires Claude Code v2.1.317 or later
 
 `aborted` is `true` when an interrupt or abort truncated the assistant message before the stream completed: the message has no `stop_reason` and the content may end mid-word. The field is absent on normally completed messages. It requires Agent SDK v0.3.214 or later.
 
@@ -1984,6 +1984,7 @@ type SDKResultMessage =
 
 Several fields on the result carry diagnostic detail beyond `subtype`:
 
+* `is_error`: `true` on a `success` result when the turn ended in an error such as a failed API request. See [Handle the result](https://code.claude.com/docs/en/agent-sdk/agent-loop.md#handle-the-result).
 * `api_error_status`: the HTTP status code of the API error that terminated the conversation. Absent or `null` when the turn ended without an API error.
 * `ttft_ms`: time to first token in milliseconds, measured when the first complete assistant message arrives. Present on the success arm only.
 * `ttft_stream_ms`: time in milliseconds until the first `message_start` stream event, when the response stream opens. Lower than `ttft_ms`; the gap between the two is time spent streaming the first message. Present on the success arm only.
@@ -4775,11 +4776,12 @@ type TaskCreateOutput = {
   task: {
     id: string;
     subject: string;
+    description?: string;
   };
 };
 ```
 
-Returns the created task with its assigned ID.
+Returns the created task with its assigned ID and, on Claude Code v2.1.317 or later, the description Claude Code saved. To display a new task's description, read the `task.description` field, and fall back to the streamed [`tool_use` input](https://code.claude.com/docs/en/agent-sdk/todo-tracking#monitor-todo-changes) when the field is absent.
 
 ### TaskUpdate
 

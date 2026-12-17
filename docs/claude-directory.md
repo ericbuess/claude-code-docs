@@ -20,8 +20,6 @@ agent:
 
 This file tree shows your project's `.claude` directory, the [`~/.claude` directory](#directory-locations) in your home directory, and related files next to them, such as `CLAUDE.md`. Click files in the tree to see what each one does, when it loads, and an example.
 
-Configuration files
-
 **`CLAUDE.md`**
 
 **When it loads**: Loaded into context at session start
