@@ -96,6 +96,10 @@ If you remove the `failIfUnavailable` key from the example, Claude Code runs Bas
 
 Keep the `allowedDomains` list to the hosts your developers need, because sandboxed commands can send data to any allowed host. The sandbox network proxy filters by hostname, which can leave room for [domain fronting](https://code.claude.com/docs/en/agent-sdk/secure-deployment.md#sandbox-runtime).
 
+### Keep iOS Simulator tools on in the desktop app
+
+The example policy also turns off Claude's tools for the iOS Simulator pane on Claude Desktop v5.1231.0 or later. If your developers need them, set [`allowMobileSimulatorToolsOutsideSandbox`](https://code.claude.com/docs/en/desktop-ios-simulator#keep-simulator-tools-on-with-a-required-sandbox). Builds and apps that Claude starts with these tools run outside the sandbox.
+
 ### Send sandboxed traffic through a corporate proxy
 
 If your network uses a corporate proxy, set the `HTTPS_PROXY` or `HTTP_PROXY` [environment variable](https://code.claude.com/docs/en/network-config.md#proxy-configuration) to an `http://` or `https://` URL. The [sandbox network proxy](https://code.claude.com/docs/en/sandbox-reference.md#sandbox-network-proxy) then checks each host against your allowed and denied domains, and sends allowed traffic on through your corporate proxy.

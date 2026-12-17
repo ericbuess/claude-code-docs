@@ -22,17 +22,17 @@ This notice means the server's checks aren't reaching your session, so Claude Co
 We're changing auto mode to no longer charge for classifier requests in Claude Code. However, this session isn't eligible.
 ```
 
-On your account those requests count toward your token usage, unless [the API has stopped accepting them](#stop-approval-prompts-behind-a-gateway). At the prompt, Claude Code holds the first action it would check that way until you answer. Auto mode keeps working, and its classifier requests are billed as they were before, unless [the API has stopped accepting them](#stop-approval-prompts-behind-a-gateway).
+Auto mode keeps working, and on your account those requests count toward your token usage as before, unless [the API has stopped accepting them](#stop-approval-prompts-behind-a-gateway).
 
 The most common cause is an LLM gateway or proxy between Claude Code and the API, and when Claude Code can identify one, the notice names it. Press **Enter** to continue. If a gateway is the cause, see [Make the session eligible](#make-the-session-eligible) to keep the notice from appearing in new sessions.
 
 ## Respond to the notice
 
-The notice holds the action until you answer it:
+When you see the notice at the Claude Code prompt, Claude Code pauses the action it was about to check until you answer:
 
-* **Enter** continues: the held action and the rest of the session use Claude Code's own classifier requests, billed as token usage as before, unless [the API has stopped accepting them](#stop-approval-prompts-behind-a-gateway). The notice doesn't appear again in that session. When the notice named a gateway, acknowledging it keeps it from reappearing on this machine for 24 hours. When it didn't, the notice returns the next time a session falls back.
-* **Esc** or **Ctrl+C** cancels: the held action doesn't run and the current turn stops, with the session still in auto mode. Nothing is remembered, so the notice appears again before the next checked action.
-* To stop using auto mode instead, switch permission modes with `Shift+Tab` after you answer.
+* **Press Enter to continue**: the paused action and the rest of the session use Claude Code's own classifier requests, billed as token usage as before, unless [the API has stopped accepting them](#stop-approval-prompts-behind-a-gateway). The notice doesn't appear again in that session. When the notice named a gateway, acknowledging it keeps it from reappearing on this machine for 24 hours.
+* **Press Esc or Ctrl+C to cancel**: the paused action doesn't run and the current turn stops, with the session still in auto mode. The notice appears again before the next checked action.
+* **Stop using auto mode**: after you answer, switch permission modes with `Shift+Tab`.
 
 Your session continues in auto mode when the notice can't wait for an answer, as in [non-interactive mode](https://code.claude.com/docs/en/headless.md). On v2.1.337 or later, if [the API has stopped accepting Claude Code's own classifier requests](#stop-approval-prompts-behind-a-gateway), Claude Code can deny the actions auto mode would check.
 
@@ -73,6 +73,16 @@ On a Pro, Max, Ultra, or Team plan, you never see the notice. To find out which 
 To check a session that's in auto mode, run `/status` at the Claude Code prompt: its **Auto mode server** row reads `Enabled` while the server's checks decide the session's actions and `Disabled` once the session has fallen back.
 
 When a gateway cuts responses short or rewrites the results into a form Claude Code can't read, you get denials with no verdict in place of this notice; see [Server-side classifier review](https://code.claude.com/docs/en/permission-modes.md#server-side-classifier-review).
+
+## Find classifier requests in your usage data
+
+If you use credentials such as an API key, [cloud account](https://code.claude.com/docs/en/third-party-integrations.md), or Enterprise `/login` sign-in, your `/usage` and OpenTelemetry totals include Claude Code's own classifier requests on v2.1.326 and later:
+
+* **In the [`/usage`](https://code.claude.com/docs/en/costs#track-your-costs) dialog in your terminal**: find the [classifier's model](https://code.claude.com/docs/en/permission-modes.md#default-classifier-model), Claude Sonnet 5 by default, under the `Usage by model` label. The row includes any other usage of that model.
+* **In the [cost](https://code.claude.com/docs/en/monitoring-usage.md#cost-counter) and [token](https://code.claude.com/docs/en/monitoring-usage.md#token-counter) metrics**: filter for `"auxiliary"` in the `query_source` attribute and group by the `model` attribute. The result includes any other `"auxiliary"` usage of the classifier's model.
+* **In [`api_request` events](https://code.claude.com/docs/en/monitoring-usage#api-request-event)**: filter for `"auto_mode"` in the `query_source` attribute to see individual requests. The result can include other auto mode checks. Requires Claude Code v2.1.349 or later.
+
+You won't find the individual requests in the [session transcript](https://code.claude.com/docs/en/sessions.md#where-transcripts-are-stored).
 
 ## Related resources
 
