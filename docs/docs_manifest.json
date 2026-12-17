@@ -412,8 +412,8 @@
     "claude-projects.md": {
       "original_url": "https://code.claude.com/docs/en/claude-projects",
       "original_md_url": "https://code.claude.com/docs/en/claude-projects.md",
-      "hash": "b06484e95b82d037923670fad96f56258da3ea0eca19ca366ef93015e0d8db52",
-      "last_updated": "2026-12-16T21:01:34.257550"
+      "hash": "5660f9662755ba22154e4d63a29abd0e0582cc7209fa4fb04a9563a1cf3cfd49",
+      "last_updated": "2026-12-17T03:01:50.243322"
     },
     "claude-security.md": {
       "original_url": "https://code.claude.com/docs/en/claude-security",
@@ -808,8 +808,8 @@
     "memory.md": {
       "original_url": "https://code.claude.com/docs/en/memory",
       "original_md_url": "https://code.claude.com/docs/en/memory.md",
-      "hash": "dbef605750395591a44b2d4c02d9306bc5ecb142dd4f7c9693ecf7a3054581c2",
-      "last_updated": "2026-12-16T21:02:11.725378"
+      "hash": "817dc1867b19f5c532953ca36af6c216a25277771bdedefaca5d33a14c13fc61",
+      "last_updated": "2026-12-17T03:02:25.305505"
     },
     "microsoft-foundry.md": {
       "original_url": "https://code.claude.com/docs/en/microsoft-foundry",
@@ -1377,8 +1377,8 @@
     }
   },
   "fetch_metadata": {
-    "last_fetch_completed": "2026-12-17T00:04:55.464966",
-    "fetch_duration_seconds": 128.2091,
+    "last_fetch_completed": "2026-12-17T03:03:15.149030",
+    "fetch_duration_seconds": 122.018511,
     "total_pages_discovered": 229,
     "pages_fetched_successfully": 230,
     "pages_failed": 0,
@@ -1388,7 +1388,7 @@
     "total_files": 229,
     "fetch_tool_version": "3.0"
   },
-  "last_updated": "2026-12-17T00:04:55.464983",
+  "last_updated": "2026-12-17T03:03:15.149061",
   "base_url": "https://raw.githubusercontent.com/MrMoshkovitz/claude-code-docs/main/docs/",
   "github_repository": "MrMoshkovitz/claude-code-docs",
   "github_ref": "main",
