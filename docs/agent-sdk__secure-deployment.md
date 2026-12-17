@@ -36,6 +36,65 @@ Claude Code includes several security features that address common concerns. See
 * **Web search summarization**: Search results are summarized rather than passing raw content directly into the context, reducing the risk of prompt injection from malicious web content.
 * **Sandbox mode**: Bash commands can run in a sandboxed environment that restricts filesystem and network access. See the [sandboxing documentation](https://code.claude.com/docs/en/sandboxing.md) for details.
 
+## Working directories you don't trust
+
+When your application passes a directory in the `cwd` option, such as a repository a user picked or cloned, the session loads project configuration from that directory with no [trust dialog](https://code.claude.com/docs/en/permissions.md#what-runs-before-you-trust-a-folder).
+
+> [!WARNING]
+>
+> If you omit the `settingSources` option or include `"project"` or `"local"` in it, a session can run commands from the working directory when it starts:
+>
+> * `"project"`: the session loads `.claude/settings.json`, runs its [`SessionStart` hooks](https://code.claude.com/docs/en/hooks#sessionstart), and can start the MCP servers in [`.mcp.json`](https://code.claude.com/docs/en/agent-sdk/mcp#add-a-server-from-a-config-file)
+> * `"local"`: the session loads `.claude/settings.local.json` and runs its `SessionStart` hooks
+
+To skip the directory's settings, hooks, and `.mcp.json` servers, pass [`settingSources: ["user"]`](https://code.claude.com/docs/en/agent-sdk/claude-code-features#control-filesystem-settings-with-settingsources), or `setting_sources=["user"]` in Python. User-level hooks and MCP servers of the account that runs the process still run in the working directory. A user-level hook whose command is a relative path, such as `./check.sh`, runs the directory's `check.sh`.
+
+This example sets the `settingSources` option to `["user"]` for a session in the directory the user picked:
+
+```typescript TypeScript theme={null}
+import { query } from "@anthropic-ai/claude-agent-sdk";
+
+for await (const message of query({
+  prompt: "What files are here?",
+  options: {
+    cwd: "/path/to/untrusted-project",
+    // Skip the directory's settings, hooks, and .mcp.json servers
+    settingSources: ["user"],
+  },
+})) {
+  console.log(message);
+}
+```
+
+```python Python theme={null}
+import asyncio
+
+from claude_agent_sdk import ClaudeAgentOptions, query
+
+
+async def main():
+    async for message in query(
+        prompt="What files are here?",
+        options=ClaudeAgentOptions(
+            cwd="/path/to/untrusted-project",
+            # Skip the directory's settings, hooks, and .mcp.json servers
+            setting_sources=["user"],
+        ),
+    ):
+        print(message)
+
+
+asyncio.run(main())
+```
+
+To confirm that the session skips the directory's hooks, point the `cwd` option at a test directory whose `.claude/settings.json` has a `SessionStart` hook that writes a file, then run the example. The file doesn't appear. If you remove the `settingSources` option and run the example again, the file appears.
+
+To also skip the account's user-level hooks and MCP servers, pass `settingSources: []`. If you use the Python SDK, check [Settings sources default](https://code.claude.com/docs/en/agent-sdk/migration-guide.md#settings-sources-default) for the release from which an empty list takes effect. For inputs that still load, such as managed policy settings, see [What settingSources does not control](https://code.claude.com/docs/en/agent-sdk/claude-code-features.md#what-settingsources-does-not-control).
+
+> [!NOTE]
+>
+> If you set the `settingSources` option to `["user"]` or `[]`, Claude can still act in the directory, read its files, and be influenced by what they say. When a directory's contents are untrusted, also apply [isolation technologies](#isolation-technologies).
+
 ## Security principles
 
 For deployments that require additional hardening beyond Claude Code's defaults, these principles guide the available options.

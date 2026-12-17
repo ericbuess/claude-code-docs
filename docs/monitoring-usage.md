@@ -323,6 +323,7 @@ Every span carries the [standard attributes](#standard-attributes) plus a `span.
 | `response.has_tool_call` | `true` when the response contained tool-use blocks | |
 | `stop_reason` | API response `stop_reason`, such as `end_turn`, `tool_use`, `max_tokens`, `stop_sequence`, `pause_turn`, or `refusal` | |
 | `gen_ai.response.finish_reasons` | Same value as `stop_reason`, wrapped in a string array. OpenTelemetry GenAI semantic convention | |
+| `refusal_category` | [Category](#api-refusal-event) of a refused request, when available. Requires Claude Code v2.1.341 or later | |
 
 Each retry attempt is also recorded as a `gen_ai.request.attempt` span event with `attempt` and `client_request_id` attributes. From v2.1.349, when Claude Code logs several [`api_request` events](#api-request-event) for one request's attempts, each token count on the `claude_code.llm_request` span is the sum across those events.
 
@@ -653,6 +654,8 @@ All metrics and events share these standard attributes:
 | - | - | - |
 | `session.id` | Claude Code's own session ID, which `/clear` replaces | `OTEL_METRICS_INCLUDE_SESSION_ID` (default: true) |
 | `ccr.session.id` | Cloud session identifier, the value of `CLAUDE_CODE_REMOTE_SESSION_ID`, on sessions that run in a [cloud environment](https://code.claude.com/docs/en/cloud-environments.md) | `OTEL_METRICS_INCLUDE_SESSION_ID` (default: true) |
+| `ccr.environment.id` | Environment ID, such as `ccpool_...`, on sessions that run in a [self-hosted environment](https://code.claude.com/docs/en/self-hosted-environments). Requires Claude Code v2.1.341 or later | Included when available |
+| `ccr.runner.id` | ID of the [self-hosted runner](https://code.claude.com/docs/en/self-hosted-environments#runner-lifecycle) that runs the session. Requires Claude Code v2.1.341 or later | `OTEL_METRICS_INCLUDE_SESSION_ID` (default: true) |
 | `app.version` | Current Claude Code version | `OTEL_METRICS_INCLUDE_VERSION` (default: false) |
 | `app.entrypoint` | How the session was launched, such as `cli`, `sdk-cli`, `sdk-ts`, `sdk-py`, `claude-vscode`, `claude-desktop` for Claude Desktop Code tab sessions outside the cloud, `claude-desktop-3p` for the same sessions on a [third-party deployment](https://claude.com/docs/third-party/claude-desktop/overview), or `claude-in-slack` for Claude Tag sessions. Cloud session values include `remote`, plus `remote_desktop` and `remote_mobile` for sessions you start from Claude Desktop or the mobile app | `OTEL_METRICS_INCLUDE_ENTRYPOINT` (default: false) |
 | `organization.id` | Organization UUID (when authenticated) | Always included when available |
@@ -999,9 +1002,9 @@ Logged when an API request returns `stop_reason: "refusal"`. Refusals arrive on 
 * `attempt`: Retry attempt number. The first attempt is `1`.
 * `effort`: [Effort level](https://code.claude.com/docs/en/model-config.md#adjust-effort-level) applied to the request. Absent when Claude Code sends no effort level, for example on a model that doesn't support effort.
 * `server_fallback_hop`: `true` when the API's server-side model fallback already retried this refusal on a different model, so the user did not see this particular refusal. `false` when the request ended in a refusal. A single turn can emit both a `true` hop event and a later `false` final event when the fallback model also refuses.
-* `has_category`: `true` when the API response carried a `stop_details.category` of `"cyber"`, `"bio"`, `"frontier_llm"`, or `"reasoning_extraction"`. `false` when the response carried no category or a value outside that set. Absent when `server_fallback_hop` is `true`, because hop blocks don't carry `stop_details`.
+* `has_category`: `true` when the refusal came with one of the values listed for the `category` attribute, otherwise `false`. Before v2.1.341, absent when `server_fallback_hop` is `true`.
 * `has_explanation`: `true` when the API response carried a `stop_details.explanation`, otherwise `false`. Absent when `server_fallback_hop` is `true`.
-* `category`: The `stop_details.category` value from the API response. One of `"cyber"`, `"bio"`, `"frontier_llm"`, or `"reasoning_extraction"`. Only present when `OTEL_LOG_TOOL_DETAILS=1` is set and `has_category` is `true`.
+* `category`: The refusal category from the API response. One of `"cyber"`, `"bio"`, `"frontier_llm"`, `"reasoning_extraction"`, or `"general_harms"`. Only present when `has_category` is `true`. Some sessions send it only when you set [`OTEL_LOG_TOOL_DETAILS=1`](https://code.claude.com/docs/en/env-vars#variables). Before v2.1.341, every session requires that variable. The `"general_harms"` value requires Claude Code v2.1.341 or later.
 * `agent.name`, `skill.name`, `plugin.name`, `marketplace.name`, `mcp_server.name`, `mcp_tool.name`: Skill, plugin, agent, and MCP attribution for the request. See [Cost counter](#cost-counter) for definitions and redaction behavior.
 
 #### API request body event

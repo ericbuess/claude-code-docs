@@ -575,7 +575,7 @@ After Claude writes to `MEMORY.md`, Claude Code measures the file against the 20
 
 Claude Code doesn't load topic files such as `user_role.md` or `feedback_testing.md` at startup. Claude reads them on demand using its standard file tools when it needs the information.
 
-Claude reads and writes memory files during your session. When you see messages like "Saved 2 memories" or "Recalled 2 memories" in the Claude Code interface, Claude is actively updating or reading from `~/.claude/projects/<project>/memory/`.
+When you see messages like "Saved 2 memories" or "Recalled 2 memories", Claude is updating or reading its auto memory.
 
 When Claude writes a memory file that begins with YAML frontmatter, Claude Code records the write time in a `modified` frontmatter field as an ISO 8601 timestamp. The timestamp shows how current the fact is, both to you and to Claude when it reads the memory back.
 
@@ -585,7 +585,7 @@ Auto memory files are plain markdown you can edit or delete at any time. Run [`/
 
 ## View and edit with `/memory`
 
-The `/memory` command lists your CLAUDE.md, CLAUDE.local.md, and other memory file locations across user and project scopes. The list includes user and project CLAUDE.md entries for files that don't exist yet. The command also lets you toggle auto memory on or off and provides an option to open the auto memory folder. Select any file to open it in your editor; selecting one that doesn't exist yet creates it first.
+The `/memory` command lists your CLAUDE.md, CLAUDE.local.md, and other memory file locations across user and project scopes. The list includes user and project CLAUDE.md entries for files that don't exist yet. Select any file to open it in your editor. Selecting one that doesn't exist yet creates it first. You can also toggle auto memory on or off and open what Claude saved.
 
 GUI editors such as VS Code open the file in a separate window, and you can keep using the session while it's open. Terminal editors such as Vim take over the terminal until you exit.
 
@@ -634,7 +634,7 @@ If you want to keep the `CLAUDE.md` you found, or your session can't load `AGENT
 
 ### I don't know what auto memory saved
 
-Run `/memory` and select the auto memory folder to browse what Claude has saved. Everything is plain markdown you can read, edit, or delete.
+Run `/memory` to open what Claude has saved. If you see the **Open auto-memory folder** option, select it to read, edit, or delete the [markdown files](#storage-location).
 
 ### My CLAUDE.md is too large
 

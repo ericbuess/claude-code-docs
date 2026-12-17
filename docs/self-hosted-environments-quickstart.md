@@ -73,7 +73,7 @@ To start the guided setup, run the setup subcommand in your shell and follow the
 claude self-hosted-runner setup
 ```
 
-The setup doesn't start a test session itself: it tells you to start one at claude.ai/code. The setup's last step stops the runner it started. If you leave the setup before that step, the runner keeps running. To keep going after the last step, start the runner again in your shell with the command in `./runner-setup/CHEAT-SHEET.md`, then [route a session to the environment](#route-a-session).
+The setup's last step can stop the runner it started. If you leave the setup before that step, the runner keeps running. If the runner has stopped when the setup ends, accept the setup's offer to start it again. The offer requires Claude Code v2.1.341 or later. On earlier versions, follow `./runner-setup/CHEAT-SHEET.md` to start the runner. Once the runner is running, [route a session to the environment](#route-a-session).
 
 ### Set up manually
 
