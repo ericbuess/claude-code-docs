@@ -1076,7 +1076,7 @@ Claude Code doesn't refuse shell commands the same way:
 * [Actions no mode auto-approves](https://code.claude.com/docs/en/permission-modes.md#actions-no-mode-auto-approves) covers when a shell command that reads such a path prompts you
 * [Sandboxed commands under the block](#sandboxed-commands-under-the-block) covers what a sandboxed command can read
 
-A Bash command that the shell parser can't trace, such as one that changes directory more than once or runs a subshell, prompts you even in `bypassPermissions` mode. The prompt appears whatever paths the command names. This prompt doesn't apply when the command runs in the [sandbox](https://code.claude.com/docs/en/sandboxing.md) and the sandbox enforces the block.
+A Bash command that the shell parser can't trace, such as one that changes directory more than once or runs a subshell, triggers a permission prompt even in `bypassPermissions` mode. That includes commands that name only paths inside your working directories. This permission prompt doesn't apply when the command runs in the [sandbox](https://code.claude.com/docs/en/sandboxing.md) and the sandbox enforces the block.
 
 In auto mode or plan mode on a direct connection to the Anthropic API, the [auto mode classifier](https://code.claude.com/docs/en/permission-modes.md#how-the-classifier-evaluates-actions) can review [shell commands that would otherwise prompt you](https://code.claude.com/docs/en/permission-modes.md#actions-no-mode-auto-approves).
 

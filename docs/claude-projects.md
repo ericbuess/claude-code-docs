@@ -302,7 +302,7 @@ On Team and Enterprise plans, [Remote Control must be on for the organization](h
 
 On the computer that has the folder the task needs, make it available through Remote Control in one of two ways. Both need Claude Code v2.1.302 or later on that computer.
 
-* **In the Claude desktop app**: set the [Remote Control dropdown](https://code.claude.com/docs/en/desktop.md#choose-what-remote-control-does) to **Continue and start new sessions** or **Only start new sessions**. Add the folder to the **Folders** list in the app's settings. Threads can run on this computer while the app is open.
+* **In the Claude desktop app**: set the [Remote Control dropdown](https://code.claude.com/docs/en/desktop.md#choose-what-remote-control-does) to **Continue and start new sessions** or **Only start new sessions**. Add the folder to the **Folders** list in the app's settings. Threads can run on this computer while the app is open. If you don't see the dropdown, connect from a terminal instead.
 * **In a terminal**: run `claude remote-control` in the folder and leave it running. In a git repository, add `--spawn worktree` to give each thread there its own [worktree](https://code.claude.com/docs/en/worktrees.md) instead of the folder itself.
 
 **2. Ask for the task**
@@ -334,7 +334,11 @@ Project memory, project instructions, and the project's repositories, files, and
 | Project instructions | Text sent to each new thread and to Claude in the project conversation, up to 16,000 characters. [Write project instructions](#write-project-instructions) covers what to put in it | **Project settings > General > Project instructions**, or ask Claude to change the instructions |
 | Repositories, files, and environment | The repositories every cloud thread clones, the folders and files it can read under `/mnt/project-files`, and the cloud environment it runs in | Repositories and environment in **Project settings > Environment**, or ask Claude in the conversation to add a repository to the project. [Files and folders](#add-files-and-folders) in the project's [**Context** tab](#see-what-needs-you-in-overview) |
 
-**Project settings > Memory** lists these files under **Auto memory**, because Claude writes them itself as it works in the project. They're separate from the [auto memory](https://code.claude.com/docs/en/memory.md) Claude Code keeps on your machine, even though both use a `MEMORY.md` index. Project memory is also separate from the `CLAUDE.md` files in the project's repositories. Each cloud thread still reads those `CLAUDE.md` files from its clone when it starts, so put instructions about a repository in its `CLAUDE.md` and notes about the project in project memory.
+> [!NOTE]
+>
+> Project memory is separate from the [auto memory](https://code.claude.com/docs/en/memory.md) of your local sessions. Its files appear under **Auto memory** in **Project settings > Memory**.
+
+Each cloud thread also reads the `CLAUDE.md` files in the project's repositories when it starts. Put instructions about a repository in its `CLAUDE.md`, and notes about the project in project memory.
 
 If memory is off in your [claude.ai settings](https://claude.ai/settings/capabilities?highlight=memory), Claude can't read or save project memory. Turn it on there, then [restart Claude](#claude-hasnt-responded) and start a new thread.
 

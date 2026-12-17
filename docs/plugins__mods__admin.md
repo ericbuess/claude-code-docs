@@ -114,7 +114,7 @@ None of these controls sandboxes a mod. A mod you allow runs as the user, with t
 
 ### Know which hooks of a user's mod don't run
 
-If the [built-in guard](#know-what-happens-by-default) loads, a hook that a user's mod registers on one of these events doesn't run by default, and `/plugin` tells that user so in a note. In the [`session.append`](https://code.claude.com/docs/en/plugins/mods/reference#session) rows, `door` is the kind of stored row the hook is filtered to.
+If the [built-in guard](#know-what-happens-by-default) loads, a hook that a user's mod registers on an event in this table doesn't run by default. A note in `/plugin` tells that user so. In the [`session.append`](https://code.claude.com/docs/en/plugins/mods/reference#session) rows, `door` is the kind of stored row that the hook is filtered to.
 
 | Hook on | What the event is |
 | :- | :- |
@@ -454,11 +454,11 @@ When a user installs a mod that calls `$.process.run`, the mod doesn't load, and
 
 To block a call without refusing the whole mod, return `{ deny: 'your reason' }` from a hook on that call's name, after you [check who made the call](https://code.claude.com/docs/en/plugins/mods/reference.md#mods-api-calls).
 
-To send the audit lines somewhere other than the debug log, call `$.http.fetch` from the same hooks.
-
 > [!NOTE]
 >
-> If your `http.fetch` hook denies Claude Code's own model requests, they fail with a 403. Return `next(e)` from the hook and any [`.catch` handler](https://code.claude.com/docs/en/plugins/mods/events#handle-a-hook-that-fails) on it when [`next.origin.plugin`](https://code.claude.com/docs/en/plugins/mods/reference#the-hook-function) is `engine` and `next.origin.tier` is `core`.
+> If your `http.fetch` hook denies Claude Code's own model requests, they fail with a 403. To let them through, return `next(e)` from the hook and any [`.catch` handler](https://code.claude.com/docs/en/plugins/mods/events#handle-a-hook-that-fails) on it when [`next.origin.plugin`](https://code.claude.com/docs/en/plugins/mods/reference#the-hook-function) is `engine` and `next.origin.tier` is `core`.
+
+To send the audit lines somewhere other than the debug log, call `$.http.fetch` from the `tool.call` and `fs.write` hooks.
 
 > [!WARNING]
 >

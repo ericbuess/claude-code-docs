@@ -239,7 +239,7 @@ A deny or ask rule whose tool name matches no known tool produces a [startup war
 
 ### Bash
 
-Bash rules match the whole command text, with `*` standing in for any text. [Wildcard patterns](#wildcard-patterns) shows which commands each rule shape matches and where to put the `*`. The rest of this section covers how Claude Code matches compound commands and wrappers, which wrappers and `find` actions a prefix rule can't approve, what a rule doesn't match, read-only commands, and redirections.
+[Wildcard patterns](#wildcard-patterns) shows which commands each Bash rule shape matches and where to put the `*`.
 
 #### Compound commands
 

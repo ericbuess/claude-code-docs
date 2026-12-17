@@ -811,7 +811,7 @@ In those cases, and whenever automatic continue is off, Claude Code opens the us
 Claude Code doesn't offer the wait at all in these cases:
 
 * **Background sessions and `-p` runs**: the menu row isn't available.
-* **API keys, cloud providers, and usage-based billing**: usage there is metered per request, so there is no reset to wait for.
+* **API keys, cloud providers, and usage-based billing**: usage there is metered per request.
 * **An [LLM gateway](https://code.claude.com/docs/en/llm-gateway#subscriptions-and-gateways) without a saved claude.ai login**: Claude Code offers the wait only while a saved claude.ai login is the active credential.
 
 ### Turn automatic continue off

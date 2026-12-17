@@ -166,7 +166,7 @@ If `/remote-control` opens a dialog that says `Remote Control isn't connected.`,
 
 To start a session on your computer from your phone or browser, first make a folder on that computer available:
 
-* **Desktop app**: set the [Remote Control dropdown](https://code.claude.com/docs/en/desktop.md#choose-what-remote-control-does) to **Continue and start new sessions** or **Only start new sessions**. If you don't see the dropdown, use the terminal. If your folder isn't in the **Folders** list in Desktop's settings and you [trust it](https://code.claude.com/docs/en/permissions.md#project-allow-rules-and-workspace-trust), add the folder to the list. Adding a folder marks it as trusted. Leave the app open.
+* **Desktop app**: set the [Remote Control dropdown](https://code.claude.com/docs/en/desktop.md#choose-what-remote-control-does) to **Continue and start new sessions** or **Only start new sessions**. If you don't see the dropdown, use the terminal. If your folder isn't in the **Folders** list in Desktop's settings and you [trust it](https://code.claude.com/docs/en/permissions.md#project-allow-rules-and-workspace-trust), add the folder to the list. When you add a folder, Desktop marks it as trusted. Leave the app open.
 * **Terminal**: run `claude remote-control` in the folder and leave it running.
 
 With the computer awake, pick the folder on your other device and send your first message:

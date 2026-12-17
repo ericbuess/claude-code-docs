@@ -443,7 +443,9 @@ In Anthropic-hosted environments, each session gets a fresh virtual machine (VM)
 >
 > [PR Steward](https://code.claude.com/docs/en/pr-steward-pull-requests.md#save-pr-steward-instructions-for-everyone-in-a-repository) sessions and [Approvals classifier runs](https://code.claude.com/docs/en/approvals-classifiers.md#what-a-classifier-run-can-read-and-change) load less of it too.
 
-Cloud sessions start from a fresh clone of your repository. Your organization's policy arrives separately through [server-managed settings](https://code.claude.com/docs/en/server-managed-settings.md).
+Cloud sessions start from a fresh clone of your repository.
+
+This table shows which parts of your setup are available in a cloud session:
 
 | | Available in cloud sessions | Why |
 | :- | :- | :- |
