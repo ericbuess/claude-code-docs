@@ -1673,8 +1673,6 @@ The `claude_code.cost.usage` metric helps with:
 >
 > Cost metrics are approximations. For official billing data, see [Manage costs for your organization](https://code.claude.com/docs/en/costs.md#manage-costs-for-your-organization).
 
-Claude Code counts each streaming response toward the cost and token metrics exactly once, including when a gateway or proxy behind `ANTHROPIC_BASE_URL` streams usage progressively across multiple frames.
-
 ### Alerting and segmentation
 
 Common alerts to consider:
