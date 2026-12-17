@@ -190,6 +190,8 @@ This example returns a project summary as JSON with session metadata, with the t
 claude -p "Summarize this project" --output-format json
 ```
 
+To avoid treating an error as Claude's answer, check the `is_error` field before you use the `result` field. If an [API error](https://code.claude.com/docs/en/agent-sdk/agent-loop.md#handle-the-result) such as a failed sign-in or a rate limit ends the run, `is_error` is `true`. The `subtype` field is still `"success"`.
+
 To get output conforming to a specific schema, use `--output-format json` with `--json-schema` and a [JSON Schema](https://json-schema.org/) definition. The response includes metadata about the request (session ID, usage, etc.) with the structured output in the `structured_output` field.
 
 This example extracts function names and returns them as an array of strings:

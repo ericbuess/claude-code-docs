@@ -783,7 +783,7 @@ In [non-interactive mode](https://code.claude.com/docs/en/headless.md) with `-p`
 
 The Write tool creates a new file or overwrites an existing one with the full content provided. Write refuses to overwrite some [non-UTF-8 files](#non-utf-8-files), such as Shift-JIS text.
 
-Whether Claude must read an existing file in the current conversation before overwriting it depends on the model and the file:
+With some models and files, Claude must read an existing file in the current conversation before overwriting it:
 
 * Claude Opus 4.6, Claude Haiku 4.5, and older models always require the read, so a Write to an unread existing file fails with an error.
 * Newer models can overwrite a file they never read this session under the same conditions as [read-before-edit](#edit-tool-behavior): reading it wouldn't need a permission prompt and the Read tool is available.
@@ -791,7 +791,7 @@ Whether Claude must read an existing file in the current conversation before ove
 
 This constraint doesn't apply to new files.
 
-Viewing the file with Bash also satisfies this requirement under the same rules described in [Edit tool behavior](#edit-tool-behavior).
+Viewing the file with Bash can also satisfy this requirement under the same rules described in [Edit tool behavior](#edit-tool-behavior).
 
 For partial changes to an existing file, Claude uses Edit instead of Write.
 

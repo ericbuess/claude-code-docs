@@ -384,7 +384,7 @@ If your program has to run in the session, see [Allow API keys from other organi
 
 #### Allow API keys from other organizations
 
-If your program must run in cloud sessions, you can turn on the **Allow API keys and sign-ins from other organizations** setting for the claude.ai organization that runs your sessions. The setting isn't available to every organization or product.
+If your program must run in cloud sessions, you can turn on the **Allow API keys and sign-ins from any organization** setting for the claude.ai organization that runs your sessions. The setting isn't available to every organization or product.
 
 If your program creates or changes Managed Agents resources, skip this setting and run the program outside the session. Many of those requests fail even with the setting on, such as requests that send session events or run a deployment.
 
