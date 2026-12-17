@@ -140,6 +140,8 @@ You won't see the keyless option in these cases:
 * You sign in from the terminal, the `forceLoginMethod` setting is `"console"`, and no settings file sets `forceLoginOrgUUID`, until you retry from the error screen after a failed sign-in
 * A managed settings source on your machine, such as the managed settings file, an MDM profile, or the cached server-managed settings, exists but Claude Code [can't read it](https://code.claude.com/docs/en/managed-settings.md#invalid-entries-in-managed-settings) and no other managed source supplies a policy
 
+If your organization [turned off sign-ins without an API key](#turn-off-sign-ins-without-an-api-key), choose **Create an API key** at the `/login` prompt.
+
 Unset `ANTHROPIC_API_KEY` before you sign in without a key.
 
 After you sign in without a key, you have a profile instead of a stored API key:
@@ -149,6 +151,20 @@ After you sign in without a key, you have a profile instead of a stored API key:
 * **How to undo it**: run `/logout`, which removes and revokes the credential this sign-in wrote
 
 Everything else about profiles applies to this sign-in, including where it ranks against your other credentials, the `Profile` row you get in `/status`, and the features that need a claude.ai login. See [Anthropic profiles and federation credentials](#anthropic-profiles-and-federation-credentials).
+
+#### Turn off sign-ins without an API key
+
+You can make developers use an API key when they sign in to Claude Code with Console. On your Claude Console organization's [Security](https://platform.claude.com/settings/security) page, turn off **Allow signing in to apps without an API key**. You need the [Admin role](https://platform.claude.com/docs/en/manage-claude/admin-api#organization-roles-and-permissions) in that organization.
+
+Before you turn it off, prepare the developers that it affects:
+
+* **Developers who sign in to Claude Code with Console**: on the Security page, check that the **Allow creating new API keys** setting is on. Give each developer a [role that can create API keys](#claude-console-authentication). Developers need both to keep signing in to your Console organization.
+* **People who use other apps**: turning off sign-ins without an API key also stops [`ant auth login`](https://platform.claude.com/docs/en/cli-sdks-libraries/cli/authentication) and signing in to Claude Desktop with a Console account. Have them [use an API key with `ant`](https://platform.claude.com/docs/en/cli-sdks-libraries/cli/authentication#api-key) and [set up Claude Desktop with an API key](https://claude.com/docs/third-party/claude-desktop/claude-api).
+
+After you turn it off:
+
+* **New sign-ins**: developers choose **Create an API key** at the `/login` prompt, or the option that creates an API key in VS Code. If they choose **Sign in with your Console account** instead, the sign-in fails. They may see `This organization doesn't allow signing in without an API key. Use an API key, or ask an admin.`
+* **Existing sign-ins [without an API key](#sign-in-without-an-api-key)**: most end within eight hours, but some last longer. To move a developer to an API key sooner, have them log out with `/logout`, or with `ant auth logout` if `ant auth login` created the sign-in. Then they run `/login` and choose **Create an API key**.
 
 #### Stop offering the keyless sign-in on managed machines
 

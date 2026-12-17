@@ -201,9 +201,9 @@ API organizations manage Claude Code spend with the organization's [spend limit]
 >
 > For organizations with custom rate limits, Claude Code traffic in this workspace counts toward your organization's overall API rate limits. You can set a [rate limit for this workspace](https://platform.claude.com/docs/en/api/rate-limits#setting-lower-limits-for-workspaces) on the [Rate limits page](https://platform.claude.com/usage/limits) in the Claude Console to cap the workspace's share.
 
-On the Console's [Cost](https://platform.claude.com/spending/cost) and [Usage](https://platform.claude.com/spending/api-usage) pages, **No API key** includes Claude Code usage from developers who [signed in without an API key](https://code.claude.com/docs/en/authentication.md#sign-in-without-an-api-key).
+On the Console's [Cost](https://platform.claude.com/spending/cost) and [Usage](https://platform.claude.com/spending/api-usage) pages, the **No API key** entry includes Claude Code usage from developers who [signed in without an API key](https://code.claude.com/docs/en/authentication.md#sign-in-without-an-api-key).
 
-To see each person's usage, with or without an API key, set **Group by** to **User** on either page. Usage that isn't tied to a person, such as a service account's, shows as **No user**. Grouping by user needs a role such as [Admin](https://platform.claude.com/docs/en/manage-claude/admin-api#organization-roles-and-permissions), which sees every member and workspace.
+To see each person's usage, set **Group by** to **User** on the Cost or Usage page. Usage that isn't tied to a person, such as a service account's, shows as **No user**. To group by user, you need a role that can see every member and workspace, such as [Admin](https://platform.claude.com/docs/en/manage-claude/admin-api#organization-roles-and-permissions).
 
 For per-user reporting, the [Console dashboard](https://platform.claude.com/claude-code) shows spend and lines accepted per member, and the [Claude Code Analytics API](https://platform.claude.com/docs/en/build-with-claude/claude-code-analytics-api) returns daily per-user metrics programmatically with an [Admin API key](https://platform.claude.com/settings/admin-keys). See [analytics for API customers](https://code.claude.com/docs/en/analytics.md#access-analytics-for-api-customers).
 

@@ -79,8 +79,8 @@ The following table lists error messages and the section or step for each.
 | `Your account or API key may still be in the config file. Run claude auth logout.` | [Authentication](#your-account-or-api-key-may-still-be-in-the-config-file) |
 | `Authentication required · Sign in again to continue` | [Authentication](#not-logged-in) |
 | `Couldn't revoke the MCP sign-in for` / `Couldn't revoke <N> MCP sign-ins` | Revoke each sign-in at the service the message names. |
-| `Sign in again to continue` followed by `For security, Claude Code needs a recent sign-in.` | [Wrapper and IDE errors](#claude-code-needs-a-recent-sign-in) |
-| `Claude Code needs a recent sign-in. Signing in won’t stop sessions.` | [Wrapper and IDE errors](#claude-code-needs-a-recent-sign-in) |
+| `Sign in again to continue`, on a card in the Code tab | [Wrapper and IDE errors](#claude-code-needs-a-recent-sign-in) |
+| `Sign in again to use Claude Code`, in a banner in the Code tab | [Wrapper and IDE errors](#claude-code-needs-a-recent-sign-in) |
 | `Could not resolve authentication method` | [Authentication](#could-not-resolve-authentication-method) |
 | `Invalid API key` | [Authentication](#invalid-api-key) |
 | `Your apiKeyHelper script is failing` | [Authentication](#your-apikeyhelper-script-is-failing) |
@@ -1941,6 +1941,7 @@ Login expired · Run /login to sign in again, or re-authenticate your Anthropic 
 
 * If the message leads with `Login expired`, run `/login` to sign in again
 * To renew a profile that the keyless Console sign-in or the Claude Platform CLI's `ant auth login` wrote, run `/login` on a machine that [offers the keyless sign-in](https://code.claude.com/docs/en/authentication.md#sign-in-without-an-api-key). Choose the Anthropic Console account, then **Sign in with your Console account**. Claude Code replaces the expired credential in that profile
+* If your organization turned off sign-ins without an API key, [switch to an API key](https://code.claude.com/docs/en/authentication.md#turn-off-sign-ins-without-an-api-key) instead
 * To renew a profile that another tool created, sign in again with that tool. If you choose **Sign in with your Console account** at `/login` instead, Claude Code leaves the profile as it is and creates an API key
 * If an administrator provisioned the profile's credential, ask them to issue a new one
 * Run `/status` to confirm the active credential source and profile name
@@ -6206,12 +6207,12 @@ The connection to Claude Code ended. Your message may not have been processed. S
 
 Before v2.1.336, the message read `The connection to Claude Code ended before this message completed — it may not have been processed, so please send it again.`
 
-### Claude Code needs a recent sign-in
+### `Sign in again to continue` in the Code tab
 
-When a local, WSL, or SSH session in the Code tab needs a new saved sign-in and you haven't signed in recently, the [Claude Desktop app](https://code.claude.com/docs/en/desktop.md) shows this message:
+When a local, WSL, or SSH session in the Code tab needs a new saved sign-in and you haven't signed in recently, the [Claude Desktop app](https://code.claude.com/docs/en/desktop.md) shows this card:
 
 ```text theme={null}
-For security, Claude Code needs a recent sign-in.
+Sign in again to continue
 ```
 
 For these sessions, being asked up to about once a month for each account and organization on each computer is routine, with or without single sign-on (SSO).
@@ -6219,13 +6220,15 @@ For these sessions, being asked up to about once a month for each account and or
 **What to do:**
 
 * Click **Sign in again** on the card, then sign in
-* If a banner at the top of the Code tab says `Claude Code needs a recent sign-in. Signing in won’t stop sessions.`, click **Sign in again** on the banner
+* If a banner at the top of the Code tab starts with `Sign in again to use Claude Code`, click **Sign in again** on the banner
 * If you're asked again within three weeks for these sessions, with the same account and organization on the same computer, [check your version](https://code.claude.com/docs/en/desktop.md#check-your-version) of Claude Desktop. If it's older than v5.11492.0, update it:
   * **macOS**: select **Claude > Check for Updates…**
   * **Windows**: select **Help > Check for Updates…**, or update through the Microsoft Store if you installed the app from there
   * **Linux**: [update through apt](https://code.claude.com/docs/en/desktop-linux.md#update)
   * **Managed updates**: if your organization [turns off auto-updates](https://code.claude.com/docs/en/desktop.md#device-management-policies), ask your administrator for v5.11492.0 or later
 * If that continues on v5.11492.0 or later, [contact support](https://code.claude.com/docs/en/desktop.md#still-stuck)
+
+If your message starts with `Authentication required`, see [Not logged in](#not-logged-in) instead.
 
 If you see the card in a Remote Control session, see [Trusted Devices](https://code.claude.com/docs/en/remote-control.md#trusted-devices), which can ask for a more recent sign-in.
 

@@ -202,7 +202,7 @@ If the same card keeps coming back, [get Desktop's logs](#get-claude-desktops-lo
 
 While Claude Desktop is disconnected, a task can stop or wait, for example:
 
-* **Claude Code's sign-in on the remote machine expired**: you see `Claude Code on <host> stopped when its sign-in ended`. To avoid this next time, follow [Keep a task running overnight](https://code.claude.com/docs/en/desktop-ssh.md#keep-a-task-running-overnight).
+* **Claude Code's sign-in on the remote machine expired**: the task waits until Desktop reconnects, or stops with `Claude Code on <host> stopped when its sign-in ended`. To avoid this next time, follow [Keep a task running overnight](https://code.claude.com/docs/en/desktop-ssh.md#keep-a-task-running-overnight).
 * **Claude needs an approval or an answer from you**: to have Claude ask less often, see [Prepare a task before you disconnect](https://code.claude.com/docs/en/desktop-ssh.md#prepare-a-task-before-you-disconnect)
 
 To continue a task that stopped while you were away, open its session, then select **Try again** or send a message in the task's conversation.
@@ -223,6 +223,7 @@ The following SSH setups can work with `ssh` in a terminal and still fail to con
 * [A `ProxyCommand` that needs shell variables or AWS credentials, on macOS or Linux](#shell-variables-and-aws-credentials-in-a-proxycommand)
 * [A `RemoteCommand` that enters a container](#sessions-in-a-container)
 * [Port forwarding](#reach-a-port-on-the-remote-machine)
+* [A macOS remote machine that connects to other devices on its local network](#no-route-to-host-on-a-macs-local-network)
 
 If you don't use any of these setups, [get Desktop's logs](#get-claude-desktops-logs) to troubleshoot the connection.
 
@@ -297,6 +298,12 @@ ssh -N -L 3000:localhost:3000 devbox
 ```
 
 Once connected, the command prints nothing. Leave it running, and open `http://localhost:3000`. If you need to specify an SSH port or a key to connect to the remote machine, pass the port with `-p` or the key with `-i`. If `ssh` prints `open failed: administratively prohibited`, ask the machine's administrator to enable `AllowTcpForwarding` in `sshd_config`.
+
+### `No route to host` on a Mac's local network
+
+On a macOS remote machine, macOS can block your session from the Mac's local network. A command that connects to another device on that network then fails with `No route to host`, even though it works over `ssh` in a terminal.
+
+To let the session reach the network, ask an administrator of that Mac to [add the network to the Mac's allowed local networks](https://developer.apple.com/documentation/technotes/tn3179-understanding-local-network-privacy), then restart the Mac. Every program on the Mac can then reach that network. The setting requires macOS 15.5 or later.
 
 ## API, proxy, and certificate errors
 

@@ -14,7 +14,7 @@ agent:
 
 > Run Claude Code on a remote machine over SSH from Claude Desktop, and leave a task running there.
 
-An SSH session runs Claude Code on a remote machine, such as a dev box or a cloud VM, while you work in Claude Desktop on your computer.
+An SSH session runs Claude Code on a remote machine, such as a dev box or a cloud VM, while you work in Claude Desktop on your computer. Use one to work with the code on that machine, or to leave a task running after you close your laptop.
 
 > [!NOTE]
 >
@@ -40,25 +40,23 @@ To start a session on a remote machine, add an SSH connection in Claude Desktop,
 
 > [!WARNING]
 >
-> Only connect to machines that you trust. While Desktop is connected, someone who has taken over the remote machine can use the connection to act as you in Claude. If the session runs in Auto or Bypass permissions mode, they can also use some of Claude's tools on your own computer.
+> Only connect to machines that you trust. Someone who has taken over the remote machine can act as you in Claude, even after you disconnect. While you're connected, they can also use some of Claude's tools on your own computer.
 
 To connect and start a session, follow these steps:
 
 **1. Open the Add SSH connection dialog**
 
-In Desktop's **Code** tab, open the [environment selector](https://code.claude.com/docs/en/desktop.md#start-a-session), whose tooltip reads **Runs on** or **Environment**. Select **Other machines**, then **Add SSH connection**. If you don't see the **Other machines** submenu, select **Add SSH connection…**.
+In Desktop's **Code** tab, open the [environment selector](https://code.claude.com/docs/en/desktop.md#start-a-session), whose tooltip reads **Runs on** or **Environment**.
+
+Select **Add SSH connection**. If you don't see it, open the **Other machines** submenu first.
 
 **2. Enter the host**
 
-In the **SSH host** field, enter what you type after `ssh` in a terminal: either a name from `~/.ssh/config` such as `devbox`, or `user@hostname` such as `dev@build.example.com`.
+In the **SSH host** field, enter a name from `~/.ssh/config`, such as `devbox`, or `user@hostname`, such as `dev@build.example.com`.
 
-If you pass `ssh` a port or a key file in the terminal, enter it in the **SSH port** or **SSH key (optional)** field.
+If your `ssh` command sets only a port, a user, or a key file, you can paste it whole, such as `ssh -p 2222 -i ~/.ssh/id_ed25519 dev@build.example.com`. If it has any other option, such as `-J`, put all its settings in a `Host` entry in [`~/.ssh/config`](#use-your-ssh-configuration), and enter that entry's name.
 
-**3. Set a worktree folder, if you want one**
-
-To choose where Desktop creates a [worktree](https://code.claude.com/docs/en/desktop.md#run-a-session-in-its-own-worktree) when a new session uses one, enter a folder on the remote machine, such as `~/worktrees`, in the optional **Worktree folder** field. On a Windows remote machine, Desktop ignores this field and creates the worktree inside your project folder.
-
-**4. Test and save the connection**
+**3. Test the connection**
 
 Select **Test connection**.
 
@@ -68,11 +66,19 @@ While Desktop connects, it can show these dialogs:
 * `Connect to <host> for the first time?`: [check the host key](#check-a-remote-machines-host-key) before you select **Trust and connect**
 * A login prompt, if `ssh` needs one: enter the password, key passphrase, or one-time code
 
-If `Connection failed` appears, see [Troubleshoot SSH sessions](https://code.claude.com/docs/en/desktop-ssh-troubleshooting.md). Otherwise, select **Add SSH connection** to save the connection.
+If `Connection failed` appears, see [Troubleshoot SSH sessions](https://code.claude.com/docs/en/desktop-ssh-troubleshooting.md).
+
+**4. Save the connection**
+
+To choose where Desktop creates a [worktree](https://code.claude.com/docs/en/desktop.md#run-a-session-in-its-own-worktree) when a new session uses one, enter a folder on the remote machine, such as `~/worktrees`, in the optional **Worktree folder** field. On a Windows remote machine, Desktop ignores this field and creates the worktree inside your project folder.
+
+Select **Add SSH connection** to save the connection.
 
 **5. Choose the project folder**
 
-If nothing opens by itself after you save, select **Choose folder** beside the environment selector. In the menu, select **Folders** if you see it, then the **Open a folder on** item that names your connection. In the **Select remote folder** dialog, open the folder that contains your code, then select **Select folder**.
+If the **Select remote folder** dialog doesn't open by itself after you save, select **Choose folder** beside the environment selector. If that opens a menu, select **Folders** if you see it, then the **Open a folder on** item that names your connection.
+
+In the **Select remote folder** dialog, open the folder that contains your code, then select **Select folder**.
 
 **6. Answer the workspace trust dialog**
 
@@ -179,13 +185,13 @@ The task stops if the remote machine restarts, or if that machine ends your proc
 
 ### Keep a task running overnight
 
-To keep a task running overnight, keep Claude Code signed in on the remote machine, because a task stops when that sign-in expires. Claude Desktop on your computer signs Claude Code in for you, unless your organization runs Desktop on a [third-party provider](https://code.claude.com/docs/en/third-party-integrations.md): in that case, see the [third-party SSH guide](https://claude.com/docs/third-party/claude-desktop/ssh-remote-sessions).
+To keep a task running overnight, keep Claude Code signed in on the remote machine, because a task can't continue while that sign-in is expired. Claude Desktop on your computer signs Claude Code in for you, unless your organization runs Desktop on a [third-party provider](https://code.claude.com/docs/en/third-party-integrations.md): in that case, see the [third-party SSH guide](https://claude.com/docs/third-party/claude-desktop/ssh-remote-sessions).
 
-Desktop can give Claude Code a sign-in that lasts up to 30 days, so that a task can keep running with the computer asleep or off. Not every plan and organization gets this sign-in. If yours does, it comes at your next sign-in to Desktop with an SSH connection saved. To get it sooner, sign out of Desktop and sign in again.
+Desktop can give Claude Code a sign-in that lasts up to 30 days, so that a task can keep running with the computer asleep or off. Not every plan and organization gets this sign-in. If yours does, it comes at your next sign-in to Desktop with an SSH connection saved. To get it sooner, sign out of Desktop and sign in again while no SSH session is running a task.
 
 Desktop doesn't show whether you have the longer sign-in, so also do one of the following before you leave:
 
-* **The task needs six hours or less**: before you close your laptop or quit Desktop, send your last message and wait until Claude starts to respond. If the sign-in has less than six hours left, Desktop can renew it when you send that message. After a renewal, the task has at least six hours. Without one, the time left varies, and it can be only a few minutes.
+* **The task needs six hours or less**: before you close your laptop or quit Desktop, send your last message, then wait two minutes after Claude starts to respond, so that Desktop can renew the sign-in.
 * **The task needs more than six hours**: keep Desktop connected, because Desktop can renew the sign-in only while it's running, signed in, and connected to the machine. Keep your computer awake and online, with the lid open. For the remote machine and any [jump host](#use-your-ssh-configuration), use a login that works without a prompt, so that Desktop can reconnect on its own after a network loss.
 
 Desktop doesn't show how much time the sign-in has left, so for a task that must not stop, start a [cloud session](https://code.claude.com/docs/en/desktop.md#run-long-running-tasks-in-the-cloud).

@@ -275,7 +275,7 @@ To rewrite a prompt or add to it, handle `prompt.submit`, read the prompt from `
 | To do this | Return this |
 | :- | :- |
 | Rewrite a prompt typed as plain text. The transcript and your [prompt history](https://code.claude.com/docs/en/interactive-mode.md#command-history) show the new text. | `next({ ...e, text: newText })` |
-| Add text only Claude reads, after the prompt | `next({ ...e, context: [...(e.context ?? []), extraText] })` |
+| Add text only Claude reads | `next({ ...e, context: [...(e.context ?? []), extraText] })` |
 | Stop the prompt from being sent | `{ drop: 'the reason' }` |
 
 This hook adds the current branch name for Claude when a prompt mentions a pull request:
@@ -292,7 +292,7 @@ on('prompt.submit', async ($, e, next) => {
 })
 ```
 
-When you send a prompt such as `open a PR for this change`, your message looks the same in the transcript, and Claude also reads a line such as `Current branch: feature/auth` after it. A prompt that doesn't mention a pull request goes through unchanged, and `git` doesn't run.
+When you send a prompt such as `open a PR for this change`, your message looks the same in the transcript, and Claude also reads a line such as `Current branch: feature/auth`.
 
 #### Stop a prompt
 
