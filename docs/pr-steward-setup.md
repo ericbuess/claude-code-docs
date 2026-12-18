@@ -14,7 +14,7 @@ agent:
 
 > Turn on PR Steward for your Claude organization: require reviews, add a repository, set spend limits, and choose when it starts and for which authors
 
-To set up [PR Steward](https://code.claude.com/docs/en/pr-steward.md), turn it on for your Claude organization and then for each repository. You need an [Owner role](https://code.claude.com/docs/en/server-managed-settings.md#access-control).
+To set up [PR Steward](https://code.claude.com/docs/en/pr-steward.md), turn it on for your Claude organization and then for each repository. You need an [Owner role](https://code.claude.com/docs/en/server-managed-settings.md#access-control) or the [Claude Ship Admin permission](https://code.claude.com/docs/en/claude-ship.md#delegate-claude-ship-administration).
 
 Once it's on in a repository, PR Steward pushes commits to pull requests there to address review feedback, and attempts to fix failing checks and resolve merge conflicts. It starts by itself or when someone asks for it, [as you choose for each repository](#choose-when-pr-steward-starts-in-each-repository).
 
@@ -24,15 +24,17 @@ Check that your organization [qualifies for PR Steward](https://code.claude.com/
 
 In your Claude organization, which you manage at [claude.ai](https://claude.ai/admin-settings), you need:
 
-* An [Owner role](https://code.claude.com/docs/en/server-managed-settings.md#access-control)
+* An [Owner role](https://code.claude.com/docs/en/server-managed-settings.md#access-control) or the [Claude Ship Admin permission](https://code.claude.com/docs/en/claude-ship.md#delegate-claude-ship-administration)
 * [Usage credits](https://support.claude.com/en/articles/12429409-extra-usage-for-paid-claude-plans), which pay for PR Steward's work
 * The GitHub connector, turned on at [**Organization settings > Connectors**](https://claude.ai/admin-settings/connectors). With it on, people in your organization can [connect their GitHub accounts](https://code.claude.com/docs/en/web-quickstart.md#connect-github) to Claude
+
+If you have only the Claude Ship Admin permission, ask an Owner to add usage credits and turn on the GitHub connector before you start. During setup, ask that Owner to set the [monthly spend limit](#set-pr-steward’s-spend-limits) and to choose a [build environment](#set-up-pr-steward’s-build-environment) if PR Steward needs one.
 
 On GitHub, you need this access, or someone who has it:
 
 * Owner of the GitHub organization, to install the [Claude GitHub App](https://github.com/apps/claude) and [link it to your Claude organization](https://code.claude.com/docs/en/admin-setup.md#connected-github-accounts)
 * Admin of the repository, to add branch rules. A private repository also needs a [paid GitHub plan](https://docs.github.com/en/get-started/learning-about-github/githubs-plans)
-* Push access to the repository, from the GitHub account that you connect to Claude
+* Push access to each repository that you add, from the GitHub account that you connect to Claude
 
 ## Require reviews with branch rules
 
@@ -90,6 +92,8 @@ If your repositories are on a GitHub Enterprise Server instance, enter the usern
 Click the **Steward** switch, then click **Turn on**.
 
 **4. Set PR Steward's monthly limit**
+
+If you have only the Claude Ship Admin permission, ask an Owner to complete this step before you continue.
 
 Go to [**Organization settings > Usage**](https://claude.ai/admin-settings/usage). Under **Services**, set the limit in the **PR Steward** row. PR Steward has no spend limit of its own until you set one.
 
@@ -161,7 +165,7 @@ If you skip a job for any listed bot with a condition on `github.actor`, such as
 
 ### Turn on PR Steward for a bot
 
-A repository can list up to 20 bots, which are other services' accounts whose logins end in `[bot]`. Omit `claude[bot]`, because PR Steward rejects the whole list if it includes that account. Steps 2 and 3 require the [Owner](https://code.claude.com/docs/en/server-managed-settings.md#access-control) role.
+A repository can list up to 20 bots, which are other services' accounts whose logins end in `[bot]`. Omit `claude[bot]`, because PR Steward rejects the whole list if it includes that account. Steps 2 and 3 require the [Owner](https://code.claude.com/docs/en/server-managed-settings.md#access-control) role or the [Claude Ship Admin permission](https://code.claude.com/docs/en/claude-ship.md#delegate-claude-ship-administration).
 
 To turn on PR Steward for a bot, list the bot, check your organization's settings, and test the result:
 

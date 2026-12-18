@@ -20,7 +20,7 @@ The command works on any plan. The review runs in your own session, so it counts
 
 > [!NOTE]
 >
-> To have every pull request in a repository reviewed automatically on GitHub, see [Code Review](https://code.claude.com/docs/en/code-review.md), a managed service that an Owner of a Claude organization turns on.
+> To have every pull request in a repository reviewed automatically on GitHub, see [Code Review](https://code.claude.com/docs/en/code-review.md), a managed service that an Owner or [Claude Ship admin](https://code.claude.com/docs/en/claude-ship.md#delegate-claude-ship-administration) turns on.
 
 `/review` is an alias of `/code-review`.
 

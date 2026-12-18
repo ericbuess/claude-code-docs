@@ -40,7 +40,7 @@ Use these cases when no **Claude Code Review** check run appears, or when Claude
 
 After you comment `@claude review`, look for a **Claude Code Review** check run titled **Code review queued...** or **Code review in progress...** on the pull request. An 👀 reaction on your comment doesn't confirm a review is coming. If no check run appears, look for each of these causes:
 
-* **Code Review isn't on for this repository**: ask an Owner to [add the repository](https://code.claude.com/docs/en/code-review-setup.md#add-more-repositories). If a [Claude Approvals](https://code.claude.com/docs/en/approvals.md) policy reads Claude's review, a new comment with only `@claude review` can still start one.
+* **Code Review isn't on for this repository**: ask an Owner or [Claude Ship admin](https://code.claude.com/docs/en/claude-ship.md#delegate-claude-ship-administration) to [add the repository](https://code.claude.com/docs/en/code-review-setup.md#add-more-repositories). If a [Claude Approvals](https://code.claude.com/docs/en/approvals.md) policy reads Claude's review, a new comment with only `@claude review` can still start one.
 * **The comment doesn't meet a condition**: if you put the command in an inline comment, a review body, or an edit, post it again at the start of a new top-level comment. For the other requirements, see the [conditions for comment commands](https://code.claude.com/docs/en/code-review-pull-requests.md#comment-commands).
 * **You don't have write access**: you need write, maintain, or admin permission on the repository. On a pull request from a fork, the permission that counts is on the base repository. Unless the pull request is yours, Claude can reply with a [tip](https://code.claude.com/docs/en/code-review-setup.md#turn-tip-comments-on-or-off): "No review was started: manual reviews can only be requested by someone with write access to this repository." Ask someone with write access to comment instead.
 * **The budget ran out**: Claude posts a comment that begins with "⚠️ Code review skipped". See [Review didn't run and the PR shows a budget message](#review-didn’t-run-and-the-pr-shows-a-budget-message).
@@ -93,7 +93,7 @@ These are four of the messages a check run can carry about `REVIEW.md`:
 
 ## Setup problems
 
-These cases come up for an Owner while [setting up Code Review](https://code.claude.com/docs/en/code-review-setup.md).
+These cases come up for an Owner or Claude Ship admin while [setting up Code Review](https://code.claude.com/docs/en/code-review-setup.md).
 
 ### A repository isn't listed in Add a repository
 
@@ -101,11 +101,11 @@ Search for the repository by name first, because the dialog loads only part of a
 
 ### No check run appears on the test pull request
 
-In [**Organization settings > Claude Ship**](https://claude.ai/admin-settings/claude-code#code-review), confirm that the switch under **Review** is on and that the repository is listed under **Repositories**. Also confirm that the Claude GitHub App has access to it. In a repository with automatic reviews, mark a draft pull request ready for review. In a repository set to **Manual (@claude review)**, comment `@claude review` to start the first review.
+In [**Organization settings > Claude Ship**](https://claude.ai/admin-settings/claude-ship#code-review), confirm that the switch under **Review** is on and that the repository is listed under **Repositories**. Also confirm that the Claude GitHub App has access to it. In a repository with automatic reviews, mark a draft pull request ready for review. In a repository set to **Manual (@claude review)**, comment `@claude review` to start the first review.
 
 ## Related resources
 
 * [Read and request reviews on a pull request](https://code.claude.com/docs/en/code-review-pull-requests.md): what the findings and the check run mean, and the comment commands
-* [Set up Code Review](https://code.claude.com/docs/en/code-review-setup.md): for Owners, turn on Code Review and manage repositories
+* [Set up Code Review](https://code.claude.com/docs/en/code-review-setup.md): for Owners and Claude Ship admins, turn on Code Review and manage repositories
 * [Code Review costs and usage](https://code.claude.com/docs/en/code-review-costs.md): the spend limits behind a budget message
 * [Customize Code Review](https://code.claude.com/docs/en/code-review-customize.md): which copy of `REVIEW.md` a review reads
