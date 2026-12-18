@@ -157,11 +157,22 @@ The device attaches and works for your own taps, and Claude's access stays off. 
 
 ### Actions that follow your permission mode
 
-Three actions follow your session's [permission mode](https://code.claude.com/docs/en/permissions.md#permission-modes) even after you allow a device:
+Unless [strict sandbox mode blocks them](#test-your-app-with-strict-sandbox-mode-on), three actions follow your session's [permission mode](https://code.claude.com/docs/en/permissions.md#permission-modes) even after you allow a device:
 
 * Opening a URL on the device, for example to test a deep link or load a page in the device's Safari, because a URL can carry data off the device.
 * Building the app, because `xcodebuild` runs your project's build scripts on your Mac. Checking on a build already in progress doesn't prompt.
 * Installing and launching the app, because Claude can run any app it names, not only the one you're building.
+
+### Test your app with strict sandbox mode on
+
+If [Bash sandboxing](https://code.claude.com/docs/en/sandboxing.md) and [strict sandbox mode](https://code.claude.com/docs/en/sandbox-setup.md#turn-off-the-retry-with-strict-sandbox-mode) are on in your [user, project, or local settings](https://code.claude.com/docs/en/settings.md#find-or-create-your-settings-files), Claude's simulator tools refuse the [build, run, and open URL actions](#actions-that-follow-your-permission-mode). Those actions are blocked because they would run on your Mac outside the sandbox.
+
+To keep testing with strict sandbox mode on, run your app on a simulator from Xcode, then ask Claude to tap, type, and take screenshots on that simulator.
+
+To let Claude build and run your app, turn strict sandbox mode off, which also lets Claude [retry shell commands outside the sandbox](https://code.claude.com/docs/en/sandbox-setup.md#the-unsandboxed-retry-escape-hatch):
+
+1. In the desktop app, open **Settings > Code** or **Settings > Claude Code**, whichever you see, and turn off the **Strict sandbox mode** toggle. When you turn it off, you change your user settings, which apply across your projects.
+2. Remove `"allowUnsandboxedCommands": false` from the `sandbox` object in any user, project, or local settings file that still sets it. If you commit that edit to `.claude/settings.json`, it also applies to your teammates.
 
 ### Turn off simulator access
 

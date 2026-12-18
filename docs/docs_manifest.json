@@ -550,8 +550,8 @@
     "desktop-ios-simulator.md": {
       "original_url": "https://code.claude.com/docs/en/desktop-ios-simulator",
       "original_md_url": "https://code.claude.com/docs/en/desktop-ios-simulator.md",
-      "hash": "7305dc829219b6aee353efdc8c5614f260757be9badc62e14dd6434a98a715b7",
-      "last_updated": "2026-12-17T18:01:55.712695"
+      "hash": "4f0988dc43169c75dadbfa99b2031a6f8cedcdae5a6281ad43bac06d50351d7b",
+      "last_updated": "2026-12-18T09:01:50.147449"
     },
     "desktop-linux.md": {
       "original_url": "https://code.claude.com/docs/en/desktop-linux",
@@ -1371,8 +1371,8 @@
     }
   },
   "fetch_metadata": {
-    "last_fetch_completed": "2026-12-18T06:04:26.359700",
-    "fetch_duration_seconds": 130.240313,
+    "last_fetch_completed": "2026-12-18T09:03:02.962705",
+    "fetch_duration_seconds": 122.158306,
     "total_pages_discovered": 228,
     "pages_fetched_successfully": 229,
     "pages_failed": 0,
@@ -1382,7 +1382,7 @@
     "total_files": 228,
     "fetch_tool_version": "3.0"
   },
-  "last_updated": "2026-12-18T06:04:26.359725",
+  "last_updated": "2026-12-18T09:03:02.962741",
   "base_url": "https://raw.githubusercontent.com/MrMoshkovitz/claude-code-docs/main/docs/",
   "github_repository": "MrMoshkovitz/claude-code-docs",
   "github_ref": "main",
