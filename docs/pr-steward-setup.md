@@ -296,7 +296,7 @@ In a self-hosted environment, PR Steward doesn't load a `CLAUDE.md` or rules fil
 
 ### Give PR Steward credentials from a Claude Tag bundle
 
-To give PR Steward a credential, such as a login for a private package registry, keep it in a [Claude Tag bundle](https://claude.com/docs/claude-tag/concepts/glossary#bundle) and turn on the bundle for PR Steward. PR Steward can use a bundle when it runs in an Anthropic-hosted environment, which is any environment other than a [self-hosted one](#run-pr-steward-in-a-self-hosted-environment).
+To give PR Steward a credential, such as a login for a private package registry, keep it in a [Claude Tag bundle](https://claude.com/docs/claude-tag/concepts/glossary#bundle) and turn on the bundle for PR Steward. In a [self-hosted environment](#run-pr-steward-in-a-self-hosted-environment), PR Steward can use a bundle only through a [self-hosted Agent Proxy](https://code.claude.com/docs/en/self-hosted-agent-proxy). For PR Steward's pushes behind the Agent Proxy, see [Git and GitHub limits behind a self-hosted Agent Proxy](https://code.claude.com/docs/en/self-hosted-agent-proxy-deploy.md#git-and-github-limits-behind-a-self-hosted-agent-proxy).
 
 To put a credential in a bundle, [set up Claude Tag](https://claude.com/docs/claude-tag/admins/setup-overview) and [create a bundle](https://claude.com/docs/claude-tag/admins/add-connections#create-a-bundle).
 

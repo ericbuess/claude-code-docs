@@ -5936,7 +5936,7 @@ To use the key from a repository's own settings files, [trust the repository's f
 
 To report this session's usage under a claude.ai Project, run `/project` with the Project's address or ID, such as `/project https://claude.ai/project/4b1d7e2a-9c3f-4e8a-b6d1-2f5a7c9e0b13`. Run `/project` alone to see the current Project. The Project you set applies until Claude Code restarts, unless [another source takes precedence](#which-source-sets-the-project). On v2.1.347 or later, a [background session](https://code.claude.com/docs/en/agent-view.md) keeps that Project across restarts. Before v2.1.347, the Project stopped applying when you moved the session to the background.
 
-Requires Claude Code v2.1.345 or later, [feature-flag fetching](https://code.claude.com/docs/en/env-vars.md#features-that-need-feature-flag-fetching), and a session that meets the [requirements for sending the Project](#attributionproject). Available in beta on Enterprise plans, depending on your organization's [data and compliance setup](https://support.claude.com/en/articles/18251257-track-spend-by-cost-code-with-project-tags).
+Requires Claude Code v2.1.345 or later, [feature-flag fetching](https://code.claude.com/docs/en/env-vars.md#features-that-need-feature-flag-fetching), and a session that meets the [requirements for sending the Project](#attributionproject). Available on Enterprise plans, depending on your organization's [data and compliance setup](https://support.claude.com/en/articles/18251257-track-spend-by-cost-code-with-project-tags).
 
 You can save or clear a Project you set with `/project`:
 

@@ -61,7 +61,32 @@ If a gateway keeps auto mode's server-side checks from reaching your sessions an
 
 Once your gateway does this, remove [`CLAUDE_CODE_AUTO_MODE_SERVER=0`](https://code.claude.com/docs/en/env-vars) if you set it. New sessions then use the server's checks again. `CLAUDE_CODE_AUTO_MODE_SERVER` is a temporary setting and may be removed in a later release.
 
-Setting `CLAUDE_CODE_DISABLE_EXPERIMENTAL_BETAS=1` while `CLAUDE_CODE_AUTO_MODE_SERVER` is unset turns the server's checks off, except as [Disable pre-release capabilities](https://code.claude.com/docs/en/llm-gateway-protocol.md#disable-pre-release-capabilities) describes.
+Before [February 16, 2027](#when-the-fallback-ends), if you set `CLAUDE_CODE_DISABLE_EXPERIMENTAL_BETAS=1` and leave `CLAUDE_CODE_AUTO_MODE_SERVER` unset, you turn the server's checks off, except as [Disable pre-release capabilities](https://code.claude.com/docs/en/llm-gateway-protocol.md#disable-pre-release-capabilities) describes.
+
+### When Claude Code's own classifier requests end
+
+From February 16, 2027, at 18:00 UTC, if you set `CLAUDE_CODE_AUTO_MODE_SERVER=0`, Claude Code v2.1.345 or later no longer sends its own classifier requests. Outside [cloud sessions](https://code.claude.com/docs/en/claude-code-on-the-web.md), Claude Code also ignores the `0` from that date and asks the server to check each action that needs a check. To avoid those checks for most actions, use [Manual or Accept edits mode](https://code.claude.com/docs/en/permission-modes.md#switch-permission-modes).
+
+On the Anthropic API, directly or through `ANTHROPIC_BASE_URL`, the server's checks also stay on from February 16, 2027, if you set `CLAUDE_CODE_DISABLE_EXPERIMENTAL_BETAS=1`. Behind a gateway, [approval prompts](#stop-approval-prompts-behind-a-gateway) or denials can already replace Claude Code's own classifier requests, whatever `CLAUDE_CODE_AUTO_MODE_SERVER` is set to.
+
+#### Keep auto mode's checks
+
+To keep auto mode's checks, follow these steps before February 16, 2027:
+
+1. Update each Claude Code you run to v2.1.345 or later, with [the steps for each install](https://code.claude.com/docs/en/errors.md#claude-code-does-not-support-this-model). From that date, on an earlier version, you can see a permission prompt, a denial, or [a request error](https://code.claude.com/docs/en/errors.md#auto-mode-needs-a-newer-version-of-claude-code).
+2. Follow [the steps that stop the approval prompts or denials](#stop-approval-prompts-behind-a-gateway).
+3. To see whether the server checks a setup, test it on v2.1.345 or later as [Debug auto mode checks](https://code.claude.com/docs/en/llm-gateway-protocol.md#debug-auto-mode-checks) describes. That section also covers a gateway that needs `CLAUDE_CODE_DISABLE_EXPERIMENTAL_BETAS=1`.
+
+#### Sessions without the server's checks
+
+From February 16, 2027, you approve actions that auto mode would check, or [Claude Code denies them](#stop-approval-prompts-behind-a-gateway), in sessions such as these:
+
+* Sessions with a non-Claude model, which Anthropic [doesn't support](https://code.claude.com/docs/en/llm-gateway)
+* Sessions behind a gateway that doesn't forward [what the checks need](#make-the-session-eligible)
+
+Actions that auto mode would check include shell commands that change something. Read-only actions and most file edits in your working directory still run without asking, apart from [protected paths](https://code.claude.com/docs/en/permission-modes.md#protected-paths).
+
+In sessions without the server's checks, you see the same approval prompts or denials in [plan mode](https://code.claude.com/docs/en/permission-modes.md#analyze-before-you-edit-with-plan-mode) when it uses auto mode's checks. To avoid them, you can [switch permission modes](https://code.claude.com/docs/en/permission-modes.md#switch-permission-modes). For `-p` and Agent SDK runs, you can use [`dontAsk` mode](https://code.claude.com/docs/en/permission-modes#allow-only-pre-approved-tools-with-dontask-mode) with allow rules.
 
 ## Why the notice appears
 

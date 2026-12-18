@@ -208,7 +208,7 @@ API organizations manage Claude Code spend with the organization's [spend limit]
 >
 > The first time a member signs in and Claude Code [creates an API key](https://code.claude.com/docs/en/authentication.md#sign-in-without-an-api-key) for them, a workspace called "Claude Code" is automatically created in your Console organization. You can't create API keys for this workspace yourself; it is exclusively for Claude Code authentication and usage.
 >
-> For organizations with custom rate limits, Claude Code traffic in this workspace counts toward your organization's overall API rate limits. You can set a [rate limit for this workspace](https://platform.claude.com/docs/en/api/rate-limits#setting-lower-limits-for-workspaces) on the [Rate limits page](https://platform.claude.com/usage/limits) in the Claude Console to cap the workspace's share.
+> For most organizations, Claude Code traffic in this workspace counts toward your organization's overall API rate limits. To cap the workspace's share, you can set a [rate limit for this workspace](https://platform.claude.com/docs/en/api/rate-limits#setting-lower-limits-for-workspaces) on the Console's [Rate limits page](https://platform.claude.com/usage/limits).
 
 On the Console's [Cost](https://platform.claude.com/spending/cost) and [Usage](https://platform.claude.com/spending/api-usage) pages, the **No API key** entry includes Claude Code usage from developers who [signed in without an API key](https://code.claude.com/docs/en/authentication.md#sign-in-without-an-api-key).
 
