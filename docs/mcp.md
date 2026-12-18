@@ -2092,6 +2092,8 @@ To turn on MCP skills for Team or Enterprise members who sign in with `/login`:
 * **Connectors**: an [Owner](https://code.claude.com/docs/en/server-managed-settings.md#access-control) turns on the **Skills over MCP** setting in [**Organization settings > Connectors**](https://claude.ai/admin-settings/connectors). Your organization's [**Plugins and skills** setting](https://claude.ai/admin-settings/skills?tab=policy) must also be on.
 * **Other servers, including plugin servers**: set [`disableDirectMcpSkills`](https://code.claude.com/docs/en/settings-reference#disabledirectmcpskills) to `false` in [managed settings](https://code.claude.com/docs/en/managed-settings.md), in the highest-ranked [admin source](https://code.claude.com/docs/en/managed-settings.md#how-claude-code-combines-managed-sources) you use. For cloud sessions, set it in server-managed settings, after you check [how they affect your device settings](https://code.claude.com/docs/en/server-managed-settings.md#settings-precedence)
 
+If your Enterprise organization uses [custom roles](https://support.claude.com/en/articles/13930452), also turn on the **Skills over MCP** permission in [**Organization settings > Roles**](https://claude.ai/admin-settings/roles) for each role whose members need skills from connectors.
+
 > [!WARNING]
 >
 > Turn skills on only if you trust your members' servers: skill instructions or code can make Claude take unintended actions, including through [prompt injection](https://code.claude.com/docs/en/security.md#protect-against-prompt-injection).

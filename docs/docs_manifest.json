@@ -790,8 +790,8 @@
     "mcp.md": {
       "original_url": "https://code.claude.com/docs/en/mcp",
       "original_md_url": "https://code.claude.com/docs/en/mcp.md",
-      "hash": "f4bce69c58eba2fbcf3e3bbd3b3a3ca9e7f85179188011a897d11c7d8ceb53bb",
-      "last_updated": "2026-12-18T12:02:42.743709"
+      "hash": "ed2a43d27102d126c6b6ee14027612e2b85f93d53b9a8aacd1bfbea59f9a82f4",
+      "last_updated": "2026-12-18T15:02:12.197305"
     },
     "mcp-quickstart.md": {
       "original_url": "https://code.claude.com/docs/en/mcp-quickstart",
@@ -1371,8 +1371,8 @@
     }
   },
   "fetch_metadata": {
-    "last_fetch_completed": "2026-12-18T12:03:34.970014",
-    "fetch_duration_seconds": 126.687972,
+    "last_fetch_completed": "2026-12-18T15:03:04.576015",
+    "fetch_duration_seconds": 127.914187,
     "total_pages_discovered": 228,
     "pages_fetched_successfully": 229,
     "pages_failed": 0,
@@ -1382,7 +1382,7 @@
     "total_files": 228,
     "fetch_tool_version": "3.0"
   },
-  "last_updated": "2026-12-18T12:03:34.970043",
+  "last_updated": "2026-12-18T15:03:04.576039",
   "base_url": "https://raw.githubusercontent.com/MrMoshkovitz/claude-code-docs/main/docs/",
   "github_repository": "MrMoshkovitz/claude-code-docs",
   "github_ref": "main",
