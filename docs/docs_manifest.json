@@ -312,12 +312,6 @@
       "hash": "b8cb7cf4b207d3616817d11c859f4325ad2a5fdf7f66910b6f7bdd0725049086",
       "last_updated": "2026-12-11T21:01:40.948076"
     },
-    "champion-kit.md": {
-      "original_url": "https://code.claude.com/docs/en/champion-kit",
-      "original_md_url": "https://code.claude.com/docs/en/champion-kit.md",
-      "hash": "808f2a172e5149968cb3a4ed63f4616019317e8e3c68542308d3e77effa85798",
-      "last_updated": "2026-12-16T00:04:15.226053"
-    },
     "changelog.md": {
       "original_url": "https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md",
       "original_raw_url": "https://raw.githubusercontent.com/anthropics/claude-code/main/CHANGELOG.md",
@@ -1377,18 +1371,18 @@
     }
   },
   "fetch_metadata": {
-    "last_fetch_completed": "2026-12-18T00:05:19.735502",
-    "fetch_duration_seconds": 121.999735,
-    "total_pages_discovered": 229,
-    "pages_fetched_successfully": 230,
+    "last_fetch_completed": "2026-12-18T03:03:24.756822",
+    "fetch_duration_seconds": 125.955188,
+    "total_pages_discovered": 228,
+    "pages_fetched_successfully": 229,
     "pages_failed": 0,
     "failed_pages": [],
     "sitemap_url": "https://code.claude.com/docs/sitemap.xml",
     "base_url": "https://code.claude.com",
-    "total_files": 229,
+    "total_files": 228,
     "fetch_tool_version": "3.0"
   },
-  "last_updated": "2026-12-18T00:05:19.735536",
+  "last_updated": "2026-12-18T03:03:24.756851",
   "base_url": "https://raw.githubusercontent.com/MrMoshkovitz/claude-code-docs/main/docs/",
   "github_repository": "MrMoshkovitz/claude-code-docs",
   "github_ref": "main",
