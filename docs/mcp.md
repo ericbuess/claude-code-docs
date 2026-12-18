@@ -1991,11 +1991,13 @@ MCP Apps UI resources are entries with a `ui://` URI or the `text/html;profile=m
 
 ## Use skills from MCP servers
 
-With Skills over MCP, a server can provide [skills](https://code.claude.com/docs/en/skills.md) alongside its tools. This works for [claude.ai connectors](#use-mcp-servers-from-claude-ai), [servers you add](#installing-mcp-servers), and [servers from plugins](#plugin-provided-mcp-servers). To serve skills from a server you build, implement the [Skills extension](https://modelcontextprotocol.io/extensions/skills/overview), an extension to MCP that defines how servers list and deliver skills.
+With Skills over MCP, a server can provide [skills](https://code.claude.com/docs/en/skills.md) alongside its tools. This works for [claude.ai connectors](#use-mcp-servers-from-claude-ai), [servers you add](#installing-mcp-servers), and [servers from plugins](#plugin-provided-mcp-servers). To [serve skills from a server you build](https://claude.com/docs/connectors/building/skills), implement the [Skills extension](https://modelcontextprotocol.io/extensions/skills/overview), an extension to MCP that defines how servers list and deliver skills.
 
 > [!NOTE]
 >
-> MCP skills are in public beta and require Claude Code v2.1.331 or later. In the Desktop app, check the [Code tab's Claude Code version](https://code.claude.com/docs/en/desktop.md#claude-code-version-in-the-code-tab). See [where they're supported](#requirements-for-skills-from-mcp-servers).
+> MCP skills require Claude Code v2.1.331 or later. Skills from claude.ai connectors require v2.1.347 or later. In the Desktop app, check the [Code tab's Claude Code version](https://code.claude.com/docs/en/desktop.md#claude-code-version-in-the-code-tab). See [where MCP skills are supported](#requirements-for-skills-from-mcp-servers).
+
+On January 21, 2027, MCP skills turn on by default for Team and Enterprise plans. See [who the change affects and how to keep MCP skills off](#mcp-skills-default-change).
 
 ### Find and call MCP skills by name
 
@@ -2039,7 +2041,7 @@ With `deny` rules, normal [resource reads](#use-mcp-resources) from the server a
 
 ### Security scanning for MCP skills
 
-Anthropic scans skills from some connectors, with [exceptions and limitations](#limitations-of-mcp-skills). For the following connectors, a skill version can load only after its scan finishes, and a version that fails the scan is blocked:
+Anthropic scans skills from some connectors, with [exceptions and limitations](#limitations-of-mcp-skills). In some organizations, including those with [zero data retention](https://code.claude.com/docs/en/zero-data-retention.md) or [customer-managed encryption keys](https://platform.claude.com/docs/en/manage-claude/cmek), connector skills load without a scan after an Owner turns on the [**Skills over MCP** setting](#turn-on-skills-for-an-organization). Otherwise, for the following connectors, a skill version can load only after its scan finishes, and a version that fails the scan is blocked:
 
 * Third-party [Directory](https://claude.ai/directory) connectors you add on claude.ai
 * Custom connectors, while your Enterprise organization keeps security scanning turned on in the [**Policy** tab or page of **Organization settings**](https://claude.ai/admin-settings/skills?tab=policy). The setting is named **Plugin security scanning** or **Skill and plugin security scanning**.
@@ -2052,7 +2054,7 @@ Anthropic doesn't scan skills from other connectors or servers, including Direct
 
 ### MCP skill availability
 
-When you sign in with `/login` on a Pro, Max, or Ultra plan, MCP skills are on. With `/login` on a Team or Enterprise plan, they're off until your organization [turns them on](#turn-on-skills-for-an-organization). On a cloud provider such as Amazon Bedrock, MCP skills are off until your administrator [turns them on](#mcp-skills-on-cloud-providers).
+When you sign in with `/login` on a Pro, Max, or Ultra plan, MCP skills are on. With `/login` on a Team or Enterprise plan, they're off until your organization [turns them on](#turn-on-skills-for-an-organization). On January 21, 2027, MCP skills [turn on by default for Team and Enterprise plans](#mcp-skills-default-change). On a cloud provider such as Amazon Bedrock, MCP skills are off until your administrator [turns them on](#mcp-skills-on-cloud-providers).
 
 With an API key or a Console login, MCP skills are on. They're also on with a [long-lived token](https://code.claude.com/docs/en/authentication.md#generate-a-long-lived-token) from a Pro, Max, Ultra, Team, or Enterprise plan. For these sign-ins, claude.ai connectors don't load, so you can use skills only from other MCP servers.
 
@@ -2069,9 +2071,9 @@ You also need a Fable model, or Claude Opus 4.8, Sonnet 5, Haiku 5.5, or later. 
 * **Cloud sessions**: those started with `claude --cloud` or from Slack, [scheduled tasks](https://code.claude.com/docs/en/routines.md), [claude.ai project](https://code.claude.com/docs/en/claude-projects.md) threads, and [self-hosted environments](https://code.claude.com/docs/en/self-hosted-environments)
 * **Servers in the Desktop app**: claude.ai connectors in [SSH](https://code.claude.com/docs/en/desktop-ssh.md) and [WSL](https://code.claude.com/docs/en/desktop-wsl.md) sessions, Desktop extensions, and servers from [`claude_desktop_config.json`](https://code.claude.com/docs/en/desktop#mcp-servers-from-the-claude-desktop-chat-app)
 * **Connections**: a custom `ANTHROPIC_BASE_URL`, `apiKeyHelper`, and `ANTHROPIC_AUTH_TOKEN`. On a cloud provider, see the [endpoint requirement](#mcp-skills-on-cloud-providers) instead.
-* **Compliance settings**: organizations with a setting such as [HIPAA](https://code.claude.com/docs/en/hipaa-setup.md) or [zero data retention](https://code.claude.com/docs/en/zero-data-retention.md). For connectors, this includes [customer-managed encryption keys](https://platform.claude.com/docs/en/manage-claude/cmek). On a cloud provider, [your administrator decides](#mcp-skills-on-cloud-providers) instead.
+* **Compliance settings**: organizations with [HIPAA](https://code.claude.com/docs/en/hipaa-setup.md) enabled, and cloud sessions in organizations with [zero data retention](https://code.claude.com/docs/en/zero-data-retention.md). In some other organizations, including those with [customer-managed encryption keys](https://platform.claude.com/docs/en/manage-claude/cmek), connector skills aren't supported in Desktop app or cloud sessions. On a cloud provider, [your administrator decides](#mcp-skills-on-cloud-providers) instead.
 
-With an API key, a Console login, or a long-lived token, MCP skills are also off if your organization uses customer-managed encryption keys or has product feedback turned off.
+With an API key, a Console login, or a long-lived token, MCP skills are off if your organization uses zero data retention or customer-managed encryption keys. With these sign-ins, MCP skills are also off if your organization has product feedback turned off.
 
 To use an interactive terminal session's MCP skills from your phone or browser, connect to the session over [Remote Control](https://code.claude.com/docs/en/remote-control.md), then ask Claude to use a skill. In Claude Code v2.1.332 or later, you can also send the skill's command.
 
@@ -2093,6 +2095,17 @@ To turn on MCP skills for Team or Enterprise members who sign in with `/login`:
 > [!WARNING]
 >
 > Turn skills on only if you trust your members' servers: skill instructions or code can make Claude take unintended actions, including through [prompt injection](https://code.claude.com/docs/en/security.md#protect-against-prompt-injection).
+
+#### Keep MCP skills off when the Team and Enterprise default changes
+
+On January 21, 2027, MCP skills turn on by default for Team and Enterprise members who sign in with `/login`. The default stays off for organizations with a compliance setting such as [HIPAA](https://code.claude.com/docs/en/hipaa-setup.md), [zero data retention](https://code.claude.com/docs/en/zero-data-retention.md), or [customer-managed encryption keys](https://platform.claude.com/docs/en/manage-claude/cmek).
+
+To keep MCP skills off, change both of these settings before January 21:
+
+* **Connectors**: an [Owner](https://code.claude.com/docs/en/server-managed-settings.md#access-control) selects **Keep disabled** for **Skills over MCP** in [**Organization settings > Connectors**](https://claude.ai/admin-settings/connectors). If the Owner doesn't see the **Keep disabled** button, connector skills don't change on January 21.
+* **Other servers, including plugin servers**: set [`disableDirectMcpSkills`](https://code.claude.com/docs/en/settings-reference#disabledirectmcpskills) to `true` in a [managed settings](https://code.claude.com/docs/en/managed-settings.md) source you already use. With a managed settings file or MDM policy, you also turn off these servers' skills for [other sign-ins](#restrict-mcp-skills-for-organizations), such as API keys. If you leave `disableDirectMcpSkills` unset, skills from these servers turn on in terminal, VS Code, and local Desktop app sessions that run Claude Code v2.1.347 or later.
+
+If you turn on the [**Plugins and skills** setting](https://claude.ai/admin-settings/skills?tab=policy) after January 21, the **Skills over MCP** setting can turn on too, so confirm that it's still off.
 
 #### Turn on MCP skills on cloud providers
 
@@ -2147,7 +2160,8 @@ If skills from MCP servers are missing, check the [supported setups](#requiremen
 | `Claude Code could not read whether your organization limits this connector` in a prompt | Restart Claude Code |
 | `scan of this skill has no result yet` | Retry in a minute, and again after 15 minutes. If you still see the message, ask the connector's provider to check for causes such as an [unsupported `.zip` archive](#limitations-of-mcp-skills). |
 | `scan stopped this version` | Tell the connector's provider |
-| A connector or server shows tools but no skills | Ask its provider whether it serves skills to Claude Code. During the beta, Anthropic keeps skills off for some connectors. |
+| On a version before v2.1.347, a claude.ai connector shows tools but no skills | Update to Claude Code v2.1.347 or later from the latest [release channel](https://code.claude.com/docs/en/setup.md#configure-release-channel) |
+| A connector or server shows tools but no skills | Ask its provider whether it serves skills to Claude Code. Anthropic keeps skills off for some connectors. |
 | No **Protocol** row on a connected server's `/mcp` page | Confirm the server supports [MCP revision](#mcp-client-runtimes) 2026-07-28 or later, over HTTP or stdio. If a stdio server takes over 3 seconds to start, change its command from `npx` to the installed program, then select **Reconnect**. |
 | On v2.1.331, a **Protocol** row but no **View skills** option on a connected server's `/mcp` page | Update to Claude Code v2.1.332 or later. Some servers don't list skills to earlier versions. |
 

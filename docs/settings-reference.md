@@ -4719,7 +4719,9 @@ This example also checks `claude_desktop_config.json` servers in Chat and Cowork
 
 ### `disableDirectMcpSkills`
 
-Turn [skills from MCP servers](https://code.claude.com/docs/en/mcp.md#turn-on-skills-for-an-organization) on or off for your organization. This key covers every server except claude.ai connectors. For connectors, an Owner uses the **Skills over MCP** switch in [**Organization settings > Connectors**](https://claude.ai/admin-settings/connectors) instead. Skills from MCP servers require Claude Code v2.1.331 or later.
+Turn [skills from MCP servers](https://code.claude.com/docs/en/mcp.md#turn-on-skills-for-an-organization) on or off for your organization. This key covers every server except claude.ai connectors. For connectors, an Owner uses the **Skills over MCP** switch in [**Organization settings > Connectors**](https://claude.ai/admin-settings/connectors) instead. Skills from MCP servers require Claude Code v2.1.331 or later, or v2.1.347 or later for connectors.
+
+On January 21, 2027, MCP skills [turn on by default for Team and Enterprise plans](https://code.claude.com/docs/en/mcp.md#mcp-skills-default-change). To keep MCP skills off for servers other than connectors, set this key to `true` before that date.
 
 * **Scope**: [`Managed`](#scopes). If you use several [managed sources](https://code.claude.com/docs/en/managed-settings.md#how-claude-code-combines-managed-sources), set `false` in the highest-ranked one. Claude Code ignores a `false` in the Windows HKCU registry
 * **Type**: Boolean

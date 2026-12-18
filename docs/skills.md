@@ -324,7 +324,7 @@ In a terminal or VS Code session, a synced skill's `!` lines, `@` file reference
 
 ### Skills from MCP servers
 
-[MCP servers can provide skills](https://code.claude.com/docs/en/mcp.md#use-skills-from-mcp-servers). Using them requires Claude Code v2.1.331 or later. Claude reads a skill's supporting files from the server as [MCP resources](https://code.claude.com/docs/en/mcp.md#use-mcp-resources). For prompts and rules, see [Approvals for MCP skills](https://code.claude.com/docs/en/mcp.md#approvals-for-mcp-skills).
+[MCP servers can provide skills](https://code.claude.com/docs/en/mcp.md#use-skills-from-mcp-servers). Using them requires Claude Code v2.1.331 or later. Skills from [claude.ai connectors](https://code.claude.com/docs/en/mcp.md#use-mcp-servers-from-claude-ai) require v2.1.347 or later. Claude reads a skill's supporting files from the server as [MCP resources](https://code.claude.com/docs/en/mcp.md#use-mcp-resources). For prompts and rules, see [Approvals for MCP skills](https://code.claude.com/docs/en/mcp.md#approvals-for-mcp-skills).
 
 #### Features Claude Code ignores in MCP skills
 
