@@ -504,7 +504,7 @@ To use another config repository or stop applying the organization's rules, foll
 
 1. In your repositories' policy files, remove each `"@name"` and `org/<name>` reference to the current config repository, unless you're moving to one that defines the same name.
 2. In each repository that will be left with no rules, [check how GitHub treats stale approvals and stop requiring the **Claude Approvals** check](https://code.claude.com/docs/en/approvals-setup.md#turn-off-approvals).
-3. With an [Owner role](https://code.claude.com/docs/en/server-managed-settings.md#access-control), go to [**Organization settings > Claude Ship**](https://claude.ai/admin-settings/claude-ship) and click **Edit** on the GitHub organization's row. Pick another **Config repository**, or turn off **Organization policy**.
+3. With an [Owner role](https://code.claude.com/docs/en/server-managed-settings.md#access-control) or the [Claude Ship Admin permission](https://code.claude.com/docs/en/claude-ship.md#delegate-claude-ship-administration), go to [**Organization settings > Claude Ship**](https://claude.ai/admin-settings/claude-ship) and click **Edit** on the GitHub organization's row. Turn off **Organization policy**, or have an Owner pick another **Config repository**.
 4. In each repository left with no rules, dismiss Claude's approving reviews on open pull requests.
 
 While the **Organization policy** switch is off, a **Claude Approvals** check that's required on the default branch normally ends neutral in a repository that has no policy file. GitHub counts that as passing.
