@@ -159,7 +159,7 @@ A fact comes from the pull request or its repository:
 | `rule/files_changed`, `rule/files_added`, `rule/files_removed` | `"rule/files_changed = pr/files_changed"` | Counts among the files that this rule's `paths` match |
 | `pr/authors` | `"ALL pr/authors = bot:dependabot"` | Accounts that wrote or pushed a commit, and the account that opened the pull request |
 | `pr/opened_by` | `"pr/opened_by = acme/release"` | The account that opened the pull request. After someone else pushes to a bot's pull request, an override on `pr/opened_by = bot:dependabot` stops lowering what the rule asks for |
-| `pr/approved_by` | `"ANY pr/approved_by = acme/security"` | Accounts with write access that approved the current diff. Authors and Claude aren't among them. A bot counts only if the [people list](#people-lists) on the right of the condition includes it. Also takes `= empty` and `!= empty`, with no `ANY` or `ALL` |
+| `pr/approved_by` | `"ANY pr/approved_by = acme/security"` | Accounts with write access that approved the current diff, except authors and Claude. A bot counts only if the [people list](#people-lists) on the right of the condition includes it. Also takes `= empty` and `!= empty`, with no `ANY` or `ALL` |
 | `pr/base` | `"pr/base = 'release/**'"` | The branch that the pull request targets |
 | `settings/repo_visibility` | `"settings/repo_visibility = public"` | The repository's visibility: `public`, `internal`, or `private`. |
 
@@ -265,7 +265,7 @@ Before you rely on `reuse`, check these cases:
 * **Every rule that matches the files**: write `reuse` on each of them
 * **When `claude/diff` gives no answer**: a condition that reads it keeps nothing
 * **After a dismissal or a force-push**: if the rules on the changed files use the example, an approval stops counting when GitHub dismisses it at a push. It also stops counting after a force-push that changes the diff and replaces the approved commit, as a rebase, amend, or squash does. You can keep those approvals with a `seats` condition whose only classifier is `claude/diff`, such as `"claude/diff <= same_intent"`.
-* **Protected files**: if your `reuse` key keeps approvals, an edit pushed to a [protected file](#protected-files) after an approval can merge without a person seeing it. To stop that approval from counting, [add a rule for that file](#stop-reusing-approvals-after-a-protected-file-changes).
+* **Protected files**: if your `reuse` key keeps approvals, a pull request's author can get an approval, then edit a [protected file](#protected-files) and merge that edit without human review. To stop the earlier approval from counting, [add a rule for that file](#stop-reusing-approvals-after-a-protected-file-changes).
 * **Earlier authors count too**: if your `reuse` key keeps approvals, people who [counted without approving](#whether-a-pull-request’s-author-counts) at an earlier commit can continue to count. Two such authors can meet `seats: 2` without anyone approving. To prevent that, exclude authors in the rule's verdict and overrides, as in `seats: [{ count: 2, from: [humans, "!pr/authors"] }]`.
 * **Pushes to other files**: once a policy file has a `reuse` key, a person's approval can still count after a push that changes only files where it couldn't count. Files that no rule covers are one example.
 
@@ -405,7 +405,7 @@ The person that Approvals asks for can be the pull request's author:
 
 ### Stop reusing approvals after a protected file changes
 
-To stop reusing approvals after a push that adds a change to a protected file, add a rule for that file to your root policy file. Omit the [`reuse` key](#reuse) from that rule only.
+If your policy [reuses approvals](#reuse), an approval can still count after a push adds a change to a protected file. To stop that approval from counting, add a rule for the protected file to your root policy file. Omit the `reuse` key from that rule only.
 
 In this example, `nested: inherit` keeps the rule in force under [policy files in subdirectories](#policy-files-in-subdirectories):
 
