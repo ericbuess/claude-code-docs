@@ -42,6 +42,8 @@ A self-hosted runner executes arbitrary, model-directed code on your infrastruct
   * An explicit deny for `169.254.169.254` in the session container's network namespace
 
   The block applies to your wrapper script and lifecycle hooks too, since they share the container. Authenticate any token exchange with the [session JWT](https://code.claude.com/docs/en/self-hosted-environments-identity.md) against your own token service over allowlisted egress, or use a file-based web identity such as IAM Roles for Service Accounts (IRSA) on Amazon EKS.
+
+  Behind a [self-hosted Agent Proxy](https://code.claude.com/docs/en/self-hosted-agent-proxy), a session JWT exchange needs a runner that [registers directly](https://code.claude.com/docs/en/self-hosted-agent-proxy-deploy.md#register-a-runner-directly-with-anthropic).
 * **Per-runner filesystem isolation**: each runner process gets its own working directory that no other process on the host can read or write. Make `--hooks-dir`, the wrapper script, and the host's `~/.claude/` read-only to the session, either built into the image or mounted read-only.
 * **Dispatch has no per-environment access control**: any member of your Anthropic organization can dispatch a session to any of its environments. If an Owner [routes Claude Tag channels to the environment](https://code.claude.com/docs/en/cloud-environments.md#set-the-environment-a-claude-tag-channel-uses), anyone the [Claude Tag access setting](https://claude.com/docs/claude-tag/admins/restrict-access#restrict-who-can-use-claude) admits can start channel sessions that run there. By default that's anyone in the connected Slack workspace, with or without a Claude account. Treat every runner host as reachable for code execution by everyone who can dispatch to it, and place on a runner host only data and credentials that all of those people are allowed to read. [`--lock-to-account`](https://code.claude.com/docs/en/self-hosted-environments-reference#runner-cli-flags) bounds which account's sessions a given host executes, but it doesn't narrow who can dispatch into the environment. To make self-hosted environments the only picker option, an [Owner](https://code.claude.com/docs/en/cloud-environments.md#organization-shared-environments) can hide Anthropic-hosted environments for the whole organization from the [**Cloud environments** page](https://claude.ai/admin-settings/cloud-environments).
 * **Enforce the repo-settings guard**: choose the guard mode with [`--confine-repo-settings`](https://code.claude.com/docs/en/self-hosted-environments-reference#runner-cli-flags). The default `warn` logs a violation and still spawns the session, `enforce` refuses the session, and `off` disables the scan. The runner scans each repository's committed settings for:
@@ -54,13 +56,13 @@ A self-hosted runner executes arbitrary, model-directed code on your infrastruct
 
 > [!NOTE]
 >
-> If your organization has [IP allowlisting](https://support.claude.com/en/articles/13200993-restrict-access-to-claude-with-ip-allowlisting) enabled, add the public egress addresses of your runners and session containers to the allowlist before you start them. If you run [on-demand runners](https://code.claude.com/docs/en/self-hosted-environments-configuration.md#on-demand-runners), add the orchestrator host's address too. Don't rely on the allowlist as a network control for runner or session traffic. Apply default-deny egress at your own network boundary instead.
+> If your organization has [IP allowlisting](https://support.claude.com/en/articles/13200993-restrict-access-to-claude-with-ip-allowlisting) enabled, add the public egress addresses of your runners and session containers to the allowlist before you start them. If you run [on-demand runners](https://code.claude.com/docs/en/self-hosted-environments-configuration.md#on-demand-runners), add the orchestrator host's address too. With a [self-hosted Agent Proxy](https://code.claude.com/docs/en/self-hosted-agent-proxy), add the proxy's outbound address. Don't rely on the allowlist as a network control for runner or session traffic. Apply default-deny egress at your own network boundary instead.
 
 ## Network requirements
 
-The runner and the session children it spawns make outbound connections to the hosts below. Restrict session-container egress to these hosts and the specific internal services sessions need to reach; [Default-deny egress](#default-deny-egress) covers how and why.
+The runner and the session children it spawns make outbound connections to the hosts below. Restrict session-container egress to these hosts and the specific internal services that sessions need to reach; [Default-deny egress](#default-deny-egress) covers how and why. Behind a [self-hosted Agent Proxy](https://code.claude.com/docs/en/self-hosted-agent-proxy), narrow it further to the [runner egress rule](https://code.claude.com/docs/en/self-hosted-agent-proxy-setup.md#apply-the-runner-egress-rule).
 
-These hosts are always required:
+Without a self-hosted Agent Proxy, these hosts are required:
 
 | Host | Port | Used for |
 | :- | :- | :- |
@@ -98,6 +100,10 @@ These host-side flows do reach `claude.ai`, so run them from a host whose egress
 
 Deploy runner and session containers in a network segment or namespace whose outbound traffic is limited to the hosts in the [network requirements table](#network-requirements), your git host, and the specific internal services sessions need to reach. The product can't verify or enforce this, so apply it at your own network boundary on every environment. Session code is model-directed and can attempt connections to arbitrary hosts; default-deny egress at the network layer bounds where those attempts can land. This applies regardless of permission mode: the default pre-approved tool set already includes `Bash`, so shell egress runs without a prompt even without [auto mode](https://code.claude.com/docs/en/self-hosted-environments-configuration.md#permissions-and-tool-approval).
 
+> [!NOTE]
+>
+> Behind a [self-hosted Agent Proxy](https://code.claude.com/docs/en/self-hosted-agent-proxy), replace that list of allowed hosts with the [runner egress rule](https://code.claude.com/docs/en/self-hosted-agent-proxy-setup.md#apply-the-runner-egress-rule).
+
 For details on which telemetry each session emits and how to turn it off, see [Telemetry](https://code.claude.com/docs/en/self-hosted-environments-reference.md#telemetry).
 
 ### Authenticate to an egress proxy
@@ -119,6 +125,7 @@ Each flag also has an environment variable form, listed beside it in the [runner
 * **Either flag with `--nested-model-access`**: remove the proxy-authorization flag or turn off `--nested-model-access`.
 * **No proxy URL**: neither `HTTPS_PROXY` nor `HTTP_PROXY` holds an `http://` or `https://` URL. The runner reads both variables in upper or lower case, and doesn't consult `ALL_PROXY`.
 * **Either flag passed to the orchestrator subcommand**: `self-hosted-runner orchestrator` doesn't accept the flags or their environment variables. Pass the flag to each runner the orchestrator starts instead.
+* **Either flag with a self-hosted Agent Proxy URL**: `--agent-proxy-url` or its environment variable is set too. Behind an Agent Proxy, remove the proxy-authorization flag and give the runner a direct path to the Agent Proxy, as [Runner requirements behind the Agent Proxy](https://code.claude.com/docs/en/self-hosted-agent-proxy-setup.md#runner-requirements-behind-the-agent-proxy) describes.
 
 #### What the runner changes while a proxy-authorization flag is set
 
@@ -140,6 +147,10 @@ The runner manages repository checkouts but doesn't configure git identity or cr
 For repositories on github.com, you can also start the runner with [`--use-anthropic-git-proxy`](#use-the-anthropic-git-proxy), or set `CLAUDE_RUNNER_USE_GIT_PROXY=1`, to ask Anthropic to serve git for the runner's sessions.
 
 Git version floors on the runner host: [`--configure-git`](#let-the-runner-configure-git) SSH commit signing requires Git 2.34 or later, [`--use-anthropic-git-proxy`](#use-the-anthropic-git-proxy) requires 2.32 or later, and resuming sessions from branches pushed by [`--push-outcome-on-release`](https://code.claude.com/docs/en/self-hosted-environments-reference#runner-cli-flags) requires 2.29 or later. Git 2.24 is sufficient if you omit all three and manage git identity yourself.
+
+> [!NOTE]
+>
+> Behind a self-hosted Agent Proxy, see the git version in [Runner requirements behind the Agent Proxy](https://code.claude.com/docs/en/self-hosted-agent-proxy-setup.md#runner-requirements-behind-the-agent-proxy). Without Anthropic-managed git, the runner's HTTPS clone goes through the Agent Proxy without the machine's own git sign-in. Save that credential in a [Claude Tag bundle](https://code.claude.com/docs/en/self-hosted-agent-proxy-setup.md#hosts-that-sessions-reach-through-the-agent-proxy) instead. For pushes from the runner or its lifecycle hooks, see [Git and GitHub limits behind a self-hosted Agent Proxy](https://code.claude.com/docs/en/self-hosted-agent-proxy-deploy.md#git-and-github-limits-behind-a-self-hosted-agent-proxy).
 
 ### Let the runner configure git
 
@@ -170,6 +181,10 @@ RUN git config --system user.name "Claude" && \
 Without an identity, `git commit` fails with `Please tell me who you are` and sessions can't make progress. You can use your own bot identity instead; the runner doesn't override these values.
 
 Don't bake long-lived or broadly scoped push credentials into a shared runner image: a credential in the image is available to every session the image runs, whoever started it. Instead, mint a short-lived, least-scoped token per session from your [wrapper script](https://code.claude.com/docs/en/self-hosted-environments-configuration.md#wrapper-scripts), using the session creator's identity decoded from the session JWT. Pair it with an ephemeral per-session container, which requires `--capacity 1`, so no credential outlives the session that minted it; see the [hardening section](#harden-your-deployment).
+
+> [!NOTE]
+>
+> Behind a self-hosted Agent Proxy, decoding the session JWT needs a runner that [registers directly](https://code.claude.com/docs/en/self-hosted-agent-proxy-deploy.md#register-a-runner-directly-with-anthropic).
 
 If you must configure push credentials at the image level, for example for a read-only deploy key, scope them as tightly as your git host allows:
 
@@ -311,6 +326,10 @@ If your runner image includes the GitHub CLI for sessions to use, have your [wra
 
 With Anthropic-managed git, leave the GitHub CLI out of the image to use the built-in `gh` instead.
 
+> [!NOTE]
+>
+> Behind a self-hosted Agent Proxy, a `GH_TOKEN` in the session doesn't give `gh` access to github.com. See [GitHub tokens and saved credentials behind the Agent Proxy](https://code.claude.com/docs/en/self-hosted-agent-proxy-deploy.md#github-tokens-and-saved-credentials-behind-the-agent-proxy).
+
 #### Trust a private certificate authority with Anthropic-managed git
 
 This section applies if you set `GIT_SSL_CAINFO` or `GIT_SSL_NO_VERIFY` in the environment of a runner whose sessions use Anthropic-managed git. The handling it describes requires the runner to run Claude Code v2.1.283 or later.
@@ -335,6 +354,10 @@ For git connections that carry a session's token to Anthropic-managed git, the r
 The per-session certificate file needs a system CA bundle at `/etc/ssl/certs/ca-certificates.crt` or `/etc/pki/tls/certs/ca-bundle.crt` on the runner host. It also needs a `GIT_SSL_CAINFO` file that the runner's user can read, that holds PEM `CERTIFICATE` blocks, and that is at most 1 MiB. When the runner can't build the per-session file, it logs a `[runner:warn]` line containing `did not build the certificate file` and the reason. Git then uses your file as it is for Anthropic-managed git. Fix what the line names.
 
 For each session that uses Anthropic-managed git, the runner also logs a `[runner:warn]` line that begins `governed git: GIT_SSL_CAINFO is set` or `governed git: GIT_SSL_NO_VERIFY is set`. The line says what the runner did with that variable for its own git, for git inside the session, and for your lifecycle hooks. It ends with whether you need to change anything.
+
+> [!NOTE]
+>
+> Behind a self-hosted Agent Proxy, the runner also needs to trust the proxy's CAs. See [Trust the CAs of a self-hosted Agent Proxy](https://code.claude.com/docs/en/self-hosted-agent-proxy-setup.md#trust-the-cas-of-a-self-hosted-agent-proxy).
 
 ### Add github.com repositories to Claude Tag channel sessions
 
@@ -423,6 +446,8 @@ docker build \
 ```
 
 The command substitution looks up the current `stable` release number and passes it as the build argument, so running the same command after a new stable release rebuilds the download layer with the newer binary. To pin a specific release for reproducible builds, pass the version number directly as `CLAUDE_CODE_VERSION`. Replace `stable` with `latest` in the lookup URL when you need a release newer than the stable channel, such as one a [newly launched model requires](https://code.claude.com/docs/en/model-config.md).
+
+With a [self-hosted Agent Proxy](https://code.claude.com/docs/en/self-hosted-agent-proxy), build with Claude Code from the `latest` channel. For the [egress check script](https://code.claude.com/docs/en/self-hosted-agent-proxy-setup.md#save-the-egress-check-script), also add the `iputils-ping` package.
 
 ## Size CPU and memory for sessions
 
@@ -742,13 +767,16 @@ To use a clone outside `--base-dir`, pass its real path to [`--repository-folder
 What the reuse path does and doesn't guarantee:
 
 * **Clone depth**: build the clone without `--depth`, with or without `--single-branch`. The runner never passes `--depth` when it fetches into a clone with an `origin` remote, even if you set [`CLAUDE_RUNNER_FETCH_DEPTH`](https://code.claude.com/docs/en/self-hosted-environments-reference#environment-variable-only-settings). With a full clone, each session downloads only the commits the clone lacks. With a shallow clone, a session on a branch that forked before the clone's oldest commit downloads that branch's whole history.
-* **Tracked changes reset, untracked files persist**: at `--capacity 1`, each session starts from a hard reset that wipes the previous session's tracked modifications, but the runner never runs `git clean`, so untracked files from the locked owner's earlier sessions stay in the tree.
+* **Tracked changes reset, untracked files persist**: at `--capacity 1`, each session starts from a hard reset that wipes the previous session's tracked modifications. When the runner keeps the clone, untracked files from the locked owner's earlier sessions stay in the tree.
 * **Per-session directories persist too**: alongside the checkout, the runner creates per-session entries under `<base-dir>/_sessions/` for every session it runs. The session's Claude config directory holds a local copy of the conversation transcript. Next to it sit the session's uploaded files, when the session has any. The session directory sits there too: it holds any per-session worktrees and `checkout` hook checkouts while the session runs, and it keeps whatever else Claude wrote in it.
 
   By default the runner leaves these in place when the session ends, so on a disk that outlives the runner process they accumulate. Every session runs as the runner's own user, so any later session that disk serves can read them. If you keep a persistent `--base-dir`, size the volume for that growth. The same applies to any setup that restarts the runner on the same filesystem, including the [Docker Compose recipe](#docker-compose).
 * **With `--remove-session-state`, per-session directories don't persist**: start the runner with [`--remove-session-state`](https://code.claude.com/docs/en/self-hosted-environments-reference#runner-cli-flags) to have it delete each session's per-session directories as the session ends. The deletion is best-effort: the directories stay when the runner is killed before its cleanup runs. The canonical clone and files a session wrote elsewhere on the host, such as the temporary directory, stay regardless.
 * **With the git proxy, the reset becomes a checkout**: with [`--use-anthropic-git-proxy`](#use-the-anthropic-git-proxy), the runner sanitizes the clone's `.git/` before each session. It keeps the object store and shallow state, and deletes the index. Without the index, each session starts with a full working-tree checkout instead of a near-instant reset. The runner still fetches into the existing clone rather than cloning the repository again. Submodule pre-warms aren't supported under the proxy.
 * **With the git proxy, a `reftable` pre-warm loses its refs**: when the runner sanitizes `.git/` before each session, it keeps `.git/refs/` and removes the `.git/reftable/` directory. A clone pre-warmed in git's `reftable` ref format loses its refs that way, so pre-warm the clone in git's `files` ref format instead.
+* **Behind a self-hosted Agent Proxy, a runner that takes another session clones again**: this applies without `--use-anthropic-git-proxy`, at `--capacity 1` with `--drain-grace-sec` above its default of `0`. When the next session starts, the runner deletes an HTTPS clone in `--base-dir`, including untracked files and a clone that you supplied. It then clones again through the [self-hosted Agent Proxy](https://code.claude.com/docs/en/self-hosted-agent-proxy).
+  * Have sessions push their work before they end.
+  * To keep your clone, move it outside `--base-dir` and pass its path to the runner's [`--repository-folder` flag](https://code.claude.com/docs/en/self-hosted-environments-reference#runner-cli-flags).
 * **Long clones need no workaround**: the runner bounds each git operation with a 120-second no-progress watchdog and a 30-minute hard cap, not a flat timeout, so a slow cold clone that keeps reporting progress completes.
 
 ### Confirm that the runner uses your clone
@@ -931,6 +959,8 @@ To keep committed work, set [`--push-outcome-on-release`](https://code.claude.co
 > [!WARNING]
 >
 > Before you set the flag, restrict who can push to `claude/*` refs on the source remote. On resume, the runner fetches the previously pushed branch without verifying who pushed it.
+>
+> Behind a self-hosted Agent Proxy, see [Git and GitHub limits behind a self-hosted Agent Proxy](https://code.claude.com/docs/en/self-hosted-agent-proxy-deploy.md#git-and-github-limits-behind-a-self-hosted-agent-proxy) first.
 
 Even with the flag set, save this work another way:
 

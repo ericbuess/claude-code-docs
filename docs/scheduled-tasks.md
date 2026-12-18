@@ -216,11 +216,11 @@ For example, `7,37 * * * *` schedules a task for `:07` and `:37`, which are 30 m
 
 A one-shot task scheduled for `:00` or `:30` runs up to 90 seconds early. Claude Code doesn't shift a one-shot task scheduled for any other minute, so when the timing matters, schedule it off the hour and half hour: `3 9 * * *` instead of `0 9 * * *`.
 
-### Recurring task expiry
+### When a recurring task expires
 
-Recurring tasks automatically expire 30 days after creation. The task fires one final time, then deletes itself. This bounds how long a forgotten loop can run. Before v2.1.330, the limit was 7 days, and recurring tasks created with `CronCreate` on those versions keep it.
+A recurring task expires 30 days after you create it. If your session is still running, the task runs one last time, then deletes itself. To keep the task going, [cancel](#manage-scheduled-tasks) and recreate it before it expires, or use [cloud scheduled tasks](https://code.claude.com/docs/en/routines.md) or [Desktop scheduled tasks](https://code.claude.com/docs/en/desktop-scheduled-tasks.md) instead.
 
-If you need a recurring task to last longer, cancel and recreate it before it expires, or use [cloud scheduled tasks](https://code.claude.com/docs/en/routines.md) or [Desktop scheduled tasks](https://code.claude.com/docs/en/desktop-scheduled-tasks.md) for durable scheduling.
+Before v2.1.330, recurring tasks expired after 7 days. Fixed-interval loops and other recurring tasks created on those versions keep that limit.
 
 ## Cron expression reference
 

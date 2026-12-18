@@ -22,6 +22,10 @@ A [self-hosted environment](https://code.claude.com/docs/en/self-hosted-environm
 
 Every session in a self-hosted environment receives a signed JSON Web Token (JWT) in the `CLAUDE_CODE_SESSION_ACCESS_TOKEN` environment variable. A session presents the token like any bearer credential; for example, a script Claude runs can call your service with `curl -H "Authorization: Bearer $CLAUDE_CODE_SESSION_ACCESS_TOKEN"`. Anthropic signs the token and publishes the verification keys at a public JWKS endpoint. Your services fetch those keys, verify the signature, and read the claims to decide what access to grant.
 
+> [!NOTE]
+>
+> By default, a session behind a [self-hosted Agent Proxy](https://code.claude.com/docs/en/self-hosted-agent-proxy) gets a token that works only through the proxy, so your services can't verify it. To verify session tokens, [register the runner directly](https://code.claude.com/docs/en/self-hosted-agent-proxy-deploy.md#register-a-runner-directly-with-anthropic).
+
 ## The session token
 
 Before you write verification code, know what the token establishes and the shape your JWT library will see.
