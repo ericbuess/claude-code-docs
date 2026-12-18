@@ -30,7 +30,7 @@ Claude Code uses a tiered permission system to balance power and safety. The tab
 
 A permission prompt shows what Claude is about to do, followed by your options. This example is the prompt for a Bash command, from a session in Manual mode:
 
-![A Claude Code permission prompt titled Bash command. It shows the description 'Run the test suite' and the command npm test, then asks 'Do you want to proceed?' with four options: Yes; Yes, and don't ask again for: npm test \*; Yes, and switch to auto mode; and No. The footer shows the keys to amend and cancel.](https://mintcdn.com/claude-code/oPEcZp0Gyh2Ue0nL/images/permission-prompt-bash-light.png?fit=max\&auto=format\&n=oPEcZp0Gyh2Ue0nL\&q=85\&s=3dc1954415fa4dc29f00729cf5b2b29c)
+![A Claude Code permission prompt titled Bash command. It shows the description 'Run the test suite' and the command npm test, then asks 'Do you want to proceed?' with four options: Yes; Yes, and don't ask again for: npm test \*; Yes, and switch to auto mode; and No. The footer shows the keys to amend and cancel.](https://mintcdn.com/claude-code/h0dn5eMdlA7RD-he/images/permission-prompt-bash-light.png?fit=max\&auto=format\&n=h0dn5eMdlA7RD-he\&q=85\&s=46e1c20ab454411e4e0577bf3102fa90)
 
 The third option, **Yes, and switch to auto mode**, [doesn't appear on every prompt](https://code.claude.com/docs/en/permission-modes.md#switch-permission-modes).
 
@@ -829,7 +829,7 @@ In [auto mode](https://code.claude.com/docs/en/permission-modes.md#eliminate-pro
 
 ## Managed settings
 
-For organizations that need centralized control, administrators deploy managed settings that user and project settings can't override, apart from a few [security-sensitive keys](https://code.claude.com/docs/en/settings.md#exceptions-to-managed-settings-precedence). [Deploy managed settings](https://code.claude.com/docs/en/managed-settings.md) covers the delivery mechanisms, precedence within the managed tier, and the [keys that only managed settings can set](https://code.claude.com/docs/en/managed-settings.md#managed-only-settings).
+For organizations that need centralized control, administrators deploy managed settings, which rank above user and project settings. A developer can still [change or add to some values](https://code.claude.com/docs/en/managed-settings.md#what-a-developer-can-change). Server-managed settings are a client-side control: [Security considerations](https://code.claude.com/docs/en/server-managed-settings.md#security-considerations) lists cases where a session doesn't apply them. [Deploy managed settings](https://code.claude.com/docs/en/managed-settings.md) covers the delivery mechanisms, precedence within the managed tier, and the [keys that only managed settings can set](https://code.claude.com/docs/en/managed-settings.md#managed-only-settings).
 
 One of those keys, [`allowManagedPermissionRulesOnly`](https://code.claude.com/docs/en/settings-reference#allowmanagedpermissionrulesonly), makes managed settings the only settings source of permission rules. Its entry lists every source Claude Code then ignores.
 
