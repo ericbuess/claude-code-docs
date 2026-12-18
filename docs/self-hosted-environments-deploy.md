@@ -654,8 +654,6 @@ On `SIGTERM`, the runner stops accepting new sessions. It then begins a graceful
 2. It terminates each session's process tree, including any command Claude was still running, but not [a process still running after its shell command exited](#processes-a-stopped-session-leaves).
 3. It runs the [`post-session` lifecycle hook](https://code.claude.com/docs/en/self-hosted-environments-configuration#post-session).
 
-The runner keeps polling Anthropic throughout the drain. That keeps its sessions assigned to it, so another runner doesn't pick one up while your `post-session` hook is still saving uncommitted work.
-
 The logged time is the sum of these values:
 
 * `--drain-wait-sec` for step 1, 0 seconds by default
@@ -664,20 +662,21 @@ The logged time is the sum of these values:
 * A fixed 15 seconds of headroom
 * 30 more seconds when [`--push-outcome-on-release`](https://code.claude.com/docs/en/self-hosted-environments-reference#runner-cli-flags) is set
 
-At default settings that comes to 0 + 5 + 60 + 15 = 80 seconds. A higher `--capacity` doesn't add to it, because the runner drains all of its sessions at the same time.
-
 Allow more time if you set either of these flags:
 
 * **With [`--retire-at`](https://code.claude.com/docs/en/self-hosted-environments-reference#runner-cli-flags)**: leave enough time between the retire time and the time the host stops for typical turns to finish, plus the wait for background tasks that [Runner lifecycle](https://code.claude.com/docs/en/self-hosted-environments#runner-lifecycle) describes, plus the logged time. Compute the retire time at each launch, for example `date +%s` plus the runner's intended lifetime.
-* **With [`--defer-shutdown-max-min`](#defer-the-drain-past-the-first-signal)**: the stop timeout must also cover the minutes you configure and a further wait before the drain starts, 75 seconds at default settings. [Defer the drain past the first signal](#defer-the-drain-past-the-first-signal) explains both. The runner logs this longer time at startup too.
+* **With [`--defer-shutdown-max-min`](#defer-the-drain-past-the-first-signal)**: the stop timeout must also cover the time before the drain starts. See [Size the stop timeout](#size-the-stop-timeout).
 
 ### Let running turns finish before a restart
 
-To let running turns finish before a rolling restart, set `--drain-wait-sec`, and raise your stop timeout to at least that wait plus 80 seconds. With the default wait of `0`, a restart cuts off any turn that's still running, and the session resumes on another runner without its [unpushed work](#resumed-sessions-lose-unpushed-work).
+To let running turns finish before a rolling restart, set `--drain-wait-sec` and raise your stop timeout. With the default wait of `0`, a restart cuts off any turn that's still running, and the session resumes on another runner without its [unpushed work](#resumed-sessions-lose-unpushed-work).
 
-* **`--drain-wait-sec`**: about as long as the turns and background tasks you want to let finish. It's a maximum: the wait ends early if they finish first.
-* **Your stop timeout**: `terminationGracePeriodSeconds` in Kubernetes, `stop_grace_period` in Docker Compose. For example, with `--drain-wait-sec 120`, replace the `90` in the [Kubernetes](#kubernetes) or [Docker Compose](#docker-compose) recipe with `200`.
-* **If you changed other shutdown settings**: the 80 seconds are for default settings. Start one runner with your flags, and use at least the number in its startup line `This runner needs up to`, which includes the wait. With [`--defer-shutdown-max-min`](#defer-the-drain-past-the-first-signal) set, use the larger number in the next startup line, after `Size the stop timeout to at least`. [Shutdown timing](#shutdown-timing) lists what adds to these numbers.
+Choose the wait first, because the stop timeout has to cover it:
+
+* **`--drain-wait-sec`**: about as long as the turns and background tasks you want to let finish. The wait ends early if they finish first.
+* **Your stop timeout**: at least that wait plus 80 seconds at default settings. For example, with `--drain-wait-sec 120`, replace the `90` in the [Kubernetes](#kubernetes) or [Docker Compose](#docker-compose) recipe with `200`.
+
+If you changed other [shutdown settings](#shutdown-timing), start one runner with your flags. Use at least the number in its startup line `This runner needs up to`, which includes the wait. With `--defer-shutdown-max-min` set, use the [larger number](#size-the-stop-timeout) that the runner prints next.
 
 > [!WARNING]
 >
@@ -699,13 +698,13 @@ In the first two stages that follow the signal, the runner releases sessions, an
 * **When the `n` minutes run out**: the runner releases every session it still holds, idle or not. The runner waits for a mid-turn session's turn to end, and up to 60 seconds more for a turn's background tasks, before releasing that session.
 * **When the post-release grace runs out**: the runner drains whatever sessions it still holds, and the control plane requeues each drained session to another runner right away. The post-release grace starts when the `n` minutes run out and is 75 seconds at defaults. If you set `--drain-wait-sec` above 60 seconds, the post-release grace is `--drain-wait-sec` plus 15 seconds instead.
 
-At any stage, the runner exits 0 as soon as it holds no sessions. A second signal cuts the stages short: the runner drains immediately, as it does on the first signal without `--defer-shutdown-max-min`. Once a drain is under way, the next signal force-exits the runner. That holds whether a second signal or the post-release grace running out started the drain.
+At any stage, the runner exits 0 as soon as no sessions remain on it. To [drain](#shutdown-timing) immediately, send a second signal during the first two stages. Once a drain is under way, the next signal force-exits the runner.
 
 #### Size the stop timeout
 
-Give your host's stop timeout at least the sum of three parts: the `n` minutes you configure, the post-release grace, and the drain that [Shutdown timing](#shutdown-timing) describes. With default settings the post-release grace is 75 seconds and the drain takes up to 80 seconds, so allow `n` minutes plus 155 seconds. The runner prints this sum at startup whenever `--defer-shutdown-max-min` is set.
+With `--defer-shutdown-max-min <n>` set, give your host's stop timeout at least the sum of the `n` minutes, the post-release grace, and the [drain](#shutdown-timing). With default settings the post-release grace is 75 seconds and the drain takes up to 80 seconds, so allow `n` minutes plus 155 seconds. The runner prints this sum at startup, after `Size the stop timeout to at least`.
 
-If the stop timeout runs out before the runner finishes, the sessions it still holds get no `post-session` hook. The runner doesn't deregister, so the control plane can take a few minutes and sometimes longer to requeue those sessions. If you can't give the stop timeout that sum, leave `--defer-shutdown-max-min` unset so the runner drains on the first signal instead.
+If the stop timeout runs out before the runner finishes, the sessions it still holds miss their `post-session` hook. If you can't give the stop timeout that sum, leave `--defer-shutdown-max-min` unset so the runner drains on the first signal instead.
 
 ### What reaches a running post-session hook
 
@@ -790,18 +789,20 @@ Auto mode's checks are moving from Claude Code to the server. To get your self-h
 If you use [on-demand runners](https://code.claude.com/docs/en/self-hosted-environments-configuration.md#on-demand-runners), make these changes in the image and environment variables that your `spawn-runner` hook uses. Don't restart these runners. Wherever these steps say to restart, start a new session on a newly started runner instead.
 
 1. **Check your gateway.** If you use a proxy or gateway, make sure it [passes auto mode's checks through](https://code.claude.com/docs/en/auto-mode-classifier-billing.md#make-the-session-eligible).
-2. **Update Claude Code** to the [latest version](#pin-the-version) (v2.1.345 at minimum), even if server-side checks are already on.
+2. **Update Claude Code** to the [latest version](#pin-the-version) (v2.1.345 at minimum), including on runners with server-side checks on.
 3. **Remove settings that turn the checks off:**
    * `CLAUDE_CODE_AUTO_MODE_SERVER=0`
    * `CLAUDE_CODE_DISABLE_EXPERIMENTAL_BETAS=1`. If your gateway or cloud provider needs this, keep it and set `CLAUDE_CODE_AUTO_MODE_SERVER=1` in the runner's environment, or in managed settings if you set it there.
-4. **Copy connection settings from your repositories to your runners.** For auto mode to work, a repository's Claude Code settings can't control how Claude connects to its model. If yours set any of these and you trust them, set them on the runner too, where they apply to every repository:
+
+     If sessions call the Anthropic API directly or through `HTTPS_PROXY`, remove `CLAUDE_CODE_DISABLE_EXPERIMENTAL_BETAS` once any proxy accepts [beta features](https://code.claude.com/docs/en/llm-gateway-protocol.md#disable-pre-release-capabilities), because `CLAUDE_CODE_AUTO_MODE_SERVER=1` doesn't override it there.
+4. **Copy connection settings from your repositories to your runners.** After the checks move to the server, auto mode can't use connection settings that come only from a repository's [Claude Code settings](https://code.claude.com/docs/en/settings.md#settings-files-and-who-they-affect). If yours set any of these and you trust them, set them on the runner too, where they apply to every repository:
 
    * **Amazon Bedrock or Google Cloud:** [follow this guide](https://code.claude.com/docs/en/self-hosted-environments-configuration.md#send-model-requests-to-bedrock-or-agent-platform).
    * **A proxy or certificates** (such as `HTTPS_PROXY` or `NODE_EXTRA_CA_CERTS`): add them to the runner's environment variables.
 
    Don't set a gateway address (`ANTHROPIC_BASE_URL`) on the runner, because the runner overwrites it.
 5. **Check your [wrapper script](https://code.claude.com/docs/en/self-hosted-environments-configuration.md#wrapper-scripts).** If it passes only certain environment variables to Claude Code, add `CLAUDE_CODE_AUTO_MODE_SERVER` and any you set in step 4.
-6. **Restart the runner when it's idle,** and [confirm that server-side checks are on](#check-auto-mode-server-review). This test won't tell you if you missed step 4.
+6. **Restart the runner when it's idle,** and [confirm that server-side checks are on](#check-auto-mode-server-review). This test won't tell you if you missed step 4. If the runner logs `Claude Code started without`, follow its advice.
 
 **Update your other runners** the same way. Before you restart them, have sessions [push their work](#resumed-sessions-lose-unpushed-work).
 
@@ -839,13 +840,15 @@ To keep an idle session until processes it left on your host finish, such as `no
 
 These steps assume a non-root runner on a host. If your runner runs as `root`, its sessions can touch the file themselves, so run it as a dedicated user first.
 
-**1. Pick a path for the file**
+**1. Create a directory for the file**
 
-Choose a local regular file, such as `/var/lib/claude-hold/hold-idle`, in a directory sessions can't write to, parent directories included, so a session can't write to it. The runner and its sessions share one OS user, so create that directory first, owned by another user such as `root`, with mode `755`.
+Create a local directory, such as `/var/lib/claude-hold`, with mode `755`, owned by a user other than the runner's, such as `root`. The runner and its sessions share one OS user, so check that this user can't write to the directory or its parent directories.
 
 **2. Start the runner**
 
-From your shell, start the runner with `--hold-idle-file`, `--release-idle-session-min`, and [`--max-hold-min`](https://code.claude.com/docs/en/self-hosted-environments-reference#runner-cli-flags), the cap on a hold, counted from when a session goes idle. Without it, the cap is one day. Set it above `--release-idle-session-min`, or nothing is held. Replace `<writable-dir>` as the [quickstart](https://code.claude.com/docs/en/self-hosted-environments-quickstart.md#set-up-manually) describes. This example releases idle sessions after 30 minutes and releases a held session at most 4 hours after it went idle:
+From your shell, start the runner with `--hold-idle-file`, `--release-idle-session-min`, and `--max-hold-min`. Point `--hold-idle-file` at a regular file in that directory. Replace `<writable-dir>` as the [quickstart](https://code.claude.com/docs/en/self-hosted-environments-quickstart.md#set-up-manually) describes.
+
+This example releases idle sessions after 30 minutes and releases a held session at most 4 hours after it went idle:
 
 ```bash theme={null}
 claude self-hosted-runner \
@@ -855,6 +858,8 @@ claude self-hosted-runner \
   --hold-idle-file /var/lib/claude-hold/hold-idle \
   --max-hold-min 240
 ```
+
+Set [`--max-hold-min`](https://code.claude.com/docs/en/self-hosted-environments-reference#runner-cli-flags), the cap on a hold, above `--release-idle-session-min`, or nothing is held.
 
 **3. Touch the file while the processes run**
 
@@ -870,7 +875,9 @@ The check must stop matching when they finish, or every idle session on that run
 
 **4. Confirm the hold**
 
-While the processes run, check that the file's modification time stays under three minutes old. When a session's idle time runs out, look for `idle release held` in the runner's log. If no such line appears, read `leftover-hold=` in the `watchdog config` line the runner logs at startup, which shows the file and cap, or why nothing is held.
+While the processes run, check that the file's modification time stays under three minutes old.
+
+When a session's idle time runs out, look for `idle release held` in the runner's log. If you don't see it, read `leftover-hold=` in the `watchdog config` line that the runner logs at startup, which shows the file and cap, or why nothing is held.
 
 Three minutes after the last `touch`, the hold ends. Within about a minute more, the log shows `idle release no longer held` and the runner releases the session.
 
@@ -1072,9 +1079,9 @@ These also help when you read a failed start:
 
 #### Restart with a wait that grows
 
-How you get a growing wait depends on your supervisor.
+When a runner keeps exiting right after it starts, have your supervisor wait longer before each restart:
 
-* **Kubernetes**: the [Deployment](#kubernetes) on this page needs no change. After a container exits, the kubelet by default waits before it restarts the container, and the wait grows on each restart up to a ceiling. The wait starts over once the container has run for a while without exiting.
+* **Kubernetes**: the kubelet does this by default for the [Deployment](#kubernetes) on this page, and the wait grows on each restart up to a ceiling.
 
   The kubelet applies the same wait after a normal exit when the container ran only briefly. A runner that drains often can therefore show the `CrashLoopBackOff` status too, so read the output before you conclude that the runner can't start. The command below reads the last run's output from one pod of the Deployment:
 
@@ -1083,15 +1090,19 @@ How you get a growing wait depends on your supervisor.
   ```
 
   When the last run was a failed start, the `[runner:fatal]` or `error:` line is among the last lines of the output. To read another pod's last run, name that pod in place of `deploy/claude-runner`.
-* **Docker and Docker Compose**: the [Compose recipe](#docker-compose) on this page needs no change. With `restart: always`, Docker waits longer before each restart of a container that keeps exiting, up to a ceiling. Replace `<container>` with the container's name in the command below, which reads how many times Docker has restarted the container:
+* **Docker and Docker Compose**: with `restart: always`, as in the [Compose recipe](#docker-compose) on this page, Docker waits longer before each restart of a container that keeps exiting, up to a ceiling.
+
+  Replace `<container>` with the container's name in the command below, which reads how many times Docker has restarted the container:
 
   ```bash theme={null}
   docker inspect --format '{{.RestartCount}}' <container>
   ```
 
-  The command prints a number. A number that keeps climbing means Docker keeps restarting the runner.
-* **A systemd unit**: by default systemd waits the same `RestartSec` before every restart and doesn't lengthen it, so a unit with `Restart=always` restarts a runner that can't start at that same interval each time. When the starts come fast enough to reach the unit's start rate limit, five starts in 10 seconds by default, systemd stops restarting the unit. The unit stays stopped until someone starts it again, which systemd allows once the rate limit's interval has passed or after `systemctl reset-failed`. Because `RestartSec` applies to every restart, a longer value also delays the restart after a normal exit. Choose a value that balances the two, and alert on the unit's restart count.
-* **A shell loop or your own supervisor**: apply the same rule yourself. Start with a wait of five seconds. After each run that ended within a minute, double the wait for the next restart, up to five minutes. After a run that lasted a minute or more, go back to five seconds.
+  A number that keeps climbing means Docker keeps restarting the runner.
+* **A systemd unit**: with `Restart=always`, systemd by default waits the same `RestartSec` before every restart, whether after a failed start or a normal exit. Choose a value that suits both, and alert on the unit's restart count.
+
+  If the unit reaches its start rate limit, five starts in 10 seconds by default, systemd stops restarting it. Start it again once the rate limit's interval has passed or after you run `systemctl reset-failed`.
+* **A shell loop or your own supervisor**: start with a wait of five seconds. After each run that ended within a minute, double the wait for the next restart, up to five minutes. After a run that lasted a minute or more, go back to five seconds.
 
 #### Check why the runner keeps exiting
 
