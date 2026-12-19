@@ -125,7 +125,7 @@ These features work in the local CLI but depend on a server-side capability that
     </tr>
 
     <tr>
-      <td>[Advisor](https://code.claude.com/docs/en/advisor.md)</td>
+      <td>[Advisor](https://code.claude.com/docs/en/advisor.md) (deprecated): turns off starting in January 2027</td>
       <td>✓</td>
       <td>✓</td>
       <td>✗</td>

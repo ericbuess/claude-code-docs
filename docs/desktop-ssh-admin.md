@@ -280,7 +280,7 @@ Claude Code and the [helper program](#what-claude-desktop-puts-on-a-remote-machi
 | Area | On a Windows remote machine |
 | - | - |
 | Sandbox | Claude Code runs on native Windows, where it runs commands [unsandboxed](https://code.claude.com/docs/en/sandboxing.md) |
-| Tasks while Desktop is disconnected | A task keeps running only if the SSH server lets a program outlive the connection that started it |
+| Tasks while Desktop is disconnected | A task keeps running with Microsoft's OpenSSH Server 9.5, and with any other SSH server that lets a program outlive the connection that started it |
 | Leftover processes to check for | After a session ends, check the machine for programs that Claude Code started, because they can keep running. The helper in `~/.claude/remote/` doesn't stop on its own. |
 
 ## Refuse SSH sessions that don't load server-managed settings

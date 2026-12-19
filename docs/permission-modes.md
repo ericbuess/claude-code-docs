@@ -26,7 +26,7 @@ Each mode makes a different tradeoff between convenience and oversight. The tabl
 | :- | :- | :- |
 | `default` | File reads inside your working directories and actions such as [starting a subagent](https://code.claude.com/docs/en/tools-reference.md#agent-tool-behavior) | Sensitive work, unfamiliar code |
 | [`acceptEdits`](#auto-approve-file-edits-with-acceptedits-mode) | Reads, file edits, and common filesystem commands (`mkdir`, `touch`, `mv`, `cp`, etc.) | Iterating on code you're reviewing |
-| [`plan`](#analyze-before-you-edit-with-plan-mode) | Reads, plus classifier-approved commands when [auto mode](#eliminate-prompts-with-auto-mode) is available | Exploring a codebase before changing it |
+| [`plan`](#analyze-before-you-edit-with-plan-mode) | Reads, plus commands that the [auto mode](#eliminate-prompts-with-auto-mode) classifier reviews and approves | Exploring a codebase before changing it |
 | [`auto`](#eliminate-prompts-with-auto-mode) | Everything, with background safety checks | Long tasks, reducing prompt fatigue |
 | [`dontAsk`](#allow-only-pre-approved-tools-with-dontask-mode) | File reads inside your working directories and pre-approved tools; anything that would prompt is denied, though a [mod](https://code.claude.com/docs/en/plugins/mods/overview.md) you installed can still approve some of those calls | Locked-down CI and scripts |
 | [`bypassPermissions`](#skip-all-checks-with-bypasspermissions-mode) | Everything, with a few exceptions | Isolated containers and VMs only |
@@ -315,7 +315,7 @@ Plan mode tells Claude to research and propose changes before starting the work.
 What happens to a shell command during planning depends on the session, and the first of these cases that matches applies:
 
 * **Interactive terminal sessions with bypass permissions available**: planning commands can run with neither the classifier nor a prompt. [Skip all checks with bypassPermissions mode](#skip-all-checks-with-bypasspermissions-mode) covers what still prompts there.
-* **[Auto mode](https://code.claude.com/docs/en/auto-mode-config.md) available and the `useAutoModeDuringPlan` setting on**, which it is by default: the classifier reviews shell commands other than some [critical-path removals](#critical-paths) instead of prompting you.
+* **[Auto mode](https://code.claude.com/docs/en/auto-mode-config.md) available and the `useAutoModeDuringPlan` setting on**, which it is by default: the classifier reviews shell commands other than some [critical-path removals](#critical-paths) instead of asking you to approve them. From February 16, 2027, [permission prompts can replace this review](#permission-prompts-in-plan-mode).
 * **Auto mode not available, or `useAutoModeDuringPlan` off**: commands outside the [built-in read-only set](https://code.claude.com/docs/en/permissions.md#read-only-commands) prompt for approval, including when the sandbox's [auto-allow mode](https://code.claude.com/docs/en/sandbox-setup.md#sandbox-modes) is enabled.
 
 To start a session in plan mode, pass the `--permission-mode plan` flag:
@@ -325,6 +325,23 @@ claude --permission-mode plan
 ```
 
 Unless [`/plan` opens a sidebar](#plan-in-a-sidebar) in your session, you can also enter plan mode by pressing `Shift+Tab` or prefixing a single prompt with `/plan`. With no approval prompt open, press `Shift+Tab` again to leave plan mode. At the approval prompt, press `Esc` first, since pressing `Shift+Tab` there approves the plan.
+
+### Permission prompts in plan mode from February 16, 2027
+
+From February 16, 2027, in Claude Code v2.1.348 or later, permission prompts can replace the [auto mode](#eliminate-prompts-with-auto-mode) classifier's review when you plan in these sessions:
+
+* Sessions on a [cloud provider](https://code.claude.com/docs/en/third-party-integrations.md), such as Amazon Bedrock, or a [Claude apps gateway](https://code.claude.com/docs/en/claude-apps-gateway)
+* Sessions where you turn off [feature-flag fetching](https://code.claude.com/docs/en/env-vars.md#features-that-need-feature-flag-fetching) with an environment variable set outside the repository's settings files
+* VS Code extension sessions with VS Code's telemetry setting off
+
+You're then asked to approve shell commands that the classifier would have reviewed. Commands in the [built-in read-only set](https://code.claude.com/docs/en/permissions.md#read-only-commands), and commands that an [allow rule](https://code.claude.com/docs/en/permissions.md#manage-permissions) approves, can run without a permission prompt. If you enter plan mode from [`dontAsk` mode](#allow-only-pre-approved-tools-with-dontask-mode), Claude Code denies the commands that need approval.
+
+Unless you enter plan mode from `dontAsk` mode, the February 16 change doesn't apply in these cases:
+
+* You enter plan mode directly from auto mode
+* Nothing can answer a permission prompt in your `-p` or Agent SDK run
+* The session is a [Desktop scheduled task](https://code.claude.com/docs/en/desktop-scheduled-tasks.md) that nobody has joined
+* The session is a [cloud scheduled task](https://code.claude.com/docs/en/routines.md)
 
 ### Review and approve a plan
 
@@ -802,7 +819,7 @@ A small set of paths holds repository state and Claude's own configuration, so e
 | Mode | Protected-path writes |
 | :- | :- |
 | `default`, `acceptEdits` | Prompted |
-| `plan` | Can be allowed in interactive terminal sessions with [bypass permissions](#skip-all-checks-with-bypasspermissions-mode) available. Otherwise, routed to the classifier when [auto mode](#eliminate-prompts-with-auto-mode) is available during planning, and prompted when it isn't |
+| `plan` | Can be allowed in interactive terminal sessions with [bypass permissions](#skip-all-checks-with-bypasspermissions-mode) available. Otherwise, routed to the classifier when [it reviews commands during planning](#analyze-before-you-edit-with-plan-mode), and prompted when it doesn't |
 | `auto` | Routed to the classifier, which decides |
 | `dontAsk` | Denied |
 | `bypassPermissions` | Allowed |
