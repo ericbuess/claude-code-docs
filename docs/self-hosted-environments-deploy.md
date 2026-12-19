@@ -150,7 +150,7 @@ Git version floors on the runner host: [`--configure-git`](#let-the-runner-confi
 
 > [!NOTE]
 >
-> Behind a self-hosted Agent Proxy, see the git version in [Runner requirements behind the Agent Proxy](https://code.claude.com/docs/en/self-hosted-agent-proxy-setup.md#runner-requirements-behind-the-agent-proxy). Without Anthropic-managed git, the runner's HTTPS clone goes through the Agent Proxy without the machine's own git sign-in. Save that credential in a [Claude Tag bundle](https://code.claude.com/docs/en/self-hosted-agent-proxy-setup.md#hosts-that-sessions-reach-through-the-agent-proxy) instead. For pushes from the runner or its lifecycle hooks, see [Git and GitHub limits behind a self-hosted Agent Proxy](https://code.claude.com/docs/en/self-hosted-agent-proxy-deploy.md#git-and-github-limits-behind-a-self-hosted-agent-proxy).
+> Behind a self-hosted Agent Proxy, see the git version in [Runner requirements behind the Agent Proxy](https://code.claude.com/docs/en/self-hosted-agent-proxy-setup.md#runner-requirements-behind-the-agent-proxy). Unless the runner uses Anthropic-managed git or a [`checkout` hook](https://code.claude.com/docs/en/self-hosted-environments-configuration#checkout), its HTTPS clone goes through the Agent Proxy without the machine's own git sign-in. Save that credential in a [Claude Tag bundle](https://code.claude.com/docs/en/self-hosted-agent-proxy-setup.md#hosts-that-sessions-reach-through-the-agent-proxy) instead. For the runner's pushes and its lifecycle hooks' clones and pushes, see [Runner traffic that skips the Agent Proxy](https://code.claude.com/docs/en/self-hosted-agent-proxy-deploy.md#runner-traffic-that-skips-the-agent-proxy).
 
 ### Let the runner configure git
 
@@ -812,7 +812,7 @@ Choose which version your sessions run and when it changes:
 
 ### Update runners for auto mode
 
-Auto mode's checks are moving from Claude Code to the server. To get your self-hosted runners ready, first try these steps on one runner in its own [test environment](https://code.claude.com/docs/en/self-hosted-environments-quickstart.md#set-up-an-environment-and-runner).
+Auto mode's checks are moving from Claude Code to the server. Update runners before [February 16, 2027](https://code.claude.com/docs/en/auto-mode-classifier-billing.md#when-the-fallback-ends). First try these steps on one runner in its own [test environment](https://code.claude.com/docs/en/self-hosted-environments-quickstart.md#set-up-an-environment-and-runner).
 
 If you use [on-demand runners](https://code.claude.com/docs/en/self-hosted-environments-configuration.md#on-demand-runners), make these changes in the image and environment variables that your `spawn-runner` hook uses. Don't restart these runners. Wherever these steps say to restart, start a new session on a newly started runner instead.
 
@@ -834,7 +834,7 @@ If you use [on-demand runners](https://code.claude.com/docs/en/self-hosted-envir
 
 **Update your other runners** the same way. Before you restart them, have sessions [push their work](#resumed-sessions-lose-unpushed-work).
 
-**If sessions break,** have them push their work, undo these changes, and restart the runner when it's idle. This is only a temporary fix.
+**If sessions break,** have them push their work, undo these changes, and restart the runner when it's idle. This works only until February 16.
 
 ## Scale the fleet
 

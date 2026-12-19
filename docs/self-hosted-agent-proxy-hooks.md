@@ -62,7 +62,7 @@ Follow these rules when you write a request hook:
 * **Fail closed**: an exit 0 passes the request even if a program the hook started was killed. Put `|| exit 1` on every read and command, and avoid pipelines, because in `sh` a pipeline's status is its last command's alone. With `grep`, treat only exit 1 as no match.
 * **Parse as the proxy forwards**: read the input as bytes, split lines at CRLF only, and split the request line at the ASCII space only. In Go, parse the query with `url.ParseQuery`, and block the request if it returns an error. If a rule checks bodies, read the body even without a `Content-Length` header, because a chunked body comes without it.
   * **Read once**: after the request line, read the headers and body you check with one command, because a later read of standard input can miss them.
-* **`#` in a query**: read the whole query, including anything after a `#`, or block the request. Some URL parsers cut the query there.
+* **Queries that servers read differently**: if a rule checks the query, block a query with a raw `#` or `;`, a byte above `0x7F`, or a broken percent escape before you parse it. If a rule checks a parameter, also block a query that repeats that parameter.
 
 ### Methods, hosts, and paths a hook matches
 
@@ -163,7 +163,7 @@ Redaction of query values is best effort. For example, it applies to the paramet
 
 ### Names to check before you redact or strip a value
 
-Each redact or strip setting takes a comma-separated list of names, such as `Cookie,X-Api-Key` or `api_key`. Only the strip setting takes a prefix ending in `*`, so list each name in full in a redact setting. A header name matches in any letter case. For a query parameter, list each letter case that your tools send, such as `api_key` and `API_KEY`.
+Each redact or strip setting takes a comma-separated list of names, such as `Cookie,X-Api-Key` or `api_key`. Only the strip setting takes a prefix ending in `*`, so list each name in full in a redact setting. Header and query parameter names match in any letter case. For a query parameter, list each spelling that your tools send, such as `api_key` and `api-key`.
 
 Some names stop the proxy from starting or break your tools, so check each name before you list it:
 

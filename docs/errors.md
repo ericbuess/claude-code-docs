@@ -55,7 +55,7 @@ The following table lists error messages and the section or step for each.
 | `Auto mode can't check this action because the conversation is too long for its safety check` | [Server errors](#the-server-returned-no-safety-verdict) |
 | `Something on the network between this self-hosted runner and Anthropic may be blocking auto mode's safety check` | [Make the session eligible](https://code.claude.com/docs/en/auto-mode-classifier-billing.md#make-the-session-eligible) |
 | `Auto mode fell back to billed classifier requests` | [What else `denyInsteadOfPrompting` stops](https://code.claude.com/docs/en/settings-reference#what-else-denyinsteadofprompting-stops) |
-| `Auto mode's built-in safety check ends by <date>` | [Server-side classifier review](https://code.claude.com/docs/en/permission-modes.md#server-side-classifier-review) |
+| `Auto mode's built-in safety check ends by <date>` / `Starting <date>, auto mode will require server-side safety checks`, from v2.1.348 | [Server-side classifier review](https://code.claude.com/docs/en/permission-modes.md#server-side-classifier-review) |
 | `<tool> was not reviewed and did not run: the conversation is too long for auto mode's classifier` | [Server errors](#was-not-reviewed-and-did-not-run) |
 | `Auto mode is unavailable — the server returned no safety verdict for the last 10 responses` | [Server errors](#the-server-returned-no-safety-verdict) |
 | `Agent terminated early due to an API error` | [Server errors](#agent-terminated-early-due-to-an-api-error) |
@@ -262,6 +262,7 @@ The following table lists error messages and the section or step for each.
 | `Couldn't confirm model ... with the API` | [Request errors](#couldnt-confirm-model-with-the-api) |
 | `API error: ... · model not changed` | [Request errors](#api-error-model-not-changed) |
 | `Claude Opus is not available with the Claude Pro plan` | [Request errors](#claude-opus-is-not-available-with-the-claude-pro-plan) |
+| `Auto mode needs a newer version of Claude Code` | [Request errors](#auto-mode-needs-a-newer-version-of-claude-code) |
 | `Claude Code ... does not support this model; version ... or newer is required` | [Request errors](#claude-code-does-not-support-this-model) |
 | `Claude Code ... or later is required for your organization` | [Request errors](#claude-code-does-not-support-this-model) |
 | `Claude Code ... is older than the minimum version required by your organization's policy` | [Request errors](#claude-code-does-not-support-this-model) |
@@ -3077,6 +3078,21 @@ In a session the Claude Desktop app runs, the message says to `sign out and sign
 * Run `/model` and select a model your plan includes
 * If you upgraded your plan recently and still see this, run `/logout` then `/login`. The stored token reflects your plan at the time you signed in, so upgrading on claude.ai does not take effect in an existing session until you re-authenticate.
 * See [claude.com/pricing](https://claude.com/pricing) for which models each plan includes
+
+### Auto mode needs a newer version of Claude Code
+
+The API refused this [auto mode](https://code.claude.com/docs/en/permission-modes.md#eliminate-prompts-with-auto-mode) request because your Claude Code version is below the minimum it accepts, or because the request is missing auto mode's server-side check. For the date and version, see [When Claude Code's own classifier requests end](https://code.claude.com/docs/en/auto-mode-classifier-billing.md#when-the-fallback-ends).
+
+The message starts with these words:
+
+```text theme={null}
+API Error: 400 Auto mode needs a newer version of Claude Code
+```
+
+**What to do:**
+
+* Update Claude Code with the [steps for your install](#claude-code-does-not-support-this-model), then restart it or rerun your `claude -p` command
+* On v2.1.345 or later, your gateway may be removing auto mode's server-side check: follow [Debug auto mode checks](https://code.claude.com/docs/en/llm-gateway-protocol.md#debug-auto-mode-checks)
 
 ### Claude Code does not support this model
 

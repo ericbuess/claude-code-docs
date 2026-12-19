@@ -80,7 +80,7 @@ This table lists messages that `/ship` or `/steward` prints without starting, by
 | `GitHub CLI (gh) isn't installed` or `GitHub CLI (gh) isn't signed in` | Install it, run `gh auth login` in your shell, then run the command again |
 | `Claude Code can't find GitHub CLI (gh)`, on [native Windows](https://code.claude.com/docs/en/setup.md#install-on-native-windows) | Install the GitHub CLI if you haven't. Quit Claude Code and the terminal, editor, or app that it runs in. Run `gh auth login` in a new terminal, then start Claude Code and run the command again |
 | `gh couldn't tell me about a pull request here` | The words in parentheses say what failed. To see `gh`'s own error, run `gh pr view` in your shell. One cause is that none of your checkout's remotes is on a GitHub host that `gh` is signed in to. For GitHub Enterprise, run `gh auth login --hostname HOST` in your shell |
-| `I can't watch the branch with git alone` or `I can't watch this branch:` | None of your checkout's remotes is on a GitHub host that `gh` is signed in to. For GitHub Enterprise, run `gh auth login --hostname HOST` in your shell, then run the command again. On another host, the words after the colon say what to fix, such as pushing the branch first. See [Open a pull request yourself](https://code.claude.com/docs/en/ship-command.md#open-a-pull-request-yourself) or [a self-hosted server's web API](#claude-code-can’t-use-a-self-hosted-server’s-web-api) |
+| `I can't watch the branch with git alone` or `I can't watch this branch:` | None of your checkout's remotes is on a GitHub host that `gh` is signed in to. For GitHub Enterprise, run `gh auth login --hostname HOST` in your shell, then run the command again. On another host, the message or the lines above it say what to fix, such as pushing the branch first. See [Open a pull request yourself](https://code.claude.com/docs/en/ship-command.md#open-a-pull-request-yourself) or [a self-hosted server's web API](#claude-code-can’t-use-a-self-hosted-server’s-web-api) |
 
 ## /ship committed or pushed nothing
 
@@ -137,7 +137,7 @@ From a fork, push the branch and open the pull request yourself, then run `/ship
 
 ## /ship on GitLab, Bitbucket, or Azure DevOps
 
-On [GitLab, Bitbucket, or Azure DevOps](https://code.claude.com/docs/en/ship-command.md#set-up-%2Fship-and-%2Fsteward), if you see a message about git's sign-in, such as `git gave Claude Code no sign-in for`, follow any steps that it lists.
+On [GitLab, Bitbucket, or Azure DevOps](https://code.claude.com/docs/en/ship-command.md#set-up-%2Fship-and-%2Fsteward), if you see a message about signing in, follow any steps that it lists. The message can start `Sign in to GitLab so` or `git gave Claude Code no sign-in for`.
 
 If a message mentions `gh` or GitHub, run `git remote -v` in your shell. If the output lists a remote on github.com, `/ship` and `/steward` treat the checkout as a GitHub one. If you don't need that remote, remove it, as in `git remote remove upstream`.
 
@@ -152,15 +152,16 @@ These signs can mean that Claude Code can't use your GitLab or Bitbucket server'
 
 ### /ship didn't commit or push by itself
 
-If a message starts `/ship didn't commit or push by itself`, the words after that give the cause. In VS Code and the Desktop app, the message starts `/ship didn't commit or push anything`. When you next type `/ship` or `/steward`, include any base branch that you named, as in `/ship origin/develop`.
+If a message starts `/ship didn't commit or push by itself` or `Nothing pushed:`, the words after that give the cause. In VS Code and the Desktop app, the message starts `/ship didn't commit or push anything`. When you next type `/ship` or `/steward`, include any base branch that you named, as in `/ship origin/develop`.
 
 | Message | What it means | What to do |
 | :- | :- | :- |
 | `A permission rule or a hook in this session applies` | A [permission rule](https://code.claude.com/docs/en/permissions.md#manage-permissions) asks about a command such as `git push`, or a [hook](https://code.claude.com/docs/en/hooks.md) on shell commands comes from a source such as managed settings, an agent, or a skill | If Claude offers to push after the review, accept, open the merge request or pull request, and type `/steward`. Otherwise, [push your branch yourself](https://code.claude.com/docs/en/ship-command.md#open-a-pull-request-yourself). Some hooks also [block a watch](#a-tool-rule-or-hook-blocks-a-watch) |
 | `Claude Code's network settings, your organization's policy` | A setting or a policy stops the web API call, for example [the host in `sandbox.network.deniedDomains`](https://code.claude.com/docs/en/ship-command#where-your-gitlab-bitbucket-or-azure-devops-token-goes), or a [managed domain allowlist](https://code.claude.com/docs/en/settings-reference.md#sandbox-network-allowmanageddomainsonly) without `api.bitbucket.org` | For a network setting, change it if whoever set it agrees. Otherwise, [push your branch yourself](https://code.claude.com/docs/en/ship-command.md#open-a-pull-request-yourself) |
-| `Claude Code's sandbox would stop the watch` | For example, the [sandbox](https://code.claude.com/docs/en/sandboxing.md) is on and the session isn't in auto mode | If you aren't in auto mode, [switch to auto mode](https://code.claude.com/docs/en/permission-modes.md#switch-permission-modes), then run `/ship` again. Otherwise, [push your branch yourself](https://code.claude.com/docs/en/ship-command.md#open-a-pull-request-yourself) and follow its checks and comments on your host |
+| `Nothing pushed: the sandbox is on` or `Claude Code's sandbox is on, and` | The [sandbox](https://code.claude.com/docs/en/sandboxing.md) blocks your code host or the watch | Take the step that the message gives, or [push your branch yourself](https://code.claude.com/docs/en/ship-command.md#open-a-pull-request-yourself) |
+| `Claude Code's sandbox would stop the watch`, before v2.1.352 | For example, the [sandbox](https://code.claude.com/docs/en/sandboxing.md) is on and the session isn't in auto mode | If you aren't in auto mode, [switch to auto mode](https://code.claude.com/docs/en/permission-modes.md#switch-permission-modes), then run `/ship` again. Otherwise, [push your branch yourself](https://code.claude.com/docs/en/ship-command.md#open-a-pull-request-yourself) and follow its checks and comments on your host |
 | `may land merge request` or `may land pull request` | Your merge request or pull request is already open, and the host may merge it by itself, as with auto-merge on | To keep it from merging without your newer work, turn off auto-merge on GitLab or cancel auto-complete on Azure DevOps. On bitbucket.org, remove the pull request from the merge queue. Then commit that work and run `git push <remote> <branch>` in your shell |
-| `didn't answer, or it has no branches yet` | For example, the host redirects your remote's address | Run `git ls-remote <remote>` in your shell. If it prints `warning: redirecting to` and an address, run `git remote set-url <remote>` with that address, then run `/ship` again. Otherwise, [push the branch yourself](https://code.claude.com/docs/en/ship-command.md#open-a-pull-request-yourself) |
+| `Couldn't reach`, or `didn't answer, or it has no branches yet` | For example, the host redirects your remote's address | Run `git ls-remote <remote>` in your shell. If it prints `warning: redirecting to` and an address, run `git remote set-url <remote>` with that address, then run `/ship` again. Otherwise, follow any steps in the message, or [push the branch yourself](https://code.claude.com/docs/en/ship-command.md#open-a-pull-request-yourself) |
 
 If `/ship` goes to the review with no `/ship didn't commit or push` message and commits nothing, [push your branch](https://code.claude.com/docs/en/ship-command.md#open-a-pull-request-yourself). Causes include:
 
@@ -173,11 +174,11 @@ If `/ship` goes to the review with no `/ship didn't commit or push` message and 
 
 ### A watch misses checks or comments
 
-These messages mean that Claude isn't seeing a check or a comment during a [watch](https://code.claude.com/docs/en/ship-command.md#what-claude-does-during-a-watch). When you type `/steward` again, include any [arguments](https://code.claude.com/docs/en/ship-command.md#arguments-for-%2Fship-and-%2Fsteward) that you used.
+These messages mean that Claude can't see a check or a comment, when `/ship` starts or during a [watch](https://code.claude.com/docs/en/ship-command.md#what-claude-does-during-a-watch). When you type `/steward` again, include any [arguments](https://code.claude.com/docs/en/ship-command.md#arguments-for-%2Fship-and-%2Fsteward) that you used.
 
 | Message | What to do |
 | :- | :- |
-| `refused git's saved` or `refused your saved sign-in` | Follow the steps under that message to replace your [saved token](https://code.claude.com/docs/en/ship-command.md#sign-in-to-your-code-host), or type `/steward` to get them. Then type `/steward` again |
+| `rejected your token`, `rejected your sign-in`, `refused access to this repository`, `refused git's saved`, or `refused your saved sign-in` | Follow the steps under that message to replace your [saved token](https://code.claude.com/docs/en/ship-command.md#sign-in-to-your-code-host), or type `/steward` to get them. Then retype the `/ship` or `/steward` command that first printed the message |
 | `Watch its comments yourself` | Type `/steward` again in a terminal. On bitbucket.org, one cause is a token that lacks a scope, so [paste a new token](https://code.claude.com/docs/en/ship-command.md#sign-in-to-your-code-host) if you're asked for one |
 | `Claude can't see checks or comments on` | Claude Code couldn't use the host's web API when the watch started. Type `/ship terms`. If it gives a cause, fix it, then type `/steward` again. For a self-hosted server, see [Claude Code can't use a self-hosted server's web API](#claude-code-can’t-use-a-self-hosted-server’s-web-api). On [a host of another kind](https://code.claude.com/docs/en/ship-command.md#connect-a-self-hosted-server), such as Gitea, watch checks and comments yourself |
 | `Claude Code found no open` | Your branch needs exactly one open merge request or pull request, opened by the account of your [saved token](https://code.claude.com/docs/en/ship-command.md#sign-in-to-your-code-host) and not from a fork. If yours goes into another branch, type `/ship stop`, then `/steward origin/<branch>`. Otherwise, open one into the branch that the message names, or close the extra ones |
@@ -204,7 +205,10 @@ On gitlab.com, bitbucket.org, and dev.azure.com, a limited watch can also read c
 
 A watch is Claude's ongoing work on your pull request, which starts after `/ship`'s review or when you type `/steward`. In some cases, no watch starts and Claude says why. Its message can contain `/steward didn't start.`, `I can't watch`, or `is running on pull request`.
 
-Fix the cause, then type `/steward` to start the watch with no second review. Add any base branch that you named. If a branch on GitHub still has no pull request, type `/ship`.
+Fix the cause, then type one of these commands, with any base branch that you named:
+
+* **`/ship`**: if the message says to run `/ship` again, or your branch on GitHub has no pull request
+* **`/steward`**: in other cases, to start the watch with no second review. If your branch has no pull request, [open one](https://code.claude.com/docs/en/ship-command.md#open-a-pull-request-yourself) first
 
 ### Your pull request or branch isn't ready for a watch
 
