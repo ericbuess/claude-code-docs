@@ -477,7 +477,7 @@ To turn on the blocks, [set the variable and restart the proxy](https://code.cla
 
 To block some types of cloud call, set the `SELF_HOSTED_AGENT_PROXY_BLOCK_DANGEROUS_CLOUD_CALLS` environment variable to a comma-separated list, such as `secrets,credentials`. If the list has an unknown value, the proxy doesn't start. Use `all` where you can, because a call of one type can lead to access that another type blocks.
 
-Anthropic's [check of each request](https://code.claude.com/docs/en/self-hosted-agent-proxy-data.md#request-details-in-each-check) applies the blocks, so with `all`, if Anthropic adds a type, calls of that type can start failing while the proxy's version stays the same. To keep a fixed set of types, list them by name.
+Anthropic's [check of each request](https://code.claude.com/docs/en/self-hosted-agent-proxy-data.md#request-details-in-each-check) applies the blocks, so calls can start failing while the proxy's version stays the same. This happens if Anthropic adds calls to a type that you block, or adds a type while you use `all`. To keep a fixed set of types, list them by name.
 
 This table gives examples of the services and calls each type blocks:
 
@@ -485,7 +485,7 @@ This table gives examples of the services and calls each type blocks:
 | :- | :- | :- |
 | `secrets` | Secrets Manager, the Systems Manager API, and KMS | Secret Manager, Parameter Manager, and Cloud KMS |
 | `credentials` | STS, IAM, and some calls that return another service's token | STS, IAM, API keys, `setIamPolicy` calls, and services such as Cloud Build and GKE |
-| `compute` | EC2 and EBS | Compute Engine writes |
+| `compute` | EC2 and EBS | Compute Engine calls that write, or that read a VM's serial console output or screenshots |
 | `storage` | S3 copies and batch deletes | Some Cloud Storage copies |
 | `read-only` | Every call except S3 `GetObject`, `HeadObject`, `HeadBucket`, `ListObjects`, `ListObjectsV2`, and `GetBucketLocation` on a bucket's or access point's own host | Every call except `GET` and `HEAD` reads and BigQuery queries and jobs |
 
@@ -512,7 +512,7 @@ Calls that use an `aws_credentials` or `gcp_access_token` entry run as the proxy
 >
 > Apply the [AWS](#limit-aws-permissions-for-session-calls) or [Google Cloud](#limit-google-cloud-roles-for-session-calls) limits before you list services that manage VMs or deploy or run code, such as EC2, Lambda, ECS, and Compute Engine. Don't let the identity manage VMs or deploy or run code in any account or project that has the proxy, its identity, its secrets, a runner, or the [orchestrator](https://code.claude.com/docs/en/self-hosted-environments-configuration.md#on-demand-runners).
 >
-> Without the `read-only` type, some of these calls stay unblocked, such as Lambda calls and most ECS calls. Even with `all`, Compute Engine `GET` reads stay unblocked.
+> Without the `read-only` type, some of these calls stay unblocked, such as Lambda calls and most ECS calls. Even with `all`, most Compute Engine `GET` reads stay unblocked.
 
 ## Next steps
 

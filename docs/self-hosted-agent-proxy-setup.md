@@ -26,9 +26,10 @@ Set up a [self-hosted Agent Proxy](https://code.claude.com/docs/en/self-hosted-a
 
 Check [Before you start](#before-you-start), then work through setup in this order:
 
-1. [Set up the proxy](#set-up-the-self-hosted-agent-proxy) on its own VM.
-2. [Point runners at it](#point-runners-at-the-agent-proxy), and replace them under the [runner egress rule](#apply-the-runner-egress-rule).
-3. [Check that runners use it](#check-that-runners-use-the-agent-proxy).
+1. [Update all your environment's runners](#issue-and-place-the-agent-proxy-key) before you issue its first Agent Proxy key.
+2. [Set up the proxy](#set-up-the-self-hosted-agent-proxy) on its own VM.
+3. [Point runners at it](#point-runners-at-the-agent-proxy), and replace them under the [runner egress rule](#apply-the-runner-egress-rule).
+4. [Check that runners use it](#check-that-runners-use-the-agent-proxy).
 
 ## What a finished setup looks like
 
@@ -133,7 +134,7 @@ Create a non-root account named `agent-proxy`, without `sudo` or a group that gi
 
 **2. Install Claude Code for the account**
 
-[Install Claude Code](https://code.claude.com/docs/en/setup.md#install-claude-code) for that account alone, with the native installer and the `latest` channel. Use it only for the proxy.
+[Install Claude Code](https://code.claude.com/docs/en/setup.md#install-claude-code) v2.1.352 or later for that account alone, with the native installer. Use it only for the proxy.
 
 **3. Turn off automatic updates**
 
@@ -270,7 +271,13 @@ Issue the Agent Proxy key on claude.ai, and write it to a file on the proxy's VM
 
 > [!WARNING]
 >
-> Before you issue the environment's first Agent Proxy key, [update Claude Code](https://code.claude.com/docs/en/self-hosted-environments-deploy.md#pin-the-version) from the `latest` channel for all runners, including runners that won't use the proxy. Then replace each running runner, which interrupts its sessions. Once the environment has a key, new sessions on a runner that started with an outdated Claude Code can fail with `Required update to continue`. Running sessions can fail too.
+> Before you issue your self-hosted environment's first Agent Proxy key, update all its runners to Claude Code v2.1.352 or later, including runners that won't use the proxy. Once the environment has a key, new sessions on a runner that started with an outdated Claude Code can fail with `Required update to continue`. Running sessions can fail too.
+>
+> Replacing or stopping a runner interrupts its sessions, which can [lose unpushed work](https://code.claude.com/docs/en/self-hosted-environments-deploy.md#resumed-sessions-lose-unpushed-work). To update the runners, follow these steps:
+>
+> 1. [Prepare your runners for the update](https://code.claude.com/docs/en/self-hosted-environments-deploy.md#check-setup-before-update).
+> 2. [Update Claude Code](https://code.claude.com/docs/en/self-hosted-environments-deploy.md#pin-the-version).
+> 3. Replace each running runner, or stop it if it's an [on-demand runner](https://code.claude.com/docs/en/self-hosted-environments-configuration.md#on-demand-runners).
 
 Confirm the destination VM and the key file's path before you issue the key. You write the key from your own terminal directly into that file, which only the proxy's account can read. Keep the key only in that file:
 
@@ -446,7 +453,7 @@ Give each runner the proxy's address, a direct path to it, and current software:
 
 * [Allow the hosts](#hosts-that-sessions-reach-through-the-agent-proxy) before you give runners the address. Then set `https://<proxy-host>:8443` with the [`--agent-proxy-url`](https://code.claude.com/docs/en/self-hosted-environments-reference#runner-cli-flags) flag on each runner and orchestrator. With an orchestrator, your [`spawn-runner` hook](https://code.claude.com/docs/en/self-hosted-environments-configuration#the-spawn-runner-hook) must set the address on each runner it starts.
 * Don't route runners to the proxy through a corporate egress proxy. Under the [egress rule](#apply-the-runner-egress-rule), leave `HTTPS_PROXY` unset on runners.
-* Use a current Claude Code from the `latest` channel, in wrapper scripts and [lifecycle hooks](https://code.claude.com/docs/en/self-hosted-environments-configuration.md#lifecycle-hooks) too. If `claude self-hosted-runner --help` doesn't list `--no-agent-proxy-session-tokens`, update it. A `claude` that doesn't support the Agent Proxy ignores the proxy's address in its environment variables without an error, and its sessions can connect directly.
+* Use Claude Code v2.1.352 or later, in wrapper scripts and [lifecycle hooks](https://code.claude.com/docs/en/self-hosted-environments-configuration.md#lifecycle-hooks) too. A `claude` that doesn't support the Agent Proxy ignores the proxy's address in its environment variables without an error, and its sessions can connect directly.
 * Have any wrapper script or lifecycle hook that starts `claude` pass through the environment variables that the runner gives it. Otherwise, the runner's sessions can connect directly with no error.
 * Install git 2.31 or later. For [Anthropic-managed git](https://code.claude.com/docs/en/self-hosted-agent-proxy-data.md#github-traffic-the-proxy-relays), see [its requirements](https://code.claude.com/docs/en/self-hosted-environments-deploy.md#turn-the-anthropic-git-proxy-on).
 

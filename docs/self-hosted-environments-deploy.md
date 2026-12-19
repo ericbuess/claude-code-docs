@@ -447,7 +447,7 @@ docker build \
 
 The command substitution looks up the current `stable` release number and passes it as the build argument, so running the same command after a new stable release rebuilds the download layer with the newer binary. To pin a specific release for reproducible builds, pass the version number directly as `CLAUDE_CODE_VERSION`. Replace `stable` with `latest` in the lookup URL when you need a release newer than the stable channel, such as one a [newly launched model requires](https://code.claude.com/docs/en/model-config.md).
 
-With a [self-hosted Agent Proxy](https://code.claude.com/docs/en/self-hosted-agent-proxy), build with Claude Code from the `latest` channel. For the [egress check script](https://code.claude.com/docs/en/self-hosted-agent-proxy-setup.md#save-the-egress-check-script), also add the `iputils-ping` package.
+With a [self-hosted Agent Proxy](https://code.claude.com/docs/en/self-hosted-agent-proxy), build with Claude Code v2.1.352 or later. For the [egress check script](https://code.claude.com/docs/en/self-hosted-agent-proxy-setup.md#save-the-egress-check-script), also add the `iputils-ping` package.
 
 ## Size CPU and memory for sessions
 
