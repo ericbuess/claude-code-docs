@@ -719,7 +719,7 @@ claude --permission-mode dontAsk
 
 ## Skip all checks with bypassPermissions mode
 
-`bypassPermissions` mode disables most permission prompts and safety checks so tool calls execute immediately, including writes to [protected paths](#protected-paths). [Claude in Chrome](https://code.claude.com/docs/en/chrome.md) actions can skip safety checks and permission prompts in this mode. From February 16, 2027, Desktop [Browser pane](https://code.claude.com/docs/en/desktop.md#preview-your-app) actions can skip them too, on Claude Code v2.1.345 or later.
+`bypassPermissions` mode disables most permission prompts and safety checks so tool calls execute immediately, including writes to [protected paths](#protected-paths). [Claude in Chrome](https://code.claude.com/docs/en/chrome.md) actions can skip safety checks and permission prompts in this mode. Desktop [Browser pane](https://code.claude.com/docs/en/desktop.md#preview-your-app) actions can skip them too, on Claude Code v2.1.345 or later.
 
 In `bypassPermissions` mode, each of the [actions no mode auto-approves](#actions-no-mode-auto-approves) ends in a prompt or a denial by default, though you can [turn off the prompt for dangerous `rm` commands](#turn-off-the-critical-path-removal-prompt-in-bypasspermissions-mode). The sandbox's auto-allow mode [can approve some removals in inline scripts](#critical-paths). The [Remove-Item in PowerShell](#remove-item-in-powershell) denies also apply in this mode.
 
