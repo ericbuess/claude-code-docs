@@ -455,7 +455,7 @@ After you pause or archive the project, a [thread on your computer](#run-a-threa
 
 ## Turn Projects on for your organization
 
-To turn Projects on for a Team or Enterprise organization, an [Owner](https://code.claude.com/docs/en/server-managed-settings.md#access-control) needs to turn on three settings in this order: **Cloud sessions**, **Chat and Cowork unified**, and **Project coordinator**. Some organizations can't use Projects, so check the [organization and seat requirements](#organization-and-seat-requirements) before you start.
+To turn Projects on for a Team or Enterprise organization, an [Owner](https://code.claude.com/docs/en/server-managed-settings.md#access-control) needs to turn on three settings in this order: **Cloud sessions**, **Chat and Cowork unified**, and **Project coordinator**. On a Team plan, the **Project coordinator** setting can be on by default, and you can [turn it off](#turn-projects-off). Some organizations can't use Projects, so check the [organization and seat requirements](#organization-and-seat-requirements) before you start.
 
 **1. Turn on Cloud sessions**
 
@@ -520,10 +520,6 @@ When you turn the **Project coordinator** setting off, threads that are already 
 
 * **Cloud threads**: [pause their projects](#pause-archive-or-delete-a-project), then resume them after you turn the **Project coordinator** setting back on.
 * **Threads on their own computer**: [quit the desktop app or `claude remote-control`](#run-a-thread-on-your-own-computer), whichever they connected the folder with.
-
-#### Keep Projects off on a Team plan
-
-If a notice under the **Project coordinator** toggle says Projects will be turned on for your team, select **Keep disabled** under the notice to keep them off.
 
 ## Usage and cost
 
