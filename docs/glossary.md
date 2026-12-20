@@ -337,7 +337,7 @@ Learn more: [Remote Control](https://code.claude.com/docs/en/remote-control.md)
 
 ### Rules
 
-Modular instruction files in `.claude/rules/` that load alongside CLAUDE.md. A rule can be path-scoped with YAML `paths:` frontmatter so it only loads when Claude reads, writes, or edits a matching file, keeping context lean until it's relevant.
+Modular instruction files in `.claude/rules/` that load alongside CLAUDE.md. A rule can be path-scoped with YAML `paths:` frontmatter so it only loads [on demand](https://code.claude.com/docs/en/memory.md#path-specific-rules) for matching files, keeping context lean.
 
 Learn more: [Organize rules with `.claude/rules/`](https://code.claude.com/docs/en/memory#organize-rules-with-claude/rules/)
 

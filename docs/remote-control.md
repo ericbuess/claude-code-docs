@@ -308,19 +308,12 @@ The setting applies to Remote Control in Claude Code and to Computer access in [
 
 ### Enable Trusted Devices for a Team or Enterprise organization
 
-An Owner enables the setting from the claude.ai organization settings.
+An Owner can require trusted devices for every member of a Team or Enterprise organization with the **Require trusted devices** toggle. Before you turn it on, tell members how it affects their Remote Control sessions:
 
-**1. Go to the Capabilities page**
+* **New sessions**: members need an [enrolled browser, phone, or desktop app](#what-members-see) to connect to a session that starts after the toggle is on.
+* **Running sessions**: sessions that were already running aren't fully protected, and they can disconnect from Remote Control. Members who see the `Trusted devices now required` message [start a new Remote Control session](#trusted-devices-now-required).
 
-Go to [**Organization settings > Capabilities > Remote sessions**](https://claude.ai/admin-settings/capabilities).
-
-**2. Turn on Require trusted devices**
-
-The setting applies to every member of the organization and to Remote Control sessions started after you enable it. Sessions that were already running before the toggle was turned on are not retroactively protected. Per-team or per-project scoping is not available.
-
-**3. Tell members what to expect**
-
-Members can be prompted to enroll a browser, phone, or desktop app the first time they use it to view or steer a new Remote Control session. Letting them know ahead of time avoids confusion.
+After you tell members, go to [**Organization settings > Capabilities > Remote sessions**](https://claude.ai/admin-settings/capabilities) and turn on the **Require trusted devices** toggle.
 
 ### What members see
 

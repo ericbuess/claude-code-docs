@@ -121,7 +121,7 @@ Per-directory `CLAUDE.md` files and [path-scoped rules](https://code.claude.com/
 | Approach | File location | Loads when | Use when |
 | :- | :- | :- | :- |
 | Per-directory `CLAUDE.md` | Inside the directory, alongside its code | At launch when started from that directory, or on demand | Directory owners maintain their own conventions; instructions are versioned with the code |
-| Path-scoped rule in `.claude/rules/` | Central `.claude/` at the repo root | When Claude works with a file matching the rule's `paths:` glob | You want all conventions in one place, or the same rule applies to many scattered paths |
+| Path-scoped rule in `.claude/rules/` | Central `.claude/` at the repo root | [On demand](https://code.claude.com/docs/en/memory.md#path-specific-rules), such as when Claude uses the Read, Write, or Edit tool on a file matching the rule's `paths:` glob | You want all conventions in one place, or the same rule applies to many scattered paths |
 
 For a comparison that also covers skills, see [Compare similar features](https://code.claude.com/docs/en/features-overview.md#compare-similar-features).
 

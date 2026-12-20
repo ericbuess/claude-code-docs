@@ -19,7 +19,7 @@ Claude Code is built in a way that, in most cases, your first plain prompt in a 
 For example:
 
 * To let commands run without you approving each one, new terminal and VS Code sessions start in [auto mode](https://code.claude.com/docs/en/permission-modes.md#eliminate-prompts-with-auto-mode).
-* To keep your main conversation focused while independent work happens in parallel, Claude delegates to subagents and checks in only when it has to.
+* To keep your main conversation focused while independent work happens in parallel, Claude can delegate to [subagents](https://code.claude.com/docs/en/sub-agents.md).
 * To keep a long session going without you managing it, your conversation is compacted automatically before the context window fills.
 
 This page covers what to do when the defaults aren't enough. That usually happens when your project has knowledge, rules, or constraints that Claude can't see from the code alone:
@@ -53,7 +53,7 @@ Every instruction you give Claude Code is one of these:
 
 Most things in Claude Code come in both forms:
 
-| | Non-deterministic (Claude decides) | Deterministic (Claude Code enforces) |
+| | Non-deterministic (Claude decides) | Deterministic (you configure) |
 | :- | :- | :- |
 | What to do | Your prompt, `CLAUDE.md`, skills Claude picks up itself | Hooks, and which skills only you can start |
 | What it can touch | Auto mode's classifier | Deny rules, the sandbox in [strict mode](https://code.claude.com/docs/en/sandbox-setup.md#turn-off-the-retry-with-strict-sandbox-mode), managed settings |
@@ -63,7 +63,7 @@ Most things in Claude Code come in both forms:
 
 Most of the time, you want Claude to decide. Almost every guideline has exceptions, and current models are good at reading the code in front of them and judging whether a guideline fits the situation. With the actual code in front of it, Claude is usually better placed to make that call than a rule you wrote in advance.
 
-The deterministic kind is for when you want to make sure certain things *always* happen (or never happen), no matter what the model decides. This doesn't have to be anything dramatic. Auto mode already [blocks the dramatic things](https://code.claude.com/docs/en/permission-modes.md#what-the-classifier-blocks-by-default), like a production deploy or a force push over someone's work. It's usually something specific to *your* project, and it can be as niche as you want it to be:
+The deterministic kind is for a rule you don't want left to Claude's judgment. This doesn't have to be anything dramatic. Auto mode already [blocks the dramatic things](https://code.claude.com/docs/en/permission-modes.md#what-the-classifier-blocks-by-default), like a production deploy or a force push over someone's work. It's usually something specific to *your* project, and it can be as niche as you want it to be:
 
 * Never edit the generated client in `src/gen/`
 * Always run the license-header script after creating a file
@@ -163,9 +163,9 @@ A `CLAUDE.md` that passes that test stays short:
 - Integration tests need DATABASE_URL set, see .env.example
 ```
 
-In a session, run [`/context all`](https://code.claude.com/docs/en/commands#all-commands) to confirm that Claude loaded the file.
+To confirm the file loaded, run [`/context all`](https://code.claude.com/docs/en/commands#all-commands) in a new session with [Remote Control](https://code.claude.com/docs/en/remote-control.md#check-connection-status) off. Look for `CLAUDE.md` in the **Memory files** list.
 
-Notice that the typecheck line is only the command. Claude needs to know the command so it can check its own work as it goes. If you also want Claude Code to *enforce* a passing typecheck before Claude finishes, that's a job for a [`Stop` hook](#enforce-the-check-with-a-stop-hook). A line like `Always typecheck before you finish` in this file works most of the time, not every time.
+Notice that the typecheck line is only the command. Claude needs to know the command so it can check its own work as it goes. To have Claude Code run the typecheck itself and send Claude back to work when it fails, use a [`Stop` hook](#enforce-the-check-with-a-stop-hook).
 
 You don't have to write the file from scratch:
 
@@ -174,6 +174,8 @@ You don't have to write the file from scratch:
 * `/doctor prompt-audit` flags instructions that were written for older models, point at files that no longer exist, or [contradict each other](https://code.claude.com/docs/en/memory.md#audit-your-instruction-files).
 
 Your personal preferences go in `CLAUDE.local.md` instead of `CLAUDE.md`, and you add that file to `.gitignore` so it stays out of the repo.
+
+If your repo already has an `AGENTS.md`, Claude [reads it](https://code.claude.com/docs/en/memory.md#agents-md) until you add a `CLAUDE.md` or `CLAUDE.local.md`. To have Claude read both, [import `AGENTS.md`](https://code.claude.com/docs/en/memory#share-one-file-with-other-coding-tools) into the file you add.
 
 > [!NOTE]
 >
@@ -226,7 +228,7 @@ For systems without a CLI, there's [MCP](https://code.claude.com/docs/en/mcp.md)
 claude mcp add --transport http notion https://mcp.notion.com/mcp
 ```
 
-The server then shows up under `/mcp` inside a session. Connected servers add their tool names and instructions to the context even when you're not using them, so it's worth [turning off the ones you don't need](https://code.claude.com/docs/en/mcp.md#disable-a-server-without-removing-it) there.
+To see the server, run `/mcp` in a new session in the project where you added it. Each connected server adds its tool names and instructions to the context, so it's worth [turning off the ones you don't need](https://code.claude.com/docs/en/mcp.md#disable-a-server-without-removing-it) in the `/mcp` panel.
 
 And if you work in a typed language, a [code intelligence plugin](https://code.claude.com/docs/en/plugins/code-intelligence.md) lets Claude jump straight to a definition instead of reading through many files to find it.
 
@@ -299,7 +301,7 @@ To see it work, ask Claude for a change that breaks a type: instead of finishing
 
 > [!TIP]
 >
-> If something has to happen every time, make it a hook, a deny rule, or a managed setting. `CLAUDE.md` is for guidelines, and Claude is allowed to decide a guideline doesn't apply.
+> For a rule you don't want left to Claude's judgment, use a hook, a deny rule, or a managed setting. `CLAUDE.md` is for guidelines, and Claude is allowed to decide a guideline doesn't apply.
 
 Take three rules you might have in `CLAUDE.md` today: `Never read .env`, `Always run the formatter after editing`, `Don't touch the migrations folder`. Claude will follow these almost every time. For the few where "almost" isn't good enough, move them out of `CLAUDE.md` and into configuration that Claude Code (the harness) applies itself. From then on, the outcome doesn't depend on what the model remembers or decides.
 
@@ -312,7 +314,7 @@ Take three rules you might have in `CLAUDE.md` today: `Never read .env`, `Always
 * A tool call on one of your MCP servers
 * A [`prompt` or `agent` hook](https://code.claude.com/docs/en/hooks#hook-handler-fields), which lets a model decide
 
-A `prompt` or `agent` hook asks *another model* to decide, so it isn't deterministic either. For real enforcement, use a `command`, `http`, or `mcp_tool` hook, and add [`onFailure: "block"`](https://code.claude.com/docs/en/hooks#block-the-action-when-a-hook-fails) if the action should also be stopped when the hook itself crashes or times out. For a hook that scans commits for secrets, say, you'd rather block the commit than let it through unscanned while the scanner is down.
+A `prompt` or `agent` hook asks *another model* to decide, so it isn't deterministic either. To enforce a rule, use a `command`, `http`, or `mcp_tool` hook. On events such as `PreToolUse`, add [`onFailure: "block"`](https://code.claude.com/docs/en/hooks#block-the-action-when-a-hook-fails) to that hook so a crash or timeout also stops the action. For a hook that scans commits for secrets, say, you'd rather block the commit than let it through unscanned while the scanner is down.
 
 Here's the formatter rule as a `PostToolUse` hook. It runs after every `Edit` or `Write`, and whether Claude remembers the rule no longer matters, because Claude isn't the one running it:
 
@@ -331,7 +333,7 @@ Here's the formatter rule as a `PostToolUse` hook. It runs after every `Edit` or
 }
 ```
 
-To check the hook, ask Claude to add a badly indented line to a file Prettier formats. The saved file comes back with the indentation fixed. To also format files that Claude changes with a shell command such as `sed -i`, [add a hook that scans the working tree](https://code.claude.com/docs/en/hooks-guide.md#filter-hooks-with-matchers) for changed files.
+To check the hook, ask Claude to use the `Edit` tool to add a badly indented line to a file Prettier formats. The saved file comes back with the indentation fixed. To also format files that Claude changes with a shell command such as `sed -i`, [add a hook that scans the working tree](https://code.claude.com/docs/en/hooks-guide.md#filter-hooks-with-matchers) for changed files.
 
 The migrations rule becomes a [`PreToolUse` hook](https://code.claude.com/docs/en/hooks-guide#block-edits-to-protected-files) that exits with code 2 for paths under `migrations/`. Ask Claude to `write a hook that blocks edits to the migrations folder`, then check `/hooks`. To block edits by some shell commands too, add an [`Edit(./migrations/**)` deny rule](https://code.claude.com/docs/en/permissions#what-read-and-edit-rules-cover). Don't overdo it, though: a hook is for a rule with *zero* exceptions, and `Prefer named exports` has plenty, so that one stays in `CLAUDE.md`.
 
@@ -371,7 +373,7 @@ Where a rule lives decides who it applies to:
 
 * `.claude/settings.local.json` and `~/.claude/settings.json` are yours alone. When you select **Yes, and don't ask again** for a command, Claude Code saves that rule to the local file.
 * `.claude/settings.json` and the hooks in it belong to the repo. Once you commit them, they apply to everyone who works in the repo. Its deny rules apply right away. Its `allow` rules wait until each person accepts the [trust dialog](https://code.claude.com/docs/en/permissions.md#what-runs-before-you-trust-a-folder) for that folder, and [workspace trust](https://code.claude.com/docs/en/hooks.md#workspace-trust) also decides when its hooks start running on their machine.
-* [Managed settings](https://code.claude.com/docs/en/managed-settings.md) belong to the organization. They come from the admin console, MDM, or a `managed-settings.json` file, and no personal settings file can override them, which makes them the only place for a security team's policy. If you are the person who sets them, see [Set up Claude Code for your organization](https://code.claude.com/docs/en/admin-setup.md).
+* [Managed settings](https://code.claude.com/docs/en/managed-settings.md) belong to the organization. They come from the admin console, MDM, or a `managed-settings.json` file, and they're the place for a security team's policy. For their limits, see [What a developer can change](https://code.claude.com/docs/en/managed-settings.md#what-a-developer-can-change). If you are the person who sets them, see [Set up Claude Code for your organization](https://code.claude.com/docs/en/admin-setup.md).
 
 Whatever the scope, keep the enforced set small. Every hook and deny rule will occasionally fire when it shouldn't, and someone has to maintain each one. If you ever find yourself at forty of them, most are probably preferences that Claude could have weighed on its own.
 
@@ -385,7 +387,7 @@ A new session already makes a handful of decisions for you:
 
 * Interactive terminal and VS Code sessions start in auto mode.
 * It runs [Claude Opus 5.5 at medium effort](https://code.claude.com/docs/en/model-config.md#default-model-setting) on most plans and providers.
-* It delegates work to subagents when it sees a reason to.
+* It decides whether to delegate work to subagents.
 * It compacts the conversation as it grows.
 
 Most of the time you never think about these. When a task does cost more than it should, one of these four is usually why.
@@ -452,13 +454,13 @@ For the model itself, the default Opus 5.5 handles most coding well and Sonnet c
 
 ### Know what subagents cost
 
-Claude delegates to [subagents](https://code.claude.com/docs/en/sub-agents.md) on its own:
+Claude can delegate work to [subagents](https://code.claude.com/docs/en/sub-agents.md):
 
-* Broad codebase searches go to the built-in Explore agent.
-* Side tasks get [forked](https://code.claude.com/docs/en/sub-agents.md#fork-the-current-conversation) while fork mode is on (the default).
+* It can send broad codebase searches to the built-in Explore agent.
+* It can [fork](https://code.claude.com/docs/en/sub-agents.md#fork-the-current-conversation) side tasks while fork mode is on (the default).
 * The subagents it starts run in the background by default, so your main conversation keeps moving.
 
-You rarely need to ask for any of this, but it helps to know what you're getting and what it costs.
+If Claude does the work itself and you wanted a subagent, ask for one in your prompt.
 
 Subagents pay off in these situations:
 
@@ -475,7 +477,6 @@ To spend less on them:
 
 * Set [`model: haiku`](https://code.claude.com/docs/en/sub-agents#choose-a-model) in a subagent's definition if its work is simple, like collecting the files that import a module or checking links in the docs. That kind of job doesn't need the bigger model, and Haiku costs a lot less per request.
 * Ask for short summaries back, so twenty results don't fill your context anyway.
-* Check `/usage` to see what share of your usage each subagent type takes, so you can tell which ones are earning their cost.
 * Give a custom subagent in `.claude/agents/` only `tools: Read, Grep, Glob`. Now it's a reviewer that can't edit anything, and that limit is enforced by Claude Code rather than requested in a prompt.
 
 That reviewer is one short file, `.claude/agents/reviewer.md`:
@@ -499,7 +500,7 @@ With a 1M-token window on most current models and [auto-compaction](https://code
 
 [`/usage`](https://code.claude.com/docs/en/costs) is the first place to look. On Pro, Max, Ultra, Team, and Enterprise it breaks your usage down by skill, subagent, plugin, and MCP server. It also flags patterns like long context or frequent cache misses once one of them passes 10% of your usage. From there, the usual fixes:
 
-* `/clear` between unrelated tasks. It costs nothing, and it means the next task doesn't keep paying for the previous one's history. `/clear oauth-migration` names the session you're leaving, so you can come back to it later.
+* `/clear` between unrelated tasks, so the next task doesn't keep paying for the previous one's history. In the terminal, `/clear oauth-migration` names the session you're leaving, so you can find it in `/resume` later.
 * `/compact` with a focus, like `/compact keep the API changes and the test commands`. On a long session `/compact` is itself a big request, since it reads the whole conversation to summarize it, and even more so once the cache has expired.
 * Keep an eye on background work: a `/loop`, a goal's check after every turn, and Claude's own subagents all keep sending requests while you aren't typing.
 
@@ -507,7 +508,7 @@ With a 1M-token window on most current models and [auto-compaction](https://code
 >
 > The [prompt cache](https://code.claude.com/docs/en/prompt-caching.md) lasts about an hour on a subscription and five minutes on an API key, cloud provider, or usage credits. Subagents get five minutes unless you change it.
 >
-> On the one-hour cache, a session past about 200K tokens that sits idle is compacted shortly before the cache expires, so after lunch you continue from a summary. If you don't need the history at all, a fresh session still costs less.
+> On the one-hour cache, Claude Code can [compact an idle session](https://code.claude.com/docs/en/settings-reference.md#idlecompaction) that holds about 200K tokens or more, so you continue from a summary. If you don't need the history at all, a fresh session still costs less.
 
 ## Steer the session
 
@@ -517,15 +518,15 @@ With a 1M-token window on most current models and [auto-compaction](https://code
 
 No amount of configuration replaces watching the first minute and stepping in when Claude heads somewhere you didn't intend. There are only a few controls for that, and they're worth knowing by heart:
 
-* `Esc` stops Claude mid-action and keeps everything up to that point, so you can redirect without losing work.
-* `/rewind`, or `Esc` twice on an empty prompt, opens the [rewind menu](https://code.claude.com/docs/en/checkpointing.md#rewind-and-summarize), where you roll the code, the conversation, or both back to an earlier prompt. That makes it low-risk to try the bolder approach first and rewind if it doesn't work out. The same menu can also summarize part of the conversation when it has gone stale.
+* `Esc` stops Claude's current turn and keeps everything up to that point, so you can redirect. To stop background subagents in the terminal, use their [stop shortcut](https://code.claude.com/docs/en/interactive-mode.md#general-controls).
+* In a local terminal session, `/rewind`, or `Esc` twice on an empty prompt, opens the [rewind menu](https://code.claude.com/docs/en/checkpointing.md#rewind-and-summarize). There you roll the code, the conversation, or both back to an earlier prompt. That makes it low-risk to try the bolder approach first and rewind if it doesn't work out. The same menu can also summarize part of the conversation when it has gone stale.
 * `/clear` starts over. If you've corrected the same thing twice and it's still wrong, a third correction mostly adds to a conversation that already contains two failed attempts for Claude to keep re-reading. `/clear` plus one new prompt that folds in what you learned works better almost every time.
 
 > [!WARNING]
 >
 > Checkpoints cover the files Claude edited with its own file tools in your main conversation, so a file that only a Bash command touched [isn't restored](https://code.claude.com/docs/en/checkpointing.md#bash-command-changes-not-tracked). They work alongside git rather than replacing it.
 
-Two smaller ones: [`/btw`](https://code.claude.com/docs/en/interactive-mode#side-questions-with-%2Fbtw) answers a quick question without adding anything to the history. And for work that spans several days, `/rename oauth-migration` in the session names it, so that [`claude --resume oauth-migration`](https://code.claude.com/docs/en/sessions#resume-by-session-id-or-name) from your shell picks it back up later, checkpoints included. `claude --continue` resumes the most recent one.
+Two smaller ones: [`/btw`](https://code.claude.com/docs/en/interactive-mode#side-questions-with-%2Fbtw) answers a quick question without adding anything to the history. For work that spans several days, `/rename oauth-migration` in the session names it, so that [`claude --resume oauth-migration`](https://code.claude.com/docs/en/sessions#resume-by-session-id-or-name) from your shell picks it back up later. `claude --continue` resumes the most recent one.
 
 ## Let Claude run without you
 
@@ -542,8 +543,6 @@ Before you leave a task running on its own, it's worth going through these five 
 3. What's it allowed to touch? Permission rules, `dontAsk`, the sandbox, a worktree, the one branch it may push to.
 4. What stops it? `--max-turns`, `--max-budget-usd`, a spend limit.
 5. Where does the result go, and who signs off? A PR, a comment, or a summary, and then a person approving the merge, the deploy, or anything else you can't take back.
-
-Once it's going, Claude will carry a long task through on its own. The parts that stay with you are starting it, deciding what "done" means this time, and approving the merge at the end.
 
 ### Run Claude from a script
 
@@ -573,7 +572,7 @@ Auto mode works with `-p` too if you pass `--permission-mode auto`. In a non-int
 
 ### Start runs on a schedule or an event
 
-Once a run is going, Claude can handle the rest by itself. The one thing it can't do is decide to *start*, so something has to: you, a timer, or an event like a failed CI check or a new PR.
+Something has to start a run: you, a timer, or an event like a failed CI check or a new PR.
 
 Inside an open session that's [`/loop`](https://code.claude.com/docs/en/scheduled-tasks#run-a-prompt-repeatedly-with-%2Floop), which repeats a prompt on an interval:
 
@@ -581,7 +580,9 @@ Inside an open session that's [`/loop`](https://code.claude.com/docs/en/schedule
 /loop 15m check CI on this branch, and if it's red pull the failing job's log, fix it and push
 ```
 
-Each run is another turn in the same session, so don't leave one going in a long conversation. For anything that should happen while your laptop is closed, [`/schedule`](https://code.claude.com/docs/en/routines#create-from-the-cli) sets up a [cloud scheduled task](https://code.claude.com/docs/en/routines.md) that runs on a timer. It needs a claude.ai login rather than an API key. You can add a GitHub-event trigger by asking Claude, or an API trigger at [claude.ai/code/routines](https://claude.ai/code/routines).
+Each run is another turn in the same session, so don't leave one going in a long conversation.
+
+For anything that should happen while your laptop is closed, [`/schedule`](https://code.claude.com/docs/en/routines#create-from-the-cli) in the CLI sets up a [cloud scheduled task](https://code.claude.com/docs/en/routines.md) that runs on a timer. It needs a claude.ai login rather than an API key. You can add a GitHub-event trigger by asking Claude, or an API trigger at [claude.ai/code/routines](https://claude.ai/code/routines).
 
 > [!WARNING]
 >
@@ -589,7 +590,7 @@ Each run is another turn in the same session, so don't leave one going in a long
 
 ### Run sessions in parallel
 
-When you have separate pieces of work going at once, give each its own checkout so the edits can't collide. [`claude -w feature-auth`](https://code.claude.com/docs/en/worktrees#start-claude-in-a-worktree) starts a session in a new worktree, the [desktop app](https://code.claude.com/docs/en/desktop.md#work-in-parallel-with-sessions) runs several of these side by side, and [cloud sessions](https://code.claude.com/docs/en/claude-code-on-the-web.md) run them in the cloud instead of on your machine.
+When you have separate pieces of work going at once, give each its own checkout so the edits can't collide. [`claude -w feature-auth`](https://code.claude.com/docs/en/worktrees#start-claude-in-a-worktree) starts a session in a new worktree, and the desktop app does the same when you [turn on the **Worktree** option](https://code.claude.com/docs/en/desktop.md#run-a-session-in-its-own-worktree). Each Anthropic-hosted [cloud session](https://code.claude.com/docs/en/claude-code-on-the-web.md) gets its own checkout.
 
 A worktree is a fresh checkout, which means gitignored files like `.env` aren't there and dependencies aren't installed. For the first, list the gitignored files you need in a [`.worktreeinclude`](https://code.claude.com/docs/en/worktrees#copy-gitignored-files-into-worktrees) at the repo root (same syntax as `.gitignore`) and Claude Code copies them into every worktree it creates:
 
@@ -599,7 +600,7 @@ A worktree is a fresh checkout, which means gitignored files like `.env` aren't 
 config/dev-credentials.json
 ```
 
-Keep it to small files: it copies rather than links, so `node_modules` in there would mean a full copy per worktree. For large directories there's the [`worktree.symlinkDirectories`](https://code.claude.com/docs/en/settings-reference#worktree-symlinkdirectories) setting, or keep the install command in `CLAUDE.md` so Claude runs it whenever it starts in a new checkout.
+Keep the list to small files, since `node_modules` in there would mean a full copy per worktree. For dependencies, keep the install command in `CLAUDE.md` so Claude can run it in a new checkout.
 
 You rarely have to clean any of this up yourself:
 
@@ -610,9 +611,9 @@ You rarely have to clean any of this up yourself:
 >
 > A `claude -p --worktree` run is one you clean up yourself, since it exits without asking. Remove those with `git worktree remove <path>`, and if git refuses because the worktree is locked, `git worktree unlock <path>` first.
 
-For one big mechanical change across many files, [`/batch migrate every handler to the v2 response helpers`](https://code.claude.com/docs/en/commands) splits the work into 5 to 30 units and shows you the plan. Once you approve it, each unit gets its own worktree and opens a PR or reports what happened. From your shell, [`claude agents`](https://code.claude.com/docs/en/agent-view) (still a research preview) gives you one screen for everything running in the background on your machine.
+For one big mechanical change across many files, [`/batch migrate every handler to the v2 response helpers`](https://code.claude.com/docs/en/commands) splits the work into 5 to 30 units and shows you the plan. Once you approve it, each unit gets its own worktree and opens a PR or reports what happened. From your shell, [`claude agents`](https://code.claude.com/docs/en/agent-view) (still a research preview) gives you one screen for your background sessions.
 
-A second session is also the easiest independent reviewer you can get. One session writes the rate limiter, another reviews `@src/middleware/rateLimiter.ts` without having watched it being written, and you paste the findings back into the first. Same idea as `/code-review`, with you carrying the messages.
+A second session also works as an independent reviewer. One session writes the rate limiter, and another in the same checkout reviews `@src/middleware/rateLimiter.ts` without having watched it being written. Paste the reviewer's findings into the first session, or ask the reviewer to [send them](https://code.claude.com/docs/en/cross-session-messaging.md).
 
 ## What you can stop doing
 
@@ -625,7 +626,7 @@ Every one of these was good advice when it was written. Most were workarounds fo
 | Use subagents to protect your context window | Running out of context is rarely the problem anymore. Subagents are still great for parallel work, keeping noisy output out of your way, and independent review, but each of those costs extra tokens. |
 | Delegate to a subagent for a better answer | Handing the same task to a subagent doesn't make the answer any better. A fresh reviewer does help, because it hasn't seen your reasoning, which is a different thing from delegating. |
 | `think hard`, `think harder`, `be thorough` in the prompt | Effort is the control for that. Those phrases are ordinary prompt text that nudges Claude within its effort setting rather than keywords that raise it. `ultrathink` still works: it asks for deeper reasoning on that single turn without touching your effort setting. |
-| Tell Claude to keep going, loop until done, don't be lazy | Current models usually carry on through an agreed task without being told, and lines like that are more likely to cause over-work than fix a stall. Giving Claude a check to pass is different, and still worth doing. If a run does stop short, say `continue`, and for runs nobody's watching, `/goal` or a `Stop` hook enforces it. |
+| Tell Claude to keep going, loop until done, don't be lazy | Current models usually continue through an agreed task without being told. Giving Claude a check to pass is different, and still worth doing. If a run does stop short, say `continue`, and for runs nobody's watching, [`/goal`](https://code.claude.com/docs/en/goal) or a [`Stop` hook](#enforce-the-check-with-a-stop-hook) can send Claude back to work. |
 | Describe your architecture and file layout in `CLAUDE.md` | Claude reads the repo itself. Only write down what isn't in there. |
 
 If any other advice on this page ever starts to feel like busywork, that's probably a sign it belongs in this table too.

@@ -72,6 +72,18 @@ Aliases point to the recommended version for your provider and update over time.
 >
 > Sonnet 5.5 requires Claude Code v2.1.284 or later, and Opus 5.5 requires v2.1.280 or later. If a request for one of them from an older version fails, see [Claude Code does not support this model](https://code.claude.com/docs/en/errors.md#claude-code-does-not-support-this-model). Use v2.1.293 or later with Haiku 5.5. Run `claude update` to upgrade.
 
+#### Sonnet 4.6 on Pro, Max, and Ultra plans
+
+To keep using Sonnet 4.6 on a Pro, Max, or Ultra plan when you can't select it with `/model`, start a session with `claude --model claude-sonnet-4-6`. Anthropic [removed Sonnet 4.6 from the model list](https://support.claude.com/en/articles/18537562) for these plans on December 17, 2026.
+
+If you saved Sonnet 4.6 as the model in your [user settings](https://code.claude.com/docs/en/settings.md#where-settings-live), Claude Code might change that setting to the `sonnet` alias.
+
+After that change, you see a notice like this one when you next start Claude Code in the terminal:
+
+```text theme={null}
+Your default is now Sonnet 5.5, as 4.6 left the model list
+```
+
 ### Work with Fable
 
 [Claude Fable models](https://platform.claude.com/docs/en/about-claude/models/overview) are the most capable models in Claude Code, suited to tasks larger than a single sitting. They sustain long autonomous sessions, investigate before acting, and verify their work more often than smaller models.
@@ -357,7 +369,7 @@ Every surface enforces the allowlist it receives. Which delivery mechanism reach
 
 On Team plans, claude.ai applies a non-empty `availableModels` list from your [server-managed settings](https://code.claude.com/docs/en/server-managed-settings.md) to Cowork. On an Enterprise plan, you can't use the list to limit members' Cowork sessions or their conversations in the [new unified Claude experience](https://support.claude.com/en/articles/17444462-set-up-and-manage-the-new-unified-claude-experience-for-your-enterprise-organization). claude.ai stopped applying it to them on November 30, 2026. Claude Code outside Cowork still follows the list.
 
-To keep a model out of Cowork and those conversations on an Enterprise plan, disable it in [**Organization settings > Models**](https://claude.ai/admin-settings/models), which sets [organization model restrictions](#organization-model-restrictions). If you turn on **Auto model for unified Chat and Cowork** there, members who get it can still use disabled [models it covers](https://support.claude.com/en/articles/18415222) in Cowork and unified conversations.
+To keep a model out of Cowork and those conversations on an Enterprise plan, disable it in [**Organization settings > Models**](https://claude.ai/admin-settings/models), which sets [organization model restrictions](#organization-model-restrictions). You might also see a setting there for the **Auto** option in unified Chat and Cowork. If you turn it on, members who get it can still use disabled [models it covers](https://support.claude.com/en/articles/18415222) in Chat and Cowork.
 
 The Models page has these limits:
 
@@ -475,7 +487,7 @@ A [model family alias](#restrict-model-selection) such as `opus` resolves to its
 
 Restrictions apply org-wide or per role:
 
-* Disabling a model at the organization level removes it for every member, except in Cowork and unified conversations where the [Auto model setting](#when-the-allowlist-limits-cowork) covers it.
+* If you disable a model at the organization level, every member loses it, except in Chat and Cowork where the [setting for **Auto**](#when-the-allowlist-limits-cowork) covers it.
 * Role-level access grants different models to different custom roles, and a member who holds several roles can use any model that one of their roles grants.
 * Haiku models are always available and can't be disabled, so every member keeps at least one usable model.
 * An access change takes effect on new requests within about a minute; the `/model` picker reflects it the next time a session starts.
@@ -895,6 +907,8 @@ Claude Code checks these plan requirements only when it connects to the Anthropi
 On the Anthropic API, the 1M context window uses standard model pricing with no premium for tokens beyond 200K, except on Haiku 5.5, which [costs more on prompts longer than 100K tokens](#haiku-5-5-context-window-and-pricing). For plans where extended context is included with your subscription, usage remains covered by your subscription. For plans that access extended context through usage credits, tokens are billed to usage credits.
 
 #### Select 1M context for Opus 4.6 or Sonnet 4.6
+
+For Sonnet 4.6 on [Pro, Max, and Ultra plans](#sonnet-4-6-model-list), start a session with `claude --model 'claude-sonnet-4-6[1m]'`.
 
 To select a 1M variant by name, append the `[1m]` suffix to a model alias or a full model name:
 

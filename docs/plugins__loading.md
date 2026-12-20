@@ -401,15 +401,21 @@ To load the new versions in a running session, run [`/reload-plugins`](https://c
 
 #### Which marketplaces and plugins auto-update
 
-Whether a marketplace auto-updates follows the first of these that is set:
+To decide whether a marketplace auto-updates, Claude Code uses the first of these that applies:
 
 1. **`autoUpdate` on its `extraKnownMarketplaces` entry** in a settings file
 2. **`autoUpdate` on its `known_marketplaces.json` entry**, which the auto-update toggle under `/plugin` **Marketplaces** writes. When your user, project, or local settings also declare the marketplace under `extraKnownMarketplaces`, the toggle writes `autoUpdate` there as well
 3. **The default**: on for Anthropic's official marketplaces such as `claude-plugins-official`, off for `knowledge-work-plugins` and `first-party-plugins`, on for [marketplaces added from claude.ai](https://code.claude.com/docs/en/plugins/install.md#add-from-claude-ai), and off for most other marketplaces
 
-If you set `DISABLE_UPDATES=1`, `DISABLE_AUTOUPDATER=1`, or `CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC=1`, the whole pass is off and the auto-update toggle is hidden, unless you also set `FORCE_AUTOUPDATE_PLUGINS=1`. The [environment variables reference](https://code.claude.com/docs/en/env-vars.md) covers each variable's wider effect.
+If you set the [environment variable](https://code.claude.com/docs/en/env-vars.md) `DISABLE_UPDATES=1`, `DISABLE_AUTOUPDATER=1`, or `CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC=1`, auto-update is off for every marketplace and the auto-update toggle is hidden, unless you also set `FORCE_AUTOUPDATE_PLUGINS=1`.
 
-Auto-update also skips a plugin whose marketplace entry declares a `headersHelper`. [Installs and updates that refuse a command instead of asking](https://code.claude.com/docs/en/plugins/host-marketplace.md#installs-and-updates-that-refuse-the-command-instead-of-asking) explains when such a plugin appears in the `/plugin` **Errors** tab and how you update it from there.
+Auto-update also skips a plugin whose marketplace entry declares a `headersHelper` command. See [when the `/plugin` **Errors** tab lists such a plugin](https://code.claude.com/docs/en/plugins/host-marketplace#installs-and-updates-that-refuse-the-command-instead-of-asking).
+
+> [!NOTE]
+>
+> If a plugin you installed stays at an old version in the desktop app, [update it from a terminal](https://code.claude.com/docs/en/plugins/troubleshooting.md#a-plugin-doesnt-update-in-the-desktop-app).
+
+#### Updates during a running session
 
 When a copied plugin updates mid-session, hook commands, monitors, MCP servers, and LSP servers keep using the previous version's path. Run `/reload-plugins` to switch hooks, MCP servers, and LSP servers to the new path. Monitors require a session restart.
 

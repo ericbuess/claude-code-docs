@@ -60,7 +60,7 @@ This file ranks above `.claude/settings.json` and below the `--settings` flag an
 
 **`.claude/rules/`**
 
-**When it loads**: Rules without `paths:` frontmatter load at session start. Rules with `paths:` load when Claude reads, writes, or edits a matching file
+**When it loads**: Rules without `paths:` frontmatter load at session start. Rules with `paths:` load [on demand](https://code.claude.com/docs/en/memory.md#path-specific-rules) for matching files
 
 Project instructions split into topic files. Like CLAUDE.md, rules are guidance that Claude Code doesn't enforce. For enforced behavior use [hooks](https://code.claude.com/docs/en/hooks.md) or [permissions](https://code.claude.com/docs/en/permissions.md).
 
@@ -162,7 +162,7 @@ An example of a topic file. Claude saves each memory in its own topic file, pick
 
 **`~/.claude/rules/`**
 
-**When it loads**: Rules without `paths:` frontmatter load at session start. Rules with `paths:` load when Claude reads, writes, or edits a matching file
+**When it loads**: Rules without `paths:` frontmatter load at session start. Rules with `paths:` load [on demand](https://code.claude.com/docs/en/memory.md#path-specific-rules) for matching files
 
 Same format as project [`.claude/rules/`](#ce-rules), applied to every project on this machine. Use this for conventions you want across all your work, like personal code style or commit message format.
 

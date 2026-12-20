@@ -1170,7 +1170,7 @@ This is an entitlement check, not a quota exhaustion. It fires even when your se
 
 The steps below apply when you explicitly selected a `[1m]` model.
 
-* Run `/model` and select the variant without the `[1m]` suffix to fall back to the standard context window
+* Run `/model` and select a model without the `[1m]` suffix to clear the error
 * Where the message names `/usage-credits`, run it to turn on metered billing for the 1M variant on Pro, Max, and Ultra, or to request usage credits from your admin on Team and Enterprise. Once usage credits are on, restart Claude Code or start a new session, whichever the message says. Until then, the session stays at the standard context limit.
 * If the error persists after `/model`, a 1M model ID may be set elsewhere. See [Setting your model](https://code.claude.com/docs/en/model-config.md#setting-your-model) for the configuration locations to check in priority order.
 * To remove 1M variants from the model picker entirely, set [`CLAUDE_CODE_DISABLE_1M_CONTEXT=1`](https://code.claude.com/docs/en/env-vars)

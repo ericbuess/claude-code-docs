@@ -229,7 +229,9 @@ paths:
 
 A path-scoped rule loads when Claude uses the Read, Write, or Edit tool on a matching file. It also loads when Claude views a matching file with a Bash command that [counts as a read](https://code.claude.com/docs/en/tools-reference.md#edit-tool-behavior), such as `cat` or `head` on a single file.
 
-Each pattern is relative to the rule's base directory:
+If Claude changes a matching file with a shell command such as `sed -i`, the path-scoped rule doesn't load. To give Claude the rule's instructions for those changes too, put the instructions in a rule that [loads when a session starts](#set-up-rules).
+
+Each pattern in `paths` is relative to the rule's base directory:
 
 * **Project rules**: the directory that contains the rule's `.claude` folder
 * **[User-level rules](#user-level-rules)**: the session's [primary working directory](https://code.claude.com/docs/en/permissions.md#working-directories)
