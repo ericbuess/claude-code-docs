@@ -346,20 +346,20 @@
     "claude-apps-gateway.md": {
       "original_url": "https://code.claude.com/docs/en/claude-apps-gateway",
       "original_md_url": "https://code.claude.com/docs/en/claude-apps-gateway.md",
-      "hash": "7d3a55b6ca7a3d9c9840c309b950155f9bf4f843dcd7d00f868a14afc4b15569",
-      "last_updated": "2026-12-19T02:56:43.765918"
+      "hash": "2db27628846ceadd65bc2ccd76b0e890e8f96e5731f6fa459971d0febecd0d03",
+      "last_updated": "2026-12-21T13:43:40.850579"
     },
     "claude-apps-gateway-config.md": {
       "original_url": "https://code.claude.com/docs/en/claude-apps-gateway-config",
       "original_md_url": "https://code.claude.com/docs/en/claude-apps-gateway-config.md",
-      "hash": "cea4c73eba7647ccba2dad2b2f9191602249ff5380f043bda8f4e60be64ac4f9",
-      "last_updated": "2026-12-17T21:35:32.848453"
+      "hash": "4d9e3233581bff9ffea6efa400e8d7d697b63e86b73cddd668c572b4da0f9a54",
+      "last_updated": "2026-12-21T13:43:41.432529"
     },
     "claude-apps-gateway-deploy.md": {
       "original_url": "https://code.claude.com/docs/en/claude-apps-gateway-deploy",
       "original_md_url": "https://code.claude.com/docs/en/claude-apps-gateway-deploy.md",
-      "hash": "4654f1eb57232ebb30a5f388ec94d185ff1b147e3797f3764909d32a2229bcae",
-      "last_updated": "2026-12-17T21:35:33.431539"
+      "hash": "4552e046b74a29a3d5571a1d312c93f14f1a05466d1e547c60e1425472f2856e",
+      "last_updated": "2026-12-21T13:43:41.991688"
     },
     "claude-apps-gateway-on-aws.md": {
       "original_url": "https://code.claude.com/docs/en/claude-apps-gateway-on-aws",
@@ -376,8 +376,8 @@
     "claude-apps-gateway-spend-limits.md": {
       "original_url": "https://code.claude.com/docs/en/claude-apps-gateway-spend-limits",
       "original_md_url": "https://code.claude.com/docs/en/claude-apps-gateway-spend-limits.md",
-      "hash": "2ecae0eef65a8850ce06f5b137d9f9236db9c76a56161686a949f8c002e94743",
-      "last_updated": "2026-12-17T21:35:35.097804"
+      "hash": "b14d2adf8a6ac31333c61d7b0553aa25bd75c83e0930e665bebd13af1285ce63",
+      "last_updated": "2026-12-21T13:43:43.691394"
     },
     "claude-code-on-the-web.md": {
       "original_url": "https://code.claude.com/docs/en/claude-code-on-the-web",
@@ -754,8 +754,8 @@
     "llm-gateway.md": {
       "original_url": "https://code.claude.com/docs/en/llm-gateway",
       "original_md_url": "https://code.claude.com/docs/en/llm-gateway.md",
-      "hash": "cbea32bd8ca8c35357546e09665eca9f40b4f77bd88d46a9e90c17020e8f3100",
-      "last_updated": "2026-12-15T09:02:46.068399"
+      "hash": "484612cd63b2ee021f07c6488f926bab9609cce4f62a95901942158bae4c01b2",
+      "last_updated": "2026-12-21T13:44:18.623070"
     },
     "llm-gateway-connect.md": {
       "original_url": "https://code.claude.com/docs/en/llm-gateway-connect",
@@ -766,8 +766,8 @@
     "llm-gateway-protocol.md": {
       "original_url": "https://code.claude.com/docs/en/llm-gateway-protocol",
       "original_md_url": "https://code.claude.com/docs/en/llm-gateway-protocol.md",
-      "hash": "d944b6c28915badd75f6b8a5409037944166d99b1a99d2170c9a7d1f941206f8",
-      "last_updated": "2026-12-18T21:24:43.905479"
+      "hash": "e87e3545f686536caa1379728e3a417b33a061e656529050158321d37c09bd67",
+      "last_updated": "2026-12-21T13:44:19.750184"
     },
     "llm-gateway-rollout.md": {
       "original_url": "https://code.claude.com/docs/en/llm-gateway-rollout",
@@ -1336,8 +1336,8 @@
     "third-party-integrations.md": {
       "original_url": "https://code.claude.com/docs/en/third-party-integrations",
       "original_md_url": "https://code.claude.com/docs/en/third-party-integrations.md",
-      "hash": "a5bb630b1b1efb2e831a5cc0cb90ac7ac18a9da064f70bcadc805bc2e63ae4bf",
-      "last_updated": "2026-12-11T02:09:24.909519"
+      "hash": "ad57e97fc3c22e469b40ce248c6cc2bfc41d2ae44fc22fc319caa2c7b7d07182",
+      "last_updated": "2026-12-21T13:45:14.123367"
     },
     "tools-reference.md": {
       "original_url": "https://code.claude.com/docs/en/tools-reference",
@@ -1419,8 +1419,8 @@
     }
   },
   "fetch_metadata": {
-    "last_fetch_completed": "2026-12-21T04:22:33.050337",
-    "fetch_duration_seconds": 128.853268,
+    "last_fetch_completed": "2026-12-21T13:45:21.346272",
+    "fetch_duration_seconds": 134.395542,
     "total_pages_discovered": 236,
     "pages_fetched_successfully": 237,
     "pages_failed": 0,
@@ -1430,7 +1430,7 @@
     "total_files": 236,
     "fetch_tool_version": "3.0"
   },
-  "last_updated": "2026-12-21T04:22:33.050366",
+  "last_updated": "2026-12-21T13:45:21.346301",
   "base_url": "https://raw.githubusercontent.com/ericbuess/claude-code-docs/main/docs/",
   "github_repository": "ericbuess/claude-code-docs",
   "github_ref": "main",

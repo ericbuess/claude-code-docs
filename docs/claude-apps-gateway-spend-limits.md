@@ -66,7 +66,13 @@ Send one of:
 
 ## How enforcement works
 
-When a developer is over any cap, their `/v1/messages` requests fail with a `429`, `error.type: billing_error`, and the header `x-should-retry: false`.
+When a developer is over any cap, their `/v1/messages` requests fail with:
+
+* **Status**: `429`
+* **Error type**: `billing_error`
+* **Header**: `x-should-retry: false`
+
+Caps reset at 00:00 UTC. Weekly caps reset on Monday, and monthly caps on the first of the month.
 
 For a cap above `"0"`, the message gives the UTC date that cap resets. If you set [`admin.blocked_message`](https://code.claude.com/docs/en/claude-apps-gateway-config#admin), the gateway appends it, as in this example:
 
@@ -77,8 +83,6 @@ spend limit reached · resets Dec 1 · request an increase at https://go.example
 For a `"0"` cap, which a reset doesn't lift, the message has no date. When a developer exceeds several caps at once, the message describes the cap that resets last. The response also carries a `retry-after` header with the seconds until that cap's period ends.
 
 Before v2.1.319 on the gateway server, the message named the period and reset time, such as `spend limit reached (daily; resets 2026-08-08 00:00 UTC)`. Before v2.1.225, the message was `spend limit reached` with no period, reset time, or `retry-after` header.
-
-Caps reset on UTC calendar boundaries: daily at 00:00 UTC, weekly on Monday, and monthly on the first. The gateway never blocks `/v1/messages/count_tokens`, because token counting is free.
 
 ### How requests are priced
 
@@ -93,7 +97,7 @@ The meter picks each request's rates in this order:
 
 Whichever rate applies, the meter then multiplies the amount by [`pricing.multiplier`](https://code.claude.com/docs/en/claude-apps-gateway-config#pricing), default `1`. Requires a gateway server running Claude Code v2.1.227 or later.
 
-When a stream ends without the upstream's final usage frame, the meter bills a floor estimate of about four characters per output token for text already sent to the client.
+When a streamed response ends without the upstream's final token counts, the meter estimates the output at about four characters per token.
 
 #### Long-prompt rates
 

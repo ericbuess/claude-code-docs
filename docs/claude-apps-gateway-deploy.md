@@ -179,7 +179,7 @@ A Claude apps gateway writes two streams to stderr:
 
 * **Audit events**: single-line JSON per security-relevant event. Pipe stderr to your log aggregator.
 
-  The events emitted include `config.load`, `session.mint`, `session.refresh`, `device.authorize`, `device.verify`, `device.callback`, `auth.denied`, `access.denied`, `access.public_client`, `inference`, `managed.serve`, `desktop_bootstrap.serve`, `desktop_bootstrap.denied`, `spend.blocked`, `admin.denied`, `admin.limit.upsert`, and `admin.limit.delete`. Fields vary by event:
+  The events emitted include `config.load`, `session.mint`, `session.refresh`, `device.authorize`, `device.verify`, `device.callback`, `device.token`, `auth.denied`, `access.denied`, `access.public_client`, `inference`, `managed.serve`, `desktop_bootstrap.serve`, `desktop_bootstrap.denied`, `spend.blocked`, `admin.denied`, `admin.limit.upsert`, and `admin.limit.delete`. Fields vary by event:
 
   * Successful mint and refresh events carry `sub`, `email`, `client_ip`, and the result
   * `auth.denied` and `access.denied` carry the reason and client IP, plus the request path for `auth.denied`, since no user identity exists at those denials. Two `access.denied` reasons change what the event carries:
@@ -201,6 +201,17 @@ A Claude apps gateway writes two streams to stderr:
 To change how much the operational log records, set the `CLAUDE_GATEWAY_LOG_LEVEL` environment variable to `debug`, `info`, `warn`, or `error`. The default is `info`. The gateway emits audit events at every level.
 
 At `debug`, each sign-in and refresh also logs the names, not the values, of the claims in the id\_token, plus the names of the userinfo claims when `userinfo_fallback` supplied any, so you can diagnose `email_claim` and `groups_claim` settings without logging PII.
+
+#### Spot other programs using a developer's gateway token
+
+To look for a program other than Claude Code that's using a developer's gateway token, check the `user_agent` field in that developer's `inference` audit events. Claude Code and Claude Desktop send a value that starts with `claude-cli/` or contains `Claude/`, so any other value points to another program. Requires Claude Code v2.1.340 or later on the gateway server.
+
+A program can send the same value as Claude Code, and [the gateway can't verify which program is signing in](https://code.claude.com/docs/en/claude-apps-gateway#other-gateway-implementations). In the same `inference` events, these fields can also point to another program:
+
+* `client_ip`: look for an address that's unusual for the developer.
+* `request_id_from_client`: look for `true`, because the gateway generates the request ID for requests from Claude Code and Claude Desktop.
+
+To reject most other programs, turn on the [`require_loaded_settings`](https://code.claude.com/docs/en/claude-apps-gateway-config#reject-most-programs-other-than-claude-code) setting.
 
 #### Write operational logs as JSON
 

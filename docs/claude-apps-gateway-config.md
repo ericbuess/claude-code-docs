@@ -181,7 +181,7 @@ By default, the gateway's discovery, JWKS, token, and userinfo requests go direc
 1. Set `oidc.use_proxy: true` in `gateway.yaml`.
 2. Set `HTTPS_PROXY` or `HTTP_PROXY` to an `http://` proxy URL in the gateway's environment.
 3. In the proxy, allow `CONNECT` to the IP address of the issuer and of every host the discovery document names. The gateway resolves each hostname itself and asks the proxy for that address.
-4. Allow the gateway's [other outbound requests](#proxy-only-egress) in the proxy too, such as upstreams, telemetry, and Google group lookups. The same variables route them.
+4. Allow the gateway's [other outbound requests](#proxy-only-egress) in the proxy too, such as upstreams, telemetry, and Google group lookups.
 
 `ca_cert_pem` and the [SSRF guard](https://code.claude.com/docs/en/claude-apps-gateway-deploy.md#ssrf-guard) apply on the proxied path as well.
 
@@ -301,7 +301,7 @@ When every upstream the gateway tries fails in a way it fails over on, the devel
 
 When the gateway returns an upstream's response, it keeps the upstream's status code. An Anthropic API upstream's error body reaches the developer unchanged.
 
-The Amazon Bedrock, Claude Platform on AWS, Google Cloud's Agent Platform, and Microsoft Foundry upstreams can name your account IDs, role ARNs, and project IDs in their error text. The gateway records that full text in the [operational log](https://code.claude.com/docs/en/claude-apps-gateway-deploy.md#logs). The developer sees messages such as these from those upstreams:
+Upstreams other than `provider: anthropic` can name your account IDs, role ARNs, and project IDs in their error text. The gateway records that full text in the [operational log](https://code.claude.com/docs/en/claude-apps-gateway-deploy.md#logs). The developer sees messages such as these from those upstreams:
 
 * `400` or `413` in Anthropic's standard error envelope: the upstream's own message, such as `prompt is too long`. Claude Platform on AWS, Agent Platform, and Microsoft Foundry return this envelope for model API rejections.
 * `400` or `413` in the provider's own shape: a `capability_rejected:` token. When the gateway can't classify the rejection, `upstream rejected the request` on a `400` or `request too large for this upstream` on a `413`.
@@ -1593,6 +1593,31 @@ managed:
 To remove the option from the picker, set `CLAUDE_CODE_DISABLE_1M_CONTEXT: "1"` in the `env` block under the policy's `cli` key. If you also listed an entry whose `id` ends in `[1m]`, the gateway still serves it, so delete that entry too.
 
 The variable also reaches the terminal sessions of developers the policy matches. For what it changes there, see [Extended context](https://code.claude.com/docs/en/model-config.md#extended-context).
+
+#### Reject most programs other than Claude Code
+
+To have the gateway reject most programs other than Claude Code, set `require_loaded_settings: true` beside `policies`. The gateway then returns `403` for model requests without a header that Claude Code sends once it has loaded your managed settings. Requires at least one policy with Claude Code settings, and Claude Code v2.1.340 or later on every gateway replica.
+
+A program that copies the header gets through. The gateway checks only developers who match a policy with Claude Code settings.
+
+To avoid disrupting your developers' work, complete these steps in order before you turn the setting on:
+
+1. Have developers update Claude Code to v2.1.340 or later.
+2. Have developers update Claude Desktop to v18.57950.0 or later, and [serve its configuration from this gateway](#claude-desktop-overlay).
+3. Add `CLAUDE_CODE_GATEWAY_HINT_HEADERS: "1"` to `env` in each policy with Claude Code settings. Then wait an hour so that open sessions load it. Developers on Claude Code before v2.1.340 see a prompt to approve this variable, and Claude Code exits if they decline.
+4. Tell developers that `claude plugin eval` stops working.
+
+After you complete these steps, this example turns the setting on for every developer:
+
+```yaml theme={null}
+managed:
+  require_loaded_settings: true
+  policies:
+    - match: {}
+      cli:
+        env:
+          CLAUDE_CODE_GATEWAY_HINT_HEADERS: "1"
+```
 
 #### Precedence with other managed sources
 

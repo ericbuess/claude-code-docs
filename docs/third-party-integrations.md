@@ -138,7 +138,7 @@ Select a deployment option to view setup instructions:
 
 * [Claude for Teams or Enterprise](https://code.claude.com/docs/en/authentication.md#claude-for-teams-or-enterprise)
 * [Anthropic Console](https://code.claude.com/docs/en/authentication.md#claude-console-authentication)
-* [Claude apps gateway](https://code.claude.com/docs/en/claude-apps-gateway), a self-hosted gateway that adds IdP sign-in in front of Amazon Bedrock, Claude Platform on AWS, Google Cloud's Agent Platform, Microsoft Foundry, or the Anthropic API
+* [Claude apps gateway](https://code.claude.com/docs/en/claude-apps-gateway), a self-hosted gateway that adds IdP sign-in in front of your cloud provider or the Anthropic API
 * [Amazon Bedrock](https://code.claude.com/docs/en/amazon-bedrock.md)
 * [Claude Platform on AWS](https://code.claude.com/docs/en/claude-platform-on-aws.md)
 * [Claude Models on Google Cloud (Anthropic managed)](https://code.claude.com/docs/en/claude-models-on-google-cloud-anthropic-managed.md)
@@ -184,7 +184,7 @@ To limit which of these deployment options a managed machine may use, set [`allo
 
 > [!NOTE]
 >
-> With Desktop signed in to claude.ai, a Cowork session on the user's machine counts as [`"anthropic"`](https://code.claude.com/docs/en/settings-reference#allowedproviders). If you leave it out of this list in an MDM policy or managed settings file, that session is refused. With it in, sessions sent to Anthropic directly also pass this list.
+> With Desktop signed in to claude.ai, a Cowork session [running directly on the user's machine](https://code.claude.com/docs/en/managed-settings.md#where-and-when-a-policy-applies) counts as [`"anthropic"`](https://code.claude.com/docs/en/settings-reference#allowedproviders). If you omit `"anthropic"` from `allowedProviders` in an MDM policy or managed settings file, that session is refused. If you include it, the list also allows sessions sent to Anthropic directly.
 
 ### Use MCP for integrations
 
