@@ -223,7 +223,7 @@ For example, once a maintainer [vouches for a fork's commit](https://code.claude
 
 Say in your prompt whom to add, by login. Where a rule that [applies](https://code.claude.com/docs/en/approvals-policy.md#how-rules-combine-into-one-verdict) [reads the classifier's answer](#read-a-classifier’s-answer-from-a-rule), the **Claude Approvals** check can wait for their approval, on top of [`seats`](https://code.claude.com/docs/en/approvals-policy#verdict). Name people who have write access. With a policy file in a subdirectory, [list the classifier only under `advisory`](https://code.claude.com/docs/en/approvals-policy#policy-files-in-subdirectories).
 
-To drop a reviewer who can't approve, first merge a change to the prompt if it names that person, and allow five minutes. Then comment [`@claude approvals rerun`](https://code.claude.com/docs/en/approvals-pull-requests#comment-commands-for-approvals) on the pull request.
+To remove a reviewer who can't approve, first merge a change to the classifier's prompt so that it stops adding that person, and allow five minutes. Then comment [`@claude approvals rerun`](https://code.claude.com/docs/en/approvals-pull-requests#comment-commands-for-approvals) on the pull request.
 
 ### `budget`
 
@@ -249,6 +249,7 @@ A `repo/` classifier runs on a pull request only if you name it in a matching ru
 * **A changed definition ends earlier answers**: an edit to `def.yml` or `prompt.md` counts once it's on the default branch. An open pull request keeps its check until its next evaluation, such as a push or a rerun. That evaluation drops the earlier answer, and the classifier can run again.
 * **After a push that changes the diff**: an earlier answer can count where [`reuse`](https://code.claude.com/docs/en/approvals-policy#reuse) keeps it, or where the push changes only covered files whose rules don't name the classifier
 * **After a run that read the commit messages**: any push can start another run
+* **After three answers on the same diff**: a `repo/` classifier normally repeats its last answer. To let the classifier run again, push a commit that changes the diff, or merge a change to its definition or prompt
 * **Order**: with `run: sequential`, the default, an override's classifiers normally wait for the overrides above it. With `run: parallel`, they can all start at once, which can bill runs that no verdict needed.
 
 ### What a classifier run can read and change

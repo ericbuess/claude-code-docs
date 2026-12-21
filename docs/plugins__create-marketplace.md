@@ -128,9 +128,9 @@ To run the skill, start a session and enter `/my-first-plugin:hello`. Claude gre
 
 Every plugin you distribute is one object in the `plugins` array of `marketplace.json`. To add a second plugin, add a second object. These fields cover most entries:
 
-* `name`: the identifier people type before `@` when they install. [Plugin entries](https://code.claude.com/docs/en/plugins/marketplace-reference.md#plugin-entries) gives the characters a name can use.
+* `name`: the identifier that your users type before `@` when they install. [Plugin entries](https://code.claude.com/docs/en/plugins/marketplace-reference.md#plugin-entries) gives the characters a name can use.
 * `source`: where Claude Code fetches the plugin from. Write a relative path string for a plugin inside the marketplace directory, as in [the walkthrough](#create-a-marketplace), or a source object for a plugin outside it. See [Choose a plugin source](#choose-a-plugin-source).
-* `description`: the line people see next to the plugin when they browse your marketplace in `/plugin`.
+* `description`: the line that your users see next to the plugin when they browse your marketplace in `/plugin`.
 
 For the full field list, see [Plugin entries](https://code.claude.com/docs/en/plugins/marketplace-reference.md#plugin-entries), which also covers the [`plugin.json`](https://code.claude.com/docs/en/plugins/manifest-reference) fields an entry can set and when they apply.
 
@@ -151,7 +151,7 @@ A path with `..` and a path to a missing directory fail at different commands:
 
 A marketplace plugin has an entry `name` in `marketplace.json` and a `name` in its own `plugin.json`, called the manifest name. Each name appears in different places:
 
-* **Entry name**: the install id, `<entry-name>@<marketplace>`. It's what people type to install, what `claude plugin list` shows, and the key Claude Code writes under [`enabledPlugins`](https://code.claude.com/docs/en/settings-reference#enabledplugins) in their settings file.
+* **Entry name**: the install id, `<entry-name>@<marketplace>`. It's what your users type to install, what `claude plugin list` shows, and the key that Claude Code writes under [`enabledPlugins`](https://code.claude.com/docs/en/settings-reference#enabledplugins) in their settings file.
 * **Manifest name**: the prefix on the plugin's skills, and the name `claude plugin details` takes.
 
 When the two names differ and someone installs by the manifest name, Claude Code reports `Plugin "<manifest-name>" not found in marketplace "<marketplace>"`. Keep the two names the same. For more on how Claude Code uses the two names, see [Plugin loading reference](https://code.claude.com/docs/en/plugins/loading.md#find-where-a-plugin-came-from).
@@ -220,7 +220,7 @@ Problems that `claude plugin validate` doesn't report appear when you add the ma
 
 In [the walkthrough](#create-a-marketplace), you added `my-marketplace` from a local directory with a relative-path `source`. With that setup, Claude Code reads the plugin's files directly from `my-marketplace/plugins/`. Your edits take effect at the next session start or when you run `/reload-plugins` in a session, with no change to the plugin's `version`.
 
-People who install from your hosted marketplace get a copy in the plugin cache instead. For how they receive a new version, see [Keep users up to date](https://code.claude.com/docs/en/plugins/host-marketplace.md#keep-users-up-to-date).
+If you host your marketplace in a git repository or at a URL, users who install from it get a copy in the plugin cache. For how they receive a new version, see [Keep users up to date](https://code.claude.com/docs/en/plugins/host-marketplace.md#keep-users-up-to-date).
 
 ### Remove the marketplace to start over
 

@@ -41,7 +41,7 @@ The prefix-match rule explains most of the behaviors on this page. [Plan mode](h
 Two settings don't appear in the layer table but still affect what stays cached:
 
 * **Model**: each model has its own cache. Switching models recomputes the entire request even when the content is identical. See [Switching models](#switching-models) below.
-* **Effort level**: on most models, each effort level has its own cache, so changing effort mid-session recomputes the entire request. With an API key or a Claude subscription, the cache stays intact by default on Fable 5.1 and later, Opus 5.5, Sonnet 5.5, and Haiku 5.5. See [Changing effort level](#changing-effort-level) below.
+* **Effort level**: on most models, each effort level has its own cache, so changing effort mid-session recomputes the entire request. See [Changing effort level](#changing-effort-level) for the models that keep the cache.
 
 > [!TIP]
 >
@@ -90,9 +90,10 @@ When you run `/model` at the terminal, Claude Code asks you to confirm the switc
 
 You can also require this confirmation or skip it with a [PreModelSwitch hook](https://code.claude.com/docs/en/hooks.md#premodelswitch-decision-control).
 
-The [`opusplan` model setting](https://code.claude.com/docs/en/model-config#opusplan-model-setting) resolves to Opus during plan mode and Sonnet during execution, so each plan-mode toggle is a model switch and starts a fresh cache.
+These features also switch models, so the next request starts a fresh cache:
 
-[Automatic model fallback](https://code.claude.com/docs/en/model-config.md#automatic-model-fallback) on Fable models, Opus 5.5, Sonnet 5.5, and Opus 5 is also a model switch. When a safety classifier flags a request in a category that has a fallback model and Claude Code re-runs the request on that model, the session continues there.
+* **[`opusplan`](https://code.claude.com/docs/en/model-config#opusplan-model-setting)**: switches between Opus and Sonnet each time you toggle plan mode
+* **[Automatic model fallback](https://code.claude.com/docs/en/model-config.md#automatic-model-fallback)**: moves your session to a fallback model after a flagged request
 
 #### Skills and commands that set a model
 
@@ -102,7 +103,13 @@ When a skill or command's [`model` value applies](https://code.claude.com/docs/e
 
 On most models, changing the [effort level](https://code.claude.com/docs/en/model-config.md#adjust-effort-level) mid-session means the next request reads the entire conversation history with no cache hits. While the cache is still warm, Claude Code asks you to confirm the change first.
 
-With an API key or a Claude subscription, changing effort keeps the cache on Fable 5.1 and later, Opus 5.5, Sonnet 5.5, and Haiku 5.5. Claude Code [applies the new level](https://code.claude.com/docs/en/model-config.md#when-a-new-effort-level-starts) without asking. On Amazon Bedrock, Google Cloud's Agent Platform, or a [Claude apps gateway](https://code.claude.com/docs/en/claude-apps-gateway), or when you set [`CLAUDE_CODE_DISABLE_EXPERIMENTAL_BETAS`](https://code.claude.com/docs/en/llm-gateway-protocol#disable-pre-release-capabilities) or your organization has a HIPAA configuration, it works as on most models.
+#### Models that keep cached context when effort changes
+
+On Fable 5.1 and later, Opus 5.5 and later, Sonnet 5.5 and later, and Haiku 5.5, your setup decides whether an effort change keeps the cache:
+
+* **An API key or a Claude subscription**: by default, the cache stays intact and Claude Code [applies the new level](https://code.claude.com/docs/en/model-config.md#when-a-new-effort-level-starts) without asking
+* **Amazon Bedrock, Google Cloud's Agent Platform, or a [Claude apps gateway](https://code.claude.com/docs/en/claude-apps-gateway)**: keeping the cache requires Claude Code v2.1.347 or later
+* **You set [`CLAUDE_CODE_DISABLE_EXPERIMENTAL_BETAS`](https://code.claude.com/docs/en/llm-gateway-protocol#disable-pre-release-capabilities), or your organization has a HIPAA configuration**: the next request has no cache hits
 
 ### Turning on fast mode
 
@@ -376,11 +383,21 @@ Disabling caching is occasionally useful when debugging caching behavior with a 
 
 The `DISABLE_PROMPT_CACHING_HAIKU` variable applies to the default Haiku model, the model the `haiku` alias resolves to. It disables caching wherever that model runs, including the main conversation when it is your main model. Covering the main conversation requires Claude Code v2.1.283 or later.
 
-A different Haiku version that you pin as your main model keeps caching; set `DISABLE_PROMPT_CACHING` to disable caching for it.
+The Sonnet and Opus variables cover only your [default version](https://code.claude.com/docs/en/model-config.md#model-aliases) of that model. For example, if your default Sonnet is Sonnet 5.6, `DISABLE_PROMPT_CACHING_SONNET` leaves caching on for Sonnet 5. To turn caching off for another version, set `DISABLE_PROMPT_CACHING`.
 
-`DISABLE_PROMPT_CACHING_SONNET` and `DISABLE_PROMPT_CACHING_OPUS` each apply to the model the `sonnet` or `opus` alias resolves to. If you set any other Sonnet or Opus model ID as your main model, that model keeps caching. For example, a session on `claude-sonnet-5` keeps caching while `sonnet` resolves to `claude-sonnet-5-5`. To disable caching for that model, set `DISABLE_PROMPT_CACHING`.
+### Set caching policy for an organization
 
-To set caching policy across an organization, put any of these or the [TTL variables](#cache-lifetime) in the `env` block of [managed settings](https://code.claude.com/docs/en/managed-settings.md). For normal use, leave caching enabled.
+To turn caching off for your organization, set `DISABLE_PROMPT_CACHING` in [managed settings](https://code.claude.com/docs/en/managed-settings.md):
+
+```json managed-settings.json theme={null}
+{
+  "env": {
+    "DISABLE_PROMPT_CACHING": "1"
+  }
+}
+```
+
+To set [how long the main conversation's cache lasts](#choose-the-ttl-yourself) instead, set `CLAUDE_CODE_PROMPT_CACHE_TTL` in the `env` block of managed settings.
 
 ## Related resources
 

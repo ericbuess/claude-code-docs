@@ -35,9 +35,7 @@ Use an artifact when terminal text is the wrong medium for what Claude produced:
 
 See [What you can build](#what-you-can-build) for prompts that match these, and [Pull live data with MCP connectors](#pull-live-data-with-mcp-connectors) for the connector-backed board's prompt.
 
-### What an artifact is not
-
-An artifact is a capture of work: one self-contained page with no backend, so it can't serve multiple routes. For a hosted internal tool with a backend, deploy it on your own infrastructure instead. See [Page constraints](#page-constraints) for the full set of limits.
+For an internal tool that needs a backend, deploy it on your own infrastructure instead of publishing an artifact. See [Page constraints](#page-constraints) for what an artifact's page can load.
 
 ## Create an artifact
 
@@ -66,7 +64,7 @@ If Claude responds that it can't publish, or writes a local HTML file without a 
 
 ### When Claude Code asks before publishing
 
-Depending on your permission mode, a new artifact that Claude publishes in response to a prompt you type can go through without a permission prompt.
+Depending on your permission mode, a new artifact that Claude publishes in response to a prompt you type can go through without a permission prompt. For a cloud scheduled task, see [When a run publishes an artifact without asking](https://code.claude.com/docs/en/routines.md#when-a-run-publishes-an-artifact-without-asking).
 
 Outside `bypassPermissions` mode, the publish needs your approval in cases such as these, or the classifier's review in [auto mode](https://code.claude.com/docs/en/permission-modes.md#eliminate-prompts-with-auto-mode):
 
@@ -130,7 +128,10 @@ Claude Code reads the list from your claude.ai account, so `/artifacts` works in
 
 A new artifact is visible only to you. To share it, open the artifact in your browser and use the **Share** control in the page header.
 
-Viewers in your organization can see who published the page: on an artifact shared within your organization, your name is in the title menu, and on a public artifact it's in the page header for signed-in viewers in your organization. A viewer who opens a public link without signing in, or from outside your organization, sees the label `Content is user-generated and unverified.` instead of your name.
+Some viewers can see who published the artifact:
+
+* **Signed-in viewers in your organization**: they see your name in the title menu of an artifact shared within your organization, and in the page header of a public artifact
+* **Other viewers of a public link**: they see your username if you've added the artifact to your [Claude profile](https://support.claude.com/en/articles/18519800). Otherwise, they see `Content is user-generated and unverified.` instead of your name
 
 Who you can share with depends on your plan:
 
@@ -257,7 +258,7 @@ When a connector-backed page renders but its live sections stay empty for a view
 
 ## Offer a file download
 
-An artifact can offer people a file the page generates, such as a CSV export of a table or a PNG of a chart. They save it through a button or other control that uses the downloads capability claude.ai gives artifacts.
+An artifact can offer [viewers](#share-an-artifact) a file that the page generates, such as a CSV export of a table or a PNG of a chart. They save it through a button or other control that uses the downloads capability that claude.ai gives artifacts.
 
 The artifact viewer on claude.ai blocks any download the page starts itself, including links to `data:` or `blob:` URLs. If a page has download buttons built that way, ask Claude to rebuild them with the downloads capability.
 
@@ -273,7 +274,7 @@ People in your Team or Enterprise organization can save files from most artifact
 
 ## What you can build
 
-An artifact is a single HTML page, so anything you can express in HTML, CSS, and inline JavaScript is in scope. The patterns below come up most often.
+An artifact is a web page, so anything you can express in HTML, CSS, and inline JavaScript is in scope. The patterns below come up most often.
 
 ### Walk through a change
 
@@ -433,8 +434,7 @@ Each artifact is served under a strict Content Security Policy (CSP) that limits
 | Constraint | Effect |
 | :- | :- |
 | External fonts and scripts | The page can load typefaces from Google Fonts. It can load scripts from [six public CDN hosts](https://code.claude.com/docs/en/network-config.md#third-party-hosts-for-artifact-fonts-and-libraries): cdnjs, Tailwind, jQuery, unpkg, Plotly, and selected paths on jsDelivr such as `/npm/`. |
-| Other external requests | The CSP blocks all other third-party scripts. An image from your server or a `fetch`, XHR, or WebSocket call to your API fails. Claude therefore loads any library the page needs from one of the allowed CDNs, inlines all other CSS and JavaScript, and embeds images as data URIs. [Connector calls](#pull-live-data-with-mcp-connectors) go through claude.ai, which makes the network call itself. |
-| No backend | An artifact is a static page. It can't authenticate viewers itself. |
+| Other external requests | The CSP blocks the page from loading scripts from other hosts. An image from your server or a `fetch`, XHR, or WebSocket call to your API fails. [Connector calls](#pull-live-data-with-mcp-connectors) go through claude.ai, which makes the network call itself. |
 | Downloads | To let people save a file the page generates, Claude declares the downloads capability. See [Offer a file download](#offer-a-file-download). |
 | Source file types | Claude publishes the page from an HTML file saved as UTF-8. A file that doesn't decode, or that contains the replacement character `U+FFFD`, is [refused](https://code.claude.com/docs/en/errors.md#the-source-file-is-not-valid-utf-8-text). |
 | Source location | A file at a path that names a network host is refused without being read. See [Not published: that file is on a network share](https://code.claude.com/docs/en/errors.md#not-published-that-file-is-on-a-network-share) for which paths are refused and the mapped-drive exception on Windows. |

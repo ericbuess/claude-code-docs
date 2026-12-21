@@ -282,9 +282,9 @@ In any session, you can also ask Claude in the prompt box to fix what the review
 
 To have Claude fix failing checks, or to have GitHub merge the pull request, turn on **Auto-fix** or **Merge when ready**. After you open a pull request, it appears in the **Changes** card of the [session details panel](#see-session-details) with the status of its CI checks. Open the **⋯** menu beside its title:
 
-* **Auto-fix**: in a local session, Claude also addresses new review comments that someone other than you leaves. The comment's author has to be the repository's owner, an organization member, a collaborator, or a GitHub App.
-* **Merge when ready**: turns on GitHub's auto-merge for the PR. In a local session, Desktop requests a squash merge unless the base branch uses a merge queue.
-  * **In SSH and WSL sessions**: **Merge when ready** is disabled, so turn on auto-merge for the pull request on GitHub
+* **Auto-fix**: in a local, SSH, or WSL session, Claude also addresses new review comments that someone other than you leaves. The comment's author has to have push access to the repository or be a GitHub App.
+* **Merge when ready**: turns on GitHub's auto-merge for the PR. In a local, SSH, or WSL session, Desktop requests a squash merge unless the repository disallows squash merging or the base branch uses a merge queue.
+  * **In SSH and WSL sessions**: you can turn on **Merge when ready** for pull requests on github.com that list your account as the author. For any other pull request, turn on auto-merge on GitHub.
   * **If the repository doesn't allow auto-merge**: **Merge when ready** doesn't turn on, so enable auto-merge in your [GitHub repository settings](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/configuring-pull-request-merges/managing-auto-merge-for-pull-requests-in-your-repository) first
 * **[Earlier layout](#check-which-layout-you-have)**: once the session has a pull request, click **CI** on its status bar.
 
@@ -317,7 +317,15 @@ To work across screens, pop a pane such as the diff or terminal out into its own
 
 The session details panel is a set of cards beside the chat that show where the session runs, what it changed, and what it's running. The panel appears after you start a session, while the chat is wide enough for it.
 
-In a local session, if the panel's **Environment** card shows **Instructions** and **Memory**, you can view and edit the folder's [`CLAUDE.md`](https://code.claude.com/docs/en/memory#claude-md-files) and [auto memory](https://code.claude.com/docs/en/memory.md#auto-memory). You need a Pro, Max, Ultra, Team, or Enterprise plan and Claude Desktop [v18.19841.0 or later](#check-your-version). Click **Instructions** or **Memory**, or open [**Edit environment**](#use-edit-or-remove-a-saved-environment) for a saved local environment. If **Instructions** is empty, click **Draft for me** to have Claude suggest instructions from the folder's files.
+#### View or edit instructions and memory
+
+In a local session, if the panel's **Environment** card shows **Instructions** and **Memory**, you can view and edit the folder's [`CLAUDE.md`](https://code.claude.com/docs/en/memory#claude-md-files) and the [auto memory](https://code.claude.com/docs/en/memory.md#auto-memory) saved on your computer:
+
+* **Requirements**: a Pro, Max, Ultra, Team, or Enterprise plan and Claude Desktop [v18.19841.0 or later](#check-your-version)
+* **Open them**: click **Instructions** or **Memory**, or open [**Edit environment**](#use-edit-or-remove-a-saved-environment) for a saved local environment
+* **Start from a draft**: if **Instructions** is empty, click **Draft for me** to have Claude suggest instructions from the folder's files
+
+In an SSH or WSL session, if the **Environment** card shows **Instructions** and **Memory**, you can view both. If either is view-only, ask Claude to change it.
 
 #### Hide or show the session details panel
 
@@ -327,7 +335,7 @@ If the panel disappears when a mod's [backdrop](https://code.claude.com/docs/en/
 
 ### Minimize a pane
 
-To keep the Terminal, Browser, [iOS Simulator](https://code.claude.com/docs/en/desktop-ios-simulator.md), or a [side chat](#ask-a-side-question-without-derailing-the-session) in view at a small size, click **Minimize** in the pane's header. The button requires Claude Desktop v4.0.0 or later. With a [third-party provider](https://code.claude.com/docs/en/third-party-integrations.md) it requires v5.11492.0 or later, so [check your version](#check-your-version). The Browser pane has the button only in local sessions.
+To keep the Terminal, Browser, [iOS Simulator](https://code.claude.com/docs/en/desktop-ios-simulator.md), or a [side chat](#ask-a-side-question-without-derailing-the-session) in view at a small size, click **Minimize** in the pane's header. The button requires Claude Desktop v4.0.0 or later. With a [third-party provider](https://code.claude.com/docs/en/third-party-integrations.md) it requires v5.11492.0 or later, so [check your version](#check-your-version). In a cloud session, the Browser pane doesn't have the button.
 
 The minimized pane appears in the [session details panel](#see-session-details) or floats in a corner of the chat:
 
@@ -354,7 +362,8 @@ To open a file Claude mentions, click its path in the chat.
 To edit a file yourself, use the [file pane](#arrange-your-workspace):
 
 * **Local sessions**: you can edit files inside the session's working directory, except some view-only ones such as `.mcp.json` and `.claude/settings.json`. To change one, [open it in another app](#open-files-in-other-apps).
-* **Cloud, SSH, and WSL sessions**: the file pane is view-only, so ask Claude to make edits.
+* **SSH sessions on a Linux machine, and WSL sessions**: you can edit most text files too. Requires Claude Desktop v19.28495.1 or later.
+* **If the file pane is view-only**: ask Claude to edit the file. View-only cases include cloud sessions, SSH sessions on a macOS or Windows machine, and SSH or WSL sessions with a [third-party provider](https://code.claude.com/docs/en/third-party-integrations.md).
 
 #### Save edits in the file pane
 
@@ -566,12 +575,16 @@ To include gitignored files like `.env` in new worktrees, create a [`.worktreein
 >
 > Session isolation requires [Git](https://git-scm.com/downloads). Most Macs include Git by default. Run `git --version` in Terminal to check; if it prints a version number, Git is installed. If you run into Git errors, ask Claude in [Cowork](https://claude.com/product/cowork) to help troubleshoot your setup.
 
-### Add folders to a session
+### Add or remove folders in a session
 
 Add folders before the session starts or while it runs:
 
-* **Before a local session starts**: add the folders under **Folders** when you [create a saved environment](#create-a-saved-environment) or edit one, then [start the session from that saved environment](#use-edit-or-remove-a-saved-environment).
+* **Before a local or SSH session starts**: add the folders under **Folders** when you [create a saved environment](#create-a-saved-environment) or edit one, then [start the session from that saved environment](#use-edit-or-remove-a-saved-environment).
 * **While a local or [SSH](#ssh-sessions) session runs**: click **+** next to the prompt box and select **Add folder**. Claude works in that folder itself, with no [worktree](#run-a-session-in-its-own-worktree).
+
+To remove an added folder from a session on Claude Desktop [v18.57950.1 or later](#check-your-version), right-click its name in the **Environment** card of the [session details panel](#see-session-details) and select **Remove folder**. If you can't remove a folder, such as the project folder, a folder with its own worktree, or a cloud session's repository, [start a new session](#start-a-session) without it.
+
+Claude can still reach a folder you removed or didn't add, for example through a parent folder in the session, the [`permissions.additionalDirectories`](https://code.claude.com/docs/en/settings-reference#permissions-additionaldirectories) setting, or [Auto or Bypass permissions mode](#choose-a-permission-mode).
 
 ### Archive a session
 
@@ -592,7 +605,8 @@ You can lose work in a session's worktree when the session is archived, so save 
 
 You group, sort, and find sessions from an icon in the sidebar's session list:
 
-* **Current layout**: hover over a heading in the session list to show the **Group and sort** icon, then click it. To find archived sessions, select **View all**, the menu's last row, then open the **Archived** tab. If you don't see an **Archived** tab, open the **Active** menu and select **Archived**.
+* **Current layout**: hover over a heading in the session list to show the **Group and sort** icon, then click it.
+  * To find archived sessions, select **View all**, then open the **Archived** tab. If you don't see that tab, open the **Active** menu and select **Archived**.
 * **[Earlier layout](#check-which-layout-you-have)**: the **Filter** icon shows without hovering. Click it to arrange the list with **Group by** or **Sort by**. To show archived sessions, select **Status**, then **Archived**.
 
 To rename a session, open it and click the session title in the title bar.
@@ -676,7 +690,9 @@ To continue a claude.ai chat in the **Code** tab, move it to a new [local sessio
 * **Move the chat**: right-click it in the sidebar's list of chats and select **Move to Claude Code**. If the move succeeds, a new session opens and the original chat is archived. To restore it, select **Move back to Chat** in the [session menu](#continue-in-another-surface). If you move the chat back, the Code session remains.
 * **Add the chat**: type `@` in a local session's prompt box and pick the chat. The original chat stays where it is.
 
-Claude Code saves a copy of the chat on your computer, which later sessions can read. Deleting the chat leaves the copy. To remove the copy, delete the session, on [claude.ai/code](https://claude.ai/code) too if it's listed there. Other copies may remain. Anthropic also keeps a copy of the session: see [Data usage](https://code.claude.com/docs/en/data-usage.md) for how it's used and [how to delete it](https://code.claude.com/docs/en/data-usage.md#data-retention).
+Claude Code saves a copy of the chat on your computer, which later sessions can read. The copy can include the chat's files and tool results. Deleting the chat leaves the copy. If your organization sets a [custom data retention period](https://support.claude.com/en/articles/10440198-configure-custom-data-retention-controls-for-enterprise-plans) for chats, that period doesn't apply to the copy.
+
+To remove the copy, delete the session, on [claude.ai/code](https://claude.ai/code) too if it's listed there. Other copies may remain. Anthropic also keeps a copy of the session: see [Data usage](https://code.claude.com/docs/en/data-usage.md) for how it's used and [how to delete it](https://code.claude.com/docs/en/data-usage.md#data-retention).
 
 ### Control which sessions appear on your other devices
 
@@ -1108,7 +1124,7 @@ If you set `API_TIMEOUT_MS` or `ANTHROPIC_BASE_URL` and nothing changed in your 
 
 #### Turn off extended thinking
 
-[Extended thinking](https://code.claude.com/docs/en/model-config.md#extended-thinking) is enabled by default, which improves performance on complex reasoning tasks but uses additional tokens. To turn it off, set `MAX_THINKING_TOKENS` to `0` in a [saved local environment](#set-environment-variables-for-local-sessions) or the [local environment editor](#use-the-local-environment-editor). Thinking then turns off on the Anthropic API, except on Opus 5.5, Sonnet 5.5, Haiku 5.5, and the Fable models, which always use extended thinking.
+[Extended thinking](https://code.claude.com/docs/en/model-config.md#extended-thinking) is enabled by default, which improves performance on complex reasoning tasks but uses additional tokens. To turn it off, set `MAX_THINKING_TOKENS` to `0` in a [saved local environment](#set-environment-variables-for-local-sessions) or the [local environment editor](#use-the-local-environment-editor). Thinking then turns off on the Anthropic API for [models that allow it](https://code.claude.com/docs/en/model-config.md#where-you-cant-turn-thinking-off).
 
 On Opus 5, also select effort `high` or lower before you start the session. In the [current layout](#check-which-layout-you-have), open the model picker and select a level under **Effort**. If you started the session at a higher level, start a new one at `high` or lower.
 

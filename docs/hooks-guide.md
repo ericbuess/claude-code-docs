@@ -910,7 +910,7 @@ This example verifies that tests pass before allowing Claude to stop, and uses t
         "hooks": [
           {
             "type": "agent",
-            "prompt": "Verify that all unit tests pass. Run the test suite and check the results. $ARGUMENTS",
+            "prompt": "Verify that all unit tests pass. Run `npm test` and check the results. $ARGUMENTS",
             "timeout": 120
           }
         ]

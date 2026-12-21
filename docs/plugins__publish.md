@@ -80,7 +80,7 @@ If the plugin is in a git repository, people can clone it and load the checkout,
 * **For one session**: they start Claude Code from their shell with `claude --plugin-dir ./deploy-helper`, where the path is the clone, the unzipped folder, or the `.zip` itself. See [Flags that load a plugin for one session](https://code.claude.com/docs/en/plugins/cli-reference.md#flags-that-load-a-plugin-for-one-session).
 * **For every session**: they move the plugin directory, with its `.claude-plugin/plugin.json`, under `~/.claude/skills/`. From then on Claude Code loads it at startup, unless their administrator has [blocked skills-directory plugins](https://code.claude.com/docs/en/plugins/loading.md#skills-directory-plugins-blocked-by-managed-settings).
 
-To let people install by name and update with a command, [publish through your own marketplace](#publish-through-your-own-marketplace).
+To let your users install by name and update with a command, [publish through your own marketplace](#publish-through-your-own-marketplace).
 
 ### Ship a plugin with your own tool
 
@@ -110,7 +110,7 @@ Replace `your-marketplace` with a name that other authors are unlikely to pick, 
 
 ### Control who can install
 
-Anyone who can clone the repository can install from it, so if the repository is private, the marketplace is private too. For hosts other than a git repository, see [Host a marketplace](https://code.claude.com/docs/en/plugins/host-marketplace.md). To reach everyone at a company, including people who don't use git, see [Roll out to a whole company](https://code.claude.com/docs/en/plugins/host-marketplace.md#roll-out-to-a-whole-company).
+Anyone who can clone the repository can install from it, so if the repository is private, the marketplace is private too. For hosts other than a git repository, see [Host a marketplace](https://code.claude.com/docs/en/plugins/host-marketplace.md). To reach everyone at a company, including those who don't use git, see [Roll out to a whole company](https://code.claude.com/docs/en/plugins/host-marketplace.md#roll-out-to-a-whole-company).
 
 ### Tell users how to install
 
@@ -132,34 +132,41 @@ Users receive a release when they ask for it or when auto-update is on for your 
 
 ## Submit to Anthropic's directory
 
-[Anthropic's directory](https://claude.ai/directory) is the catalog people browse on claude.ai and in Cowork to add plugins and connectors. One listing there reaches people on claude.ai, in Cowork, and in Claude Code. You submit from the developer portal at [claude.ai/directory/manage](https://claude.ai/directory/manage), and [Submit a plugin](https://claude.com/docs/plugins/submit#submit-a-plugin) on claude.com walks through the portal.
+[Anthropic's directory](https://claude.ai/directory) is the catalog that users browse on claude.ai and in Cowork to add plugins and connectors. Your listing also reaches Claude Code users. You submit from the developer portal at [claude.ai/directory/manage](https://claude.ai/directory/manage), and [Submit a plugin](https://claude.com/docs/plugins/submit#submit-a-plugin) on claude.com walks through the portal.
 
 Anthropic's official marketplace, `claude-plugins-official`, doesn't take submissions through the directory portal.
 
-To submit a plugin:
+To submit a plugin, follow these steps:
 
 **1. Confirm you can submit**
 
-Submitting requires a paid claude.ai plan. On Pro, Max, and Ultra you submit from your own account. On Team and Enterprise, an Owner can submit, and on Enterprise an Owner can also grant the **Directory** permission to other members through a custom role under [**Organization settings > Roles**](https://claude.ai/admin-settings/roles). See [Confirm you can submit to the directory](https://claude.com/docs/directory/publish#confirm-you-can-submit-to-the-directory).
+Submitting requires a paid claude.ai plan. On Team and Enterprise, you also need a [role that can submit](https://claude.com/docs/directory/publish#confirm-you-can-submit-to-the-directory), such as Owner.
 
 **2. Validate the plugin locally**
 
-Run `claude plugin validate ./your-plugin --strict` in your shell. Replace `./your-plugin` with the path to your plugin directory. The command catches manifest errors locally; [plugin validate](https://code.claude.com/docs/en/plugins/cli-reference.md#plugin-validate) lists which files each run reads. The portal applies additional directory rules that the CLI doesn't check, so a clean local run doesn't guarantee a clean portal validation.
+To find [problems that would get a submission refused](https://code.claude.com/docs/en/plugins/cli-reference.md#check-a-plugin-against-anthropics-directory), run this command in your shell, replacing `./your-plugin` with the path to your plugin directory:
 
-The [plugin pre-submission checklist](https://claude.com/docs/plugins/pre-submission-checklist#run-the-checks-before-you-submit) on claude.com has the checks to run and fix before you submit.
+```bash theme={null}
+claude plugin validate ./your-plugin --profile directory --strict
+```
 
-**3. Check what loads where**
+The `--profile directory` flag requires Claude Code v2.1.305 or later.
 
-Some plugin components are Claude Code-only and don't load on claude.ai or in Cowork. The [component support table](https://claude.com/docs/plugins/platform-support#compare-component-support-by-app) lists each component by app, so you know what users outside Claude Code will get.
+**3. Work through the pre-submission checklist**
 
-**4. Submit in the developer portal**
+The `claude plugin validate` command runs a subset of Anthropic's directory checks, so also work through the [plugin pre-submission checklist](https://claude.com/docs/plugins/pre-submission-checklist#run-the-checks-before-you-submit) on claude.com.
+
+**4. Check which components load outside Claude Code**
+
+To see which of your plugin's components load on claude.ai and in Cowork, check the [component support table](https://claude.com/docs/plugins/platform-support#compare-component-support-by-app) on claude.com.
+
+**5. Submit in the developer portal**
 
 Open the developer portal at [claude.ai/directory/manage](https://claude.ai/directory/manage) and follow [Submit a plugin](https://claude.com/docs/plugins/submit#submit-a-plugin) on claude.com.
 
 The rest of the process is documented on claude.com:
 
 * [Prepare for review](https://claude.com/docs/directory/publish#prepare-for-review): what happens to each version before it's published
-* [Update a published plugin](https://claude.com/docs/plugins/submit#update-a-published-plugin): how a new version reaches the people who have your plugin
 * [Submit your plugin, and your MCP server as a connector](https://claude.com/docs/directory/publish#submit-your-plugin-and-your-mcp-server-as-a-connector): what you can submit
 * [Move an earlier submission to the developer portal](https://claude.com/docs/directory/publish#move-an-earlier-submission-to-the-developer-portal): what to do if you submitted a plugin through one of the earlier submission forms, before the portal existed
 
@@ -216,4 +223,4 @@ If your plugin needs another plugin from the same marketplace to be enabled, lis
 * [Host and maintain a marketplace](https://code.claude.com/docs/en/plugins/host-marketplace.md): release new versions and keep users up to date
 * [Plugin dependencies](https://code.claude.com/docs/en/plugins/dependencies.md): declare and version the plugins yours relies on
 * [Recommend your plugin from your CLI](https://code.claude.com/docs/en/plugins/cli-hints.md): prompt Claude Code users of your CLI to install the plugin
-* [Measure plugin cost and usage](https://code.claude.com/docs/en/plugins/measure.md): see what your plugin costs in context and whether people use it
+* [Measure plugin cost and usage](https://code.claude.com/docs/en/plugins/measure.md): see what your plugin costs in context and where its usage shows up

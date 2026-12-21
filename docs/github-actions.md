@@ -393,7 +393,7 @@ These are the most commonly used inputs. Each maps to a `with:` key in the `anth
 | - | - | - |
 | `prompt` | Instructions for Claude, as plain text or a [skill](https://code.claude.com/docs/en/skills.md) invocation. When omitted, Claude responds to the [trigger phrase](#interactive-and-automation-modes) instead | No |
 | `claude_args` | CLI arguments passed to Claude Code | No |
-| `anthropic_api_key` | Claude API key | For the Claude API, unless you use `claude_code_oauth_token` or [workload identity federation](#set-up-for-an-organization). Not used for Bedrock, Agent Platform, or Foundry |
+| `anthropic_api_key` | Claude API key | For the Claude API, unless you use `claude_code_oauth_token` or [workload identity federation](#set-up-for-an-organization). Not used for Bedrock, Agent Platform, or Foundry. For an [LLM gateway](https://code.claude.com/docs/en/llm-gateway-connect.md#github-actions), set the credential in the step's `env` block |
 | `claude_code_oauth_token` | OAuth token for authenticating with a Claude subscription, generated with `claude setup-token` | No |
 | `github_token` | Token for GitHub operations. When omitted, the Claude Code GitHub Action authenticates as the Claude GitHub App | No |
 | `plugin_marketplaces` | Newline-separated list of plugin marketplace Git URLs | No |
@@ -417,7 +417,7 @@ claude_args: "--max-turns 5 --model claude-sonnet-5 --mcp-config /path/to/config
 Common arguments:
 
 * `--max-turns`: limit the number of conversation turns
-* `--model`: model to use, for example `claude-sonnet-5`. Without this argument, the Claude Code GitHub Action uses the Claude Code [default model](https://code.claude.com/docs/en/model-config.md)
+* `--model`: model to use, for example `claude-sonnet-5`. Without this argument, Claude Code uses the [default model](https://code.claude.com/docs/en/model-config.md#default-model-setting) for your account type and for the version that the action installs. That version can be older than the latest release
 * `--mcp-config`: path to [MCP configuration](https://code.claude.com/docs/en/mcp.md)
 * `--allowedTools`: comma-separated list of tools to pre-approve. The `--allowed-tools` alias also works
 * `--debug`: enable debug output

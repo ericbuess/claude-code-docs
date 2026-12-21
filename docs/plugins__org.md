@@ -172,7 +172,9 @@ For the common lockdown, which allows the official marketplace and your own, see
 Both lists apply before anything downloads and again at session start:
 
 * **Before a download**: the lists apply when a user adds a marketplace and on every install, update, refresh, and auto-update.
-* **At session start**: the lists apply again to plugins that are already installed, so an installed plugin whose marketplace source no longer matches doesn't load. `/plugin` lists it with `Marketplace "<name>" is not in the allowed marketplace list` or `Marketplace "<name>" is blocked by enterprise policy`.
+* **At session start**: Claude Code checks installed marketplace plugins again. When a list stops one from loading, `/plugin` shows an error such as one of these:
+  * `Marketplace "<name>" is not in the allowed marketplace list`
+  * `Marketplace "<name>" is blocked by enterprise policy`
 
 Where the two lists are enforced depends on where you set them:
 

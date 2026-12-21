@@ -157,7 +157,9 @@ See [Create and distribute a plugin marketplace](https://code.claude.com/docs/en
 
 ### Pre-register GHES marketplaces with managed settings
 
-The `extraKnownMarketplaces` setting pre-registers a marketplace so developers get it without manual setup. It works from [any settings file](https://code.claude.com/docs/en/settings-reference.md#extraknownmarketplaces), including a repository's `.claude/settings.json`; managed settings deliver it organization-wide:
+To give developers a GHES marketplace without manual setup, add it to the [`extraKnownMarketplaces` setting](https://code.claude.com/docs/en/settings-reference#extraknownmarketplaces) in [managed settings](https://code.claude.com/docs/en/managed-settings.md#delivery-mechanisms). Use a full git URL, because the `owner/repo` shorthand resolves to github.com. Prefer HTTPS, because SSH clones fail on machines that don't already trust your GHES host key.
+
+This example registers a marketplace named `internal-tools`:
 
 ```json theme={null}
 {
@@ -172,12 +174,7 @@ The `extraKnownMarketplaces` setting pre-registers a marketplace so developers g
 }
 ```
 
-Claude Code installs these marketplaces locally: it registers each entry and clones the repository with the machine's existing git credentials. This path does not go through claude.ai, so the per-user GitHub Enterprise connection is not required. For a successful rollout:
-
-* **Use a full git URL.** The `owner/repo` shorthand always resolves to github.com and cannot reference a GHES host.
-* **Prefer HTTPS URLs.** SSH clones fail on machines that do not already trust your GHES host key. An HTTPS URL with your organization's standard git credential helper works on any machine with credentials configured.
-* **Confirm each machine can clone from your GHES host.** If a machine lacks credentials, the clone fails without prompting for them, and the `/plugin` **Errors** tab shows why.
-* **Confirm the setting reaches each machine.** A managed settings file only takes effect on machines it's deployed to, for example through your device management system. See [Deploy managed settings](https://code.claude.com/docs/en/managed-settings.md#delivery-mechanisms) for file locations.
+Claude Code clones the repository with each machine's existing git credentials. If a machine lacks credentials, the clone fails without prompting for them, and the `/plugin` **Errors** tab shows why.
 
 ### Allowlist GHES marketplaces in managed settings
 
@@ -221,10 +218,10 @@ If adding a GHES marketplace from your user settings fails with a generic error 
 
 Connect your GitHub Enterprise account in one of these places, then add the marketplace again:
 
-* **Repository picker**: on [claude.ai/code](https://claude.ai/code), the repository picker offers a connect option for each configured GHES instance.
-* **Git providers page**: if you're an Owner, go to the GitHub section of [**Organization settings > Git providers**](https://claude.ai/admin-settings/source-control) and click **Connect**, or **Add organization** once an account is connected. Select the GHES hostname under **GitHub instance**, then click **Connect**.
+* **Repository picker**: on [claude.ai/code](https://claude.ai/code), open the repository picker and select the connect option for your GHES instance.
+* **Git providers page**: if you're an Owner, go to the GitHub section of [**Organization settings > Git providers**](https://claude.ai/admin-settings/source-control) and click the **Connect** or **Add organization** button. Select the GHES hostname in the **GitHub instance** dropdown, then click the **Connect** button.
 
-Alternatively, ask an Owner to add the marketplace in the organization plugin settings, which removes the per-user connection requirement.
+To use the marketplace without connecting your own account, ask an Owner to add it in the [organization plugin settings](#plugin-marketplaces-on-ghes).
 
 On other claude.ai surfaces, a "Repository not found. If it's private, GitHub access is required" error on a GHES marketplace usually indicates the same missing connection. Connect your GitHub Enterprise account through one of the paths above, then try again.
 

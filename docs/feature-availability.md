@@ -109,7 +109,7 @@ These features work in the local CLI but depend on a server-side capability that
       <td>✗</td>
       <td>✗</td>
       <td>✓ ([With conditions](https://code.claude.com/docs/en/fast-mode.md#use-fast-mode-on-claude-models-on-google-cloud-anthropic-managed))</td>
-      <td>✓ ([Fable 5.2, with conditions](https://code.claude.com/docs/en/fast-mode.md#use-fast-mode-on-agent-platform))</td>
+      <td>✓ ([With conditions](https://code.claude.com/docs/en/fast-mode.md#use-fast-mode-on-agent-platform))</td>
       <td>✗</td>
     </tr>
 
@@ -301,7 +301,7 @@ Each tab lists what is unavailable or partially supported on that provider, with
 > **Partial support:**
 >
 > * [Desktop](https://code.claude.com/docs/en/desktop.md): via [Claude Desktop on 3P](https://claude.com/docs/third-party/claude-desktop/configuration#inferenceprovider). Requires Claude Desktop v19.9903.0 or later
-> * [Fast mode](https://code.claude.com/docs/en/fast-mode.md#use-fast-mode-on-claude-models-on-google-cloud-anthropic-managed): Opus 5.5 and Fable 5.2 in Claude Code v2.1.352 or later
+> * [Fast mode](https://code.claude.com/docs/en/fast-mode.md#use-fast-mode-on-claude-models-on-google-cloud-anthropic-managed): Opus 5.5 and later, and Fable 5.2
 > * [Cross-session messaging](https://code.claude.com/docs/en/cross-session-messaging.md): between your sessions on this machine only <sup>[5](#fn5)</sup>
 > * [Zero Data Retention](https://platform.claude.com/docs/en/build-with-claude/claude-models-on-google-cloud/anthropic-managed#data-retention): available on request. Contact your Anthropic account representative
 >
@@ -317,7 +317,7 @@ Each tab lists what is unavailable or partially supported on that provider, with
 >
 > * [Desktop](https://code.claude.com/docs/en/desktop.md): via [Claude Desktop on 3P](https://claude.com/docs/third-party/claude-desktop/overview)
 > * [Web search](https://code.claude.com/docs/en/tools-reference.md#websearch-tool-behavior): Opus 4, Sonnet 4, Haiku 4.5, and later models
-> * [Fast mode](https://code.claude.com/docs/en/fast-mode.md#use-fast-mode-on-agent-platform): Fable 5.2 in the `global`, `us`, and `eu` regions, or standard speed if Agent Platform refuses fast mode
+> * [Fast mode](https://code.claude.com/docs/en/fast-mode.md#use-fast-mode-on-agent-platform): Opus 5.6 and Fable 5.2 in the global region and the US and EU multi-regions, or standard speed if Agent Platform refuses fast mode
 > * [Auto mode](https://code.claude.com/docs/en/permission-modes.md#enable-auto-mode-on-bedrock-agent-platform-or-foundry): Opus 4.6 and Sonnet 4.6 require Claude Code v2.1.328 or later, and Haiku 5.5 requires v2.1.293 or later
 > * [Cross-session messaging](https://code.claude.com/docs/en/cross-session-messaging.md): between your sessions on this machine only <sup>[5](#fn5)</sup>
 > * [Zero Data Retention](https://code.claude.com/docs/en/zero-data-retention.md): subject to your Google Cloud agreement
@@ -357,6 +357,7 @@ In Enterprise organizations with the [HIPAA configuration](https://code.claude.c
 | :- | :- | :- | :- | :- | :- |
 | [Cloud sessions](https://code.claude.com/docs/en/claude-code-on-the-web.md) | ✓ | ✓ | ✓ | ✓ | ✓ <sup>[6](#fn6)</sup> |
 | [Cloud scheduled tasks](https://code.claude.com/docs/en/routines.md) | ✓ | ✓ | ✓ | ✓ | ✓ |
+| [`/big-bets`](https://code.claude.com/docs/en/claude-code-on-the-web#big-bets) | ✗ | ✓ | ✓ | [Premium seats](https://support.claude.com/en/articles/9266767-what-is-the-team-plan) | Owner-enabled <sup>[6](#fn6)</sup> |
 | [Remote Control](https://code.claude.com/docs/en/remote-control.md) | ✓ | ✓ | ✓ | Owner-enabled | Owner-enabled |
 | Voice calls ([Desktop and claude.ai/code](https://code.claude.com/docs/en/desktop.md#talk-to-claude-in-a-voice-call)) | ✓ | ✓ | ✓ | ✓ | ✗ |
 | [Channels](https://code.claude.com/docs/en/channels.md) | ✓ | ✓ | ✓ | Admin-enabled | Admin-enabled |

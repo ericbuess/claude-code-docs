@@ -84,12 +84,13 @@ An execution environment is the machine where Claude edits files and runs comman
 
 ### Execution environments
 
-Claude Code runs in three environments, each with different tradeoffs for where your code executes.
+Claude Code can run in these environments, each with different tradeoffs for where your code executes.
 
 | Environment | Where code runs | Use case |
 | - | - | - |
 | **Local** | Your machine | Default. Full access to your files, tools, and environment |
 | **Cloud** | Anthropic-managed VMs, or [self-hosted environments](https://code.claude.com/docs/en/self-hosted-environments) your organization operates | Offload tasks, work on repos you don't have locally |
+| **SSH** | A remote machine that you can log in to over SSH, such as a dev box or your own VM | Work on the code on that machine from the desktop app, in an [SSH session](https://code.claude.com/docs/en/desktop-ssh.md) |
 | **Remote Control** | Your machine, controlled from a browser | Use the web UI while execution and your files stay local |
 
 ### Interfaces

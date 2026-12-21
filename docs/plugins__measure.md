@@ -12,7 +12,7 @@ agent:
 
 # Measure plugin cost and usage
 
-> Measure a Claude Code plugin's token cost, find out whether people still use it, and pick the telemetry events for organization-wide plugin questions.
+> Measure a Claude Code plugin's token cost, find where its usage shows up, and pick the telemetry events for organization-wide plugin questions.
 
 Every session where a plugin is enabled includes the names and descriptions of its skills, agents, and commands in Claude's context, and those tokens count against the user's usage whether or not the plugin gets used. This page shows how to see that number for a plugin, how to reduce it if you maintain the plugin, and where usage shows up so you can tell whether a plugin is still being used.
 

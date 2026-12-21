@@ -61,7 +61,7 @@ Code Review skips reviews when any of these runs out:
 * **Organization spend limit**: your organization's overall monthly spend limit for usage credits. Raise it on the same page.
 * **Usage credits balance**: your organization's balance of usage credits. Add credits on the same page.
 
-Code Review also skips reviews once what's left is less than the expected cost of one review. When a review is skipped, developers see a [comment on the PR](https://code.claude.com/docs/en/code-review-troubleshooting.md#review-didn’t-run-and-the-pr-shows-a-budget-message) that names the cause and links to the usage settings.
+Code Review also skips reviews once what's left is less than the expected cost of one review. In these cases, developers see a [comment on the PR](https://code.claude.com/docs/en/code-review-troubleshooting.md#review-didn’t-run-and-the-pr-shows-a-budget-message).
 
 To monitor spend, use the [analytics dashboard](#view-usage).
 

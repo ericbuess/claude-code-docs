@@ -66,7 +66,7 @@ Keep the Anthropic API's host, `api.anthropic.com`, out of the allowed domains a
 
 A session can use a bundle only where the bundle applies. To choose where a bundle applies, open it from the **Bundles** tab under **Claude's access** in [**Organization settings > Claude Tag**](https://claude.ai/admin-settings/claude-tag), and use the switches under **Where it applies**:
 
-* **Slack, a workspace, or a channel**: the bundle reaches Claude Tag sessions there. See [where a bundle applies](https://claude.com/docs/claude-tag/admins/attach-to-scope#choose-where-a-bundle-applies). By default, people don't need a Claude account to ask Claude to use the bundle. To limit who can use Claude in Slack, see [Restrict who can use Claude](https://claude.com/docs/claude-tag/admins/restrict-access#restrict-who-can-use-claude).
+* **Slack, a workspace, or a channel**: the bundle reaches Claude Tag sessions there. See [where a bundle applies](https://claude.com/docs/claude-tag/admins/attach-to-scope#choose-where-a-bundle-applies). By default, Slack users there don't need a Claude account to ask Claude to use the bundle. To limit who can use Claude in Slack, see [Restrict who can use Claude](https://claude.com/docs/claude-tag/admins/restrict-access#restrict-who-can-use-claude).
 * **Everywhere**: the bundle also reaches other cloud sessions, such as those started at claude.ai/code. It reaches cloud sessions in Anthropic-hosted environments too.
 * **PR Steward**: PR Steward gets a bundle's credentials only when [its switch is on](https://code.claude.com/docs/en/pr-steward-setup.md#give-pr-steward-credentials-from-a-claude-tag-bundle).
 

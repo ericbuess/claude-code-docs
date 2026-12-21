@@ -14,9 +14,9 @@ agent:
 
 > Tune what Code Review flags on your pull requests with REVIEW.md and CLAUDE.md: recalibrate severity, skip paths, add checks, and see which copy applies.
 
-You can change what [Code Review](https://code.claude.com/docs/en/code-review.md) flags on your repository by committing instructions to it. This is how you cut nit volume, stop comments on generated files, or add a rule your team cares about. Put them in one of two files:
+You can change what [Code Review](https://code.claude.com/docs/en/code-review.md) flags on your repository by committing instructions to it. This is how you cut nit volume, stop comments on generated files, or add a rule your team cares about. Put the instructions in one of these files:
 
-* **`CLAUDE.md`**: [project instructions](https://code.claude.com/docs/en/memory.md) that Claude Code reads for every task, reviews included. Code Review reads them as project context and flags changes that violate them.
+* **`CLAUDE.md`**: [project instructions](https://code.claude.com/docs/en/memory.md) that Claude Code reads for every task, reviews included. Code Review also reads [`AGENTS.md` files](#use-claude-md-for-project-wide-rules).
 * **`REVIEW.md`**: instructions for reviews alone. Use it to say what your team wants flagged, at what severity, and what to skip.
 
 Add `REVIEW.md` at your repository root and merge it. Then [protect your default branch](#which-branch-review-md-is-read-from).
@@ -25,11 +25,11 @@ Add `REVIEW.md` at your repository root and merge it. Then [protect your default
 >
 > To change how thorough reviews are or when they run, ask an Owner to change the [review level](https://code.claude.com/docs/en/code-review-setup.md#set-the-default-review-level) or the [**Review runs** setting](https://code.claude.com/docs/en/code-review-setup.md#set-when-reviews-run).
 
-## Use CLAUDE.md for project-wide rules
+## Use CLAUDE.md or AGENTS.md for project-wide rules
 
-Put project-wide rules in your repository's `CLAUDE.md` files, which Code Review reads as project context. When a change clearly breaks one of their rules, Code Review can flag it at whichever [severity level](https://code.claude.com/docs/en/code-review-pull-requests.md#severity-levels) fits the issue.
+Put project-wide rules in your repository's `CLAUDE.md` or [`AGENTS.md`](https://code.claude.com/docs/en/memory#agents-md) files. When a change clearly breaks one of their rules, Code Review can flag it at whichever [severity level](https://code.claude.com/docs/en/code-review-pull-requests.md#severity-levels) fits the issue.
 
-A review reads the `CLAUDE.md` at your repository root and the `CLAUDE.md` files in the parent directories of each changed file. A subdirectory's `CLAUDE.md` is read when the pull request changes a file under that path.
+A review reads the `CLAUDE.md` at your repository root and the `CLAUDE.md` files in the parent directories of each changed file. You can put an `AGENTS.md` in the same directories, with or without a `CLAUDE.md` there.
 
 ## Use REVIEW\.md for review-only rules
 
@@ -171,8 +171,6 @@ Protect the [branch that `REVIEW.md` is read from](#which-branch-review-md-is-re
 
 #### Write a skill line that Code Review includes
 
-Use a folder name without spaces. A line with a space in its path stays in `REVIEW.md` as plain text, and the check run doesn't report it as a skipped include.
-
 For Code Review to include the skill from an `@` line, follow these rules:
 
 * **Path**: write the path as `.claude/skills/<folder>/SKILL.md` from the repository root, with the skill's folder directly under `skills/`. Unlike a file name at the root, a path of this form that matches no file is skipped and counted.
@@ -180,6 +178,7 @@ For Code Review to include the skill from an `@` line, follow these rules:
 * **File**: commit `SKILL.md` as a regular text file. If the file or a folder in its path is a symbolic link, replace the link with a copy.
 * **Size**: keep `SKILL.md` at 30,000 bytes or less, frontmatter included
 * **Count**: write at most eight skill lines. If you repeat a line, it counts again toward the eight.
+* **Folder name**: use a name without spaces. A line with a space in its path stays in `REVIEW.md` as plain text, and the check run doesn't report it as a skipped include.
 * **Blocks in `REVIEW.md`**: keep the `@` line out of code fences. Close every HTML comment and every `<pre>`, `<script>`, `<style>`, or `<textarea>` block above it.
 
 When Code Review skips a skill line for breaking the File, Size, Count, or Blocks rule, the check run's [message about skipped include lines](https://code.claude.com/docs/en/code-review-troubleshooting.md#the-check-run-mentions-review-md) counts it. The message appears only when the review applies `REVIEW.md` from a protected branch.
@@ -215,7 +214,7 @@ Where a rule depends on one of those characters, state it in words too.
 
 Code Review reads `REVIEW.md` from the pull request's base branch or from the default branch, never from the pull request's own changes. To change review behavior, merge the `REVIEW.md` change first.
 
-Keep `REVIEW.md` on your default branch and protect that branch. When a review reads the copy on a protected default branch, the first row of the table below, it honors these instructions from the root file:
+Keep `REVIEW.md` on your default branch and protect that branch. When a review reads the copy on a protected default branch, it honors these instructions from the root file:
 
 * Lowering a finding's severity
 * Excluding paths, files, or classes of issue

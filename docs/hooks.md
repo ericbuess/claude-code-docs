@@ -785,6 +785,8 @@ Hook events receive these fields as JSON, in addition to event-specific fields d
 | `scratchpad_dir` | Path to the session's [scratchpad directory](https://code.claude.com/docs/en/claude-directory.md#session-scratchpad-directory), where Claude keeps temporary working files. Absent when the session has no scratchpad or the temp directory is unavailable. Requires Claude Code v2.1.257 or later |
 | `permission_mode` | Current [permission mode](https://code.claude.com/docs/en/permissions.md#permission-modes): `"default"`, `"plan"`, `"acceptEdits"`, `"auto"`, `"dontAsk"`, or `"bypassPermissions"`. The mode labeled **Manual** arrives as `"default"`, never as `"manual"`, so scripts that match `"default"` keep working. Not all events receive this field. Check the JSON example in each [hook event](#hook-events) section |
 | `effort` | Object whose `level` is the [effort level](https://code.claude.com/docs/en/model-config.md#adjust-effort-level) setting when the hook runs, including a skill's, subagent's, or `ultrathink` level: `"low"`, `"medium"`, `"high"`, `"xhigh"`, or `"max"`. Present for `PreToolUse`, `PostToolUse`, `Stop`, `SubagentStop`, and other events with a tool-use context, on models with effort. If the model doesn't support your level, `level` is the level that ran. A level you changed can show here before it [starts](https://code.claude.com/docs/en/model-config.md#when-a-new-effort-level-starts). `$CLAUDE_EFFORT` holds the same level. |
+| `model` | ID of the model in use, such as `"claude-opus-4-8"` or `"claude-opus-4-6[1m]"`. Inside a subagent, the subagent's model. Present for events such as `PreToolUse`, `PostToolUse`, `PermissionRequest`, `Stop`, and `SubagentStop` on Claude Code v2.1.345 or later. |
+| `context_window` | Object whose `context_window_size` field is the model's context window in tokens, such as `200000` or `1000000`. The [auto-compact window](https://code.claude.com/docs/en/model-config.md#context-window-and-auto-compaction) can be smaller. Present for events such as `PreToolUse`, `PostToolUse`, `PermissionRequest`, `Stop`, and `SubagentStop` on Claude Code v2.1.345 or later. |
 | `hook_event_name` | Name of the event that fired |
 
 `agent_id` and `agent_type` tell your script which agent a hook fired in, such as a subagent, an [in-process teammate](https://code.claude.com/docs/en/agent-teams.md#choose-a-display-mode), or the agent you chose with `--agent`:
@@ -3121,7 +3123,7 @@ When your `Stop` hook returns the following JSON, you see `Stop hook says: Pleas
 }
 ```
 
-When Claude returns [structured output](https://code.claude.com/docs/en/headless.md#get-structured-output) that matches your JSON schema, the turn ends. Your `Stop` hook runs, but it can't keep Claude working.
+When Claude returns [structured output](https://code.claude.com/docs/en/headless.md#get-structured-output) that matches your JSON schema, your `Stop` hook runs. The turn can end even if the hook blocks or returns `additionalContext`.
 
 ### StopFailure
 
@@ -4398,7 +4400,7 @@ This `Stop` hook verifies that all unit tests pass before allowing Claude to fin
         "hooks": [
           {
             "type": "agent",
-            "prompt": "Verify that all unit tests pass. Run the test suite and check the results. $ARGUMENTS",
+            "prompt": "Verify that all unit tests pass. Run `npm test` and check the results. $ARGUMENTS",
             "timeout": 120
           }
         ]

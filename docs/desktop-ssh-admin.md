@@ -184,13 +184,15 @@ On a Linux or macOS remote machine, Claude Code and the Desktop helper process t
 The processes can end sooner, for example:
 
 * **At logout**: on a Linux remote machine, if systemd-logind's `KillUserProcesses` setting is `yes` and applies to the user, that user's processes end when the SSH connection closes. To keep tasks running there, exempt the user, for example with the `KillExcludeUsers` setting.
-* **After a time that you set**: on a Linux remote machine, you can [limit how long the processes run with no connection](https://claude.com/docs/third-party/claude-desktop/ssh-remote-sessions#limit-how-long-engines-run-with-no-connection). The linked guide is for third-party providers, but the limit applies with a Claude account too.
+* **After a time that you set**: on a Linux remote machine, you can [limit how long the processes run with no connection](https://claude.com/docs/third-party/claude-desktop/ssh-disconnects#limit-how-long-engines-run-with-no-connection). The linked guide is for third-party providers, but the limit applies with a Claude account too.
 * **When the user archives a session**: a session's Claude Code process keeps running after its task is done. To end it, have the user [archive the session](https://code.claude.com/docs/en/desktop.md#archive-a-session) while Desktop is connected to the remote machine.
-* **When you remove the machine from your [`sshHostAllowlist`](#restrict-hosts-or-turn-ssh-sessions-off)**: Claude Desktop v3.6556.0 or later tries to end the user's sessions there, if it's still connected to the machine when it reads the new list. Desktop can take half an hour or more to read a change. To stop sessions that keep running, [end any processes that are left on the machine](#remove-desktops-helper-and-claude-code-for-one-user).
+* **When you remove the machine from your [`sshHostAllowlist`](#restrict-hosts-or-turn-ssh-sessions-off)**: Claude Desktop v3.6556.0 or later tries to end the user's sessions there, if it's still connected to the machine when it reads the new list. Desktop can take half an hour or more to read a change.
+
+To stop sessions that keep running, [end any processes that are left on the machine](#remove-desktops-helper-and-claude-code-for-one-user).
 
 #### Remove programs that Claude Desktop installed for one user
 
-To remove Claude Code and Desktop's helper (the `server` process) from a Linux or macOS remote machine for one user:
+To remove Claude Code and Desktop's helper (the `server` process) from a Linux or macOS remote machine for one user, follow these steps:
 
 **1. Quit Desktop**
 
@@ -200,15 +202,19 @@ Quit Desktop on each computer that the user connects from. Desktop installs both
 
 Log in to the remote machine as that user, and run `pgrep -fl "$HOME/.claude/remote/"`. To find each Claude Code process in the output, look for a path under `ccd-cli/` on macOS, or a version such as `2.1.321-3fb3e65` on Linux.
 
-**3. End Claude Code, then the helper**
+**3. End Claude Code first**
 
-Run `kill` with the PID of each Claude Code process. Rerun the `pgrep` command until the output shows no Claude Code process. Then run `kill` with the PID of each `server` process, which is the helper. If you end a `server` process first, a command that Claude Code is running can keep running.
+Run `kill` with the PID of each Claude Code process, and rerun the `pgrep` command until the output shows no Claude Code process. If you end a `server` process first, a command that Claude Code is running can keep running.
 
-**4. End programs that Claude Code left in the background**
+**4. End the helper**
+
+Run `kill` with the PID of each `server` process.
+
+**5. End programs that Claude Code left in the background**
 
 Programs that Claude Code left in the background aren't in the `pgrep` output. Look for them with `ps -u "$(id -un)" -f`, and end any that you recognize as started by Claude Code.
 
-**5. Delete the installed files**
+**6. Delete the installed files**
 
 Delete `~/.claude/remote/`. To remove Claude Code's data in `~/.claude/` too, see [Remove configuration files](https://code.claude.com/docs/en/setup.md#remove-configuration-files).
 
@@ -231,21 +237,26 @@ To shorten your organization's session length, set **Shortened session length** 
 To end all of a member's sign-ins to your organization, including those on remote machines, use one of these actions:
 
 * **Sign the member out**: at claude.ai under [**Organization settings > Members**](https://claude.ai/admin-settings/members), open their row's menu and select **Sign out everywhere**. They stay a member.
-* **Remove the member**: to offboard someone, remove them on the **Members** page. If your identity provider manages membership through [SCIM](https://claude.com/resources/tutorials/claude-enterprise-administrator-guide), remove them there instead: delete or deactivate them, or take them out of every group mapped to a role. Their sign-ins normally end within a few minutes. With SCIM, the few minutes start once your identity provider has sent the change.
+* **Remove the member**: to offboard someone, remove them on the **Members** page
+* **Remove the member through SCIM**: if your identity provider manages membership through [SCIM](https://claude.com/resources/tutorials/claude-enterprise-administrator-guide), remove them there instead. Delete or deactivate them, or take them out of every group mapped to a role.
 
-After the removal, finish offboarding the member:
+A removed member's sign-ins normally end within a few minutes. With SCIM, the few minutes start once your identity provider has sent the change.
 
-**1. Confirm the removal**
+After the removal, check on the **Members** page that the member is gone. If their email address was changed in your identity provider earlier, look for the earlier address too.
 
-Check on the **Members** page that the member is gone. If their email address was changed in your identity provider earlier, look for the earlier address too.
+To finish offboarding a member who is still listed, follow these steps:
 
-**2. Sign out a member who is still listed**
+**1. Sign the member out**
 
-If they're still listed, select **Sign out everywhere** in their row's menu to end their sign-ins. Then select **Check for updates** under **Directory sync** on the **Members** page, select **Sync** in the dialog, and look again once the sync has finished.
+Select **Sign out everywhere** in their row's menu to end their sign-ins.
 
-**3. Contact support**
+**2. Sync the directory**
 
-If they're still listed after the sync, [contact Anthropic support](https://support.claude.com/en/articles/9015913-how-to-get-support).
+If you use SCIM, have an Owner select **Check for updates** under **Directory sync** on the **Members** page, then **Sync** in the dialog.
+
+**3. Look for the member again**
+
+Check the **Members** page again, after any sync finishes. If they're still listed, [contact Anthropic support](https://support.claude.com/en/articles/9015913-how-to-get-support).
 
 ### Plugins, skills, and MCP server values that Claude Desktop copies
 
@@ -319,49 +330,44 @@ For a plugin's hook to block actions in SSH sessions, define it in managed setti
 >
 > None of the following steps makes the hook tamper-proof. It runs under each user's own login, so a user can get around it, and so can Claude where it's allowed to change that user's files. For a limit that users can't lift, use the machine's own accounts and permissions.
 
-#### Copy a plugin's hook and scripts
-
-A hook copied from a plugin needs its scripts on the remote machine, the plugin's [variables](https://code.claude.com/docs/en/plugins/components.md#environment-quoting-and-matching-mcp-tools) replaced, and any secret moved to a file:
+To copy a plugin's hook into managed settings and test it, follow these steps:
 
 **1. Copy the scripts and the hook**
 
-Copy the scripts that the hook runs, and the files that they read, from the plugin to a folder on the remote machine. Install the programs that the scripts call, such as `python3` or `jq`. Copy the hook from the plugin's `hooks/hooks.json` file.
+Copy the scripts that the hook runs, and the files that they read, from the plugin to a folder on the remote machine. Copy the hook from the plugin's `hooks/hooks.json` file.
 
-**2. Replace the plugin's variables in the scripts**
-
-In the scripts, replace the plugin's [variables](https://code.claude.com/docs/en/plugins/components.md#environment-quoting-and-matching-mcp-tools), because a hook in settings doesn't get them:
-
-* **`CLAUDE_PLUGIN_ROOT`**: use the new folder's path
-* **`CLAUDE_PLUGIN_DATA`**: use a folder in each user's home directory, `$HOME`, and have the script create it. Don't let the hook's decision rest on files there, because users can change them.
-* **`CLAUDE_PLUGIN_OPTION_<KEY>`**: use that option's value, unless it is a secret
-
-**3. Keep secrets out of the scripts and the copied hook**
-
-Keep a secret, such as a token, out of the scripts and the hook's command, which other users of the machine can read. Have the script read it from a file that only the people the hook applies to can read. Claude runs as those people, so it can read that file too: use a secret that you're willing to give them and Claude.
-
-**4. Replace the plugin's variables in the copied hook**
-
-In your copy of the hook, take out each argument that contains `${CLAUDE_PLUGIN_DATA}` or an option whose value is a secret. Have the script build the data folder's path from `$HOME` and read the secret from its file. Then replace `${CLAUDE_PLUGIN_ROOT}` with the new folder's path, and each remaining `${user_config.<key>}`, the hook's form of `CLAUDE_PLUGIN_OPTION_<KEY>`, with the option's value.
-
-**5. Protect the programs that the hook calls**
-
-Name each program by its full path, outside users' folders, in the scripts, in their first lines, and in the hook's command.
-
-**6. Protect the folder that holds the copied scripts**
+**2. Set permissions on the scripts' folder**
 
 For every user that the hook applies to, grant permission to read the folder and run the scripts. Let only an administrator write to the folder, its contents, or its parent folders.
 
-#### Add a hook copied from a plugin to managed settings
+**3. Install programs and use their full paths**
 
-Add [the hook that you copied from a plugin](#copy-a-plugins-hook-and-scripts) to managed settings on the remote machine itself. Don't define the hook in [server-managed settings](https://code.claude.com/docs/en/server-managed-settings.md), because they also apply on computers that lack its scripts.
+Install the programs that the scripts call, such as `python3` or `jq`. Name each program by its full path, outside users' folders, in the scripts, in their first lines, and in the hook's command.
 
-To add the hook and test it in Claude Desktop as a user that the hook applies to, follow these steps:
+**4. Move secrets to a file**
 
-**1. Check how the managed settings combine**
+Take each secret, such as a token, out of the scripts and the hook, which other users of the machine can read. Have the script read it from a file that only the people that the hook applies to can read.
+
+Claude runs as those people, so it can read that file too: use a secret that you're willing to give them and Claude.
+
+**5. Replace the plugin's path and option variables**
+
+Replace the plugin's [variables](https://code.claude.com/docs/en/plugins/components.md#environment-quoting-and-matching-mcp-tools) in the scripts and your copy of the hook, because a hook in settings doesn't get them:
+
+* **`CLAUDE_PLUGIN_ROOT`**: use the new folder's path
+* **`CLAUDE_PLUGIN_OPTION_<KEY>`, or `${user_config.<key>}` in the hook**: use that option's value, unless it is a secret. For a secret option, take each argument that contains it out of the hook, and have the script read it from its file.
+
+**6. Replace the plugin's data folder**
+
+In the hook, take out each argument that contains `${CLAUDE_PLUGIN_DATA}`. Have the script create a folder in `$HOME` and use it in place of the variable or that argument. Don't let the hook's decision rest on files in that folder, because users can change them.
+
+**7. Check how the managed settings combine**
 
 Choose the managed settings file or Claude Code MDM policy for the hook, and confirm in [Enforce hooks in SSH sessions](#enforce-hooks-in-ssh-sessions) that Claude Code applies it.
 
-**2. Add the hook to managed settings**
+Don't define the hook in [server-managed settings](https://code.claude.com/docs/en/server-managed-settings.md), because they also apply on computers that lack its scripts.
+
+**8. Add the hook to managed settings**
 
 Add the hook to your chosen managed settings file or policy on the machine, and make sure that everyone the hook applies to can read the file.
 
@@ -388,32 +394,19 @@ The following example is for a Linux machine that had no managed settings before
 
 If the machine already has managed settings, merge only the `hooks` block into them.
 
-**3. Make your copied script create a marker file**
+**9. Add a test word to your script's message**
 
-To tell the new hook from the plugin's, have the copied script create a file in `$HOME` just before it blocks or changes the action.
+To tell the new hook from the plugin's, add a word to the message that the copied script blocks with.
 
-**4. Test the hook**
+**10. Test the hook**
 
-Pick a user that the hook applies to, and make sure that the copied script's marker file isn't in that user's `$HOME` on the remote machine yet. Then start a new SSH session in Claude Desktop as that user. Try a harmless action that the hook should block or change.
+Start a new SSH session in Claude Desktop as a user that the hook applies to, and try a harmless action that the hook should block. The test passes if the action is blocked with your word in the message. Then take the word out of the script.
 
-**5. Check the result**
+If the test fails, recheck the variables, the programs, and the folder's permissions, or see [Hook not firing](https://code.claude.com/docs/en/hooks-guide.md#hook-not-firing).
 
-The test passes if you see these results:
+**11. Block the action when the hook fails**
 
-* The action was blocked or changed
-* The marker file is in `$HOME` on the remote machine
-
-**6. Fix a failed test**
-
-If the marker file is missing, the new hook didn't block or change the action. In [Copy a plugin's hook and scripts](#copy-a-plugins-hook-and-scripts), recheck the plugin's variables, the programs that the scripts call, and the permissions on the folder that you copied the scripts to. For other causes, see [Hook not firing](https://code.claude.com/docs/en/hooks-guide.md#hook-not-firing).
-
-**7. Restore your script and delete its marker file**
-
-When the test passes, undo the change to the script and delete that file.
-
-**8. Block the action when the hook fails**
-
-Then add `"onFailure": "block"` beside `"command"`, and [test the setting](https://code.claude.com/docs/en/hooks.md#block-the-action-when-a-hook-fails).
+To block the action when the hook itself fails, add `"onFailure": "block"` beside `"command"`, and [test the setting](https://code.claude.com/docs/en/hooks.md#block-the-action-when-a-hook-fails).
 
 If you later start to deliver server-managed settings or a Claude Code MDM policy, go through the **Check how the managed settings combine** step and test the hook again.
 
@@ -484,16 +477,18 @@ Before you delete a machine that an [`sshHostCommands`](https://code.claude.com/
 
 In the sidebar, [archive each session](https://code.claude.com/docs/en/desktop.md#archive-a-session) whose [details panel](https://code.claude.com/docs/en/desktop.md#see-session-details) shows the machine's host. Leave those sessions archived.
 
-**2. Replace or remove the machine's connections**
+**2. Replace the machine or remove its sshHostCommands entry**
 
 If this is the newest machine that the `sshHostCommands` entry created, Desktop keeps it as that entry's SSH connection, so do one of the following:
 
 * Create another machine
 * Remove the `sshHostCommands` entry. If an administrator deployed it, ask that administrator to remove it.
 
+**3. Delete remaining connections to the machine**
+
 Delete any remaining SSH connection to the machine in Desktop, or remove the connection's [`sshConfigs`](https://code.claude.com/docs/en/settings-reference#sshconfigs) entry.
 
-**3. Restart Desktop**
+**4. Restart Desktop**
 
 Quit and reopen Desktop, which closes its connection to the machine.
 
@@ -530,7 +525,7 @@ An SSH link takes these parameters, of which only `ssh_host` is required:
 
 | Parameter | Value |
 | - | - |
-| `ssh_host` | `host` or `user@host`, written as in the **SSH host** field. In a link for several people, omit the username so each person logs in under their own account. An alias from `~/.ssh/config` works only for people who have that entry. |
+| `ssh_host` | `host` or `user@host`, written as in the **SSH host** field. In a link for several users, omit the username so each user logs in under their own account. An alias from `~/.ssh/config` works only for users who have that entry. |
 | `ssh_port` | A port number from 1 to 65535 |
 | `ssh_folder` | A folder on the remote machine. Start it with `/` or `~/`, or use `~`. |
 | `q` | URL-encoded text for the prompt box |
@@ -538,10 +533,11 @@ An SSH link takes these parameters, of which only `ssh_host` is required:
 Anyone can write a link, so Desktop limits what a link does:
 
 * **Confirmation**: Desktop asks the user to confirm before it selects the connection
-* **The prompt**: Desktop fills in the prompt, in place of any text that the user hasn't sent, and doesn't send the prompt. A leading `!` and an `@` file mention are plain text there. A leading `/` can still make the prompt a command, which runs only if the user sends it.
+* **The prompt**: Desktop fills in the prompt, in place of any text that the user hasn't sent, and doesn't send the prompt
+* **Special characters in the prompt**: a leading `!` and an `@` file mention are plain text there. A leading `/` can still make the prompt a command, which runs only if the user sends it.
 * **SSH host allowlist**: a link doesn't bypass the [`sshHostAllowlist`](#restrict-which-ssh-hosts-users-can-connect-to) key, which Desktop checks when it connects
 
-Tell the people who open your links to check the host and folder before they confirm, and the prompt and the selected environment before they send.
+Tell users who open your links to check the host and folder before they confirm, and the prompt and the selected environment before they send.
 
 ## Related resources
 

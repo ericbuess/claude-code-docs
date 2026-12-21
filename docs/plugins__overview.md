@@ -122,7 +122,7 @@ A cloud session, including one in the browser at claude.ai/code, doesn't load th
 
 ## Next steps
 
-Most people start by installing a plugin from Anthropic's official marketplace, which Claude Code adds the first time you start an interactive terminal session. Run `/plugin` in a terminal session to browse it, or follow [Install and manage plugins](https://code.claude.com/docs/en/plugins/install.md), which also covers the desktop app and VS Code. To see what's in that marketplace before you open Claude Code, browse [Claude Marketplace](https://claude.com/marketplace/plugins) on the web.
+Start by [installing a plugin](https://code.claude.com/docs/en/plugins/install.md) from Anthropic's official marketplace, which Claude Code adds the first time you start an interactive terminal session. To see what's available, run `/plugin` in a terminal session or browse [Claude Marketplace](https://claude.com/marketplace/plugins) on the web.
 
 To build your own, [Create a plugin](https://code.claude.com/docs/en/plugins/create.md) starts with an empty directory and ends with a working plugin.
 

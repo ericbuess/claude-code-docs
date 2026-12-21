@@ -188,10 +188,10 @@ To set the gateway variables for the [VS Code extension](https://code.claude.com
 
 ### Desktop app
 
-The desktop app reads gateway routing from its [third-party inference configuration](https://claude.com/docs/third-party/claude-desktop/gateway), not from `ANTHROPIC_BASE_URL` or `settings.json`. That configuration can come from your organization or from a form in the app itself:
+The desktop app reads gateway routing from its [third-party inference configuration](https://claude.com/docs/third-party/claude-desktop/gateway). That configuration can come from your organization or from a form in the app itself:
 
-* **Distributed by an administrator**: if your organization has [deployed the configuration](https://code.claude.com/docs/en/llm-gateway-rollout.md#distribute-through-managed-settings), the desktop app routes through the gateway with no setup on your part
-* **Configured locally**: for devices without an administrator-distributed configuration, open Help → Troubleshooting → Enable Developer Mode, which restarts the app with a Developer menu. Then open Developer → Configure Third-Party Inference and enter your gateway base URL. An administrator-distributed configuration takes precedence and makes this form read-only
+* **Distributed by an administrator**: if your organization has [deployed the configuration](https://code.claude.com/docs/en/llm-gateway-rollout.md#distribute-through-managed-settings), the **Configure Third-Party Inference** form is read-only
+* **Configured locally**: for devices without an administrator-distributed configuration, open **Help > Troubleshooting > Enable Developer Mode**, which restarts the app with a **Developer** menu. Then open **Developer > Configure Third-Party Inference** and enter your gateway base URL
 
 With the gateway configuration active, the environment selector doesn't offer Anthropic-hosted cloud environments, and [Remote Control](https://code.claude.com/docs/en/remote-control.md) is unavailable.
 
@@ -206,32 +206,32 @@ If the desktop app shows `Gateway was unreachable`, the app couldn't reach the c
 
 ### GitHub Actions
 
-[Claude Code GitHub Actions](https://code.claude.com/docs/en/github-actions.md) reads `ANTHROPIC_BASE_URL` and `ANTHROPIC_CUSTOM_HEADERS` from the workflow's `env` block. Pass the credential as the action's `anthropic_api_key` input; the action sets it as `ANTHROPIC_API_KEY`, so it reaches the gateway in the `x-api-key` header.
+[Claude Code GitHub Actions](https://code.claude.com/docs/en/github-actions.md) reads `ANTHROPIC_BASE_URL`, `ANTHROPIC_API_KEY`, and `ANTHROPIC_CUSTOM_HEADERS` from environment variables. To route the action through your gateway, set the base URL and credential in an `env` block on the action's step.
 
-For an `x-api-key` gateway, set the base URL in `env` and pass the gateway key as the input:
+Remove the `anthropic_api_key` input from the action's step, because the input overrides the `ANTHROPIC_API_KEY` variable. If that leaves the step with no inputs, remove its `with` key too.
 
-```yaml theme={null}
-env:
-  ANTHROPIC_BASE_URL: https://llm-gateway.example.com
-
-steps:
-  - uses: anthropics/claude-code-action@v1
-    with:
-      anthropic_api_key: ${{ secrets.GATEWAY_API_KEY }}
-```
-
-For a bearer-token gateway, pass the same secret twice: as the `anthropic_api_key` input and as `ANTHROPIC_AUTH_TOKEN` in the workflow `env` block. The action requires `anthropic_api_key`, `CLAUDE_CODE_OAUTH_TOKEN`, or workload identity federation before it launches Claude Code, and it doesn't read `ANTHROPIC_AUTH_TOKEN`, so the input is there only to satisfy that launch check. The env variable is what puts the key in the `Authorization` header the gateway reads; the copy in `x-api-key` is ignored:
+For an `x-api-key` gateway, set the base URL and the gateway key:
 
 ```yaml theme={null}
-env:
-  ANTHROPIC_BASE_URL: https://llm-gateway.example.com
-  ANTHROPIC_AUTH_TOKEN: ${{ secrets.GATEWAY_API_KEY }}
-
 steps:
   - uses: anthropics/claude-code-action@v1
-    with:
-      anthropic_api_key: ${{ secrets.GATEWAY_API_KEY }}
+    env:
+      ANTHROPIC_BASE_URL: https://llm-gateway.example.com
+      ANTHROPIC_API_KEY: ${{ secrets.GATEWAY_API_KEY }}
 ```
+
+For a bearer-token gateway, set both the `ANTHROPIC_API_KEY` and `ANTHROPIC_AUTH_TOKEN` variables to the gateway key:
+
+```yaml theme={null}
+steps:
+  - uses: anthropics/claude-code-action@v1
+    env:
+      ANTHROPIC_BASE_URL: https://llm-gateway.example.com
+      ANTHROPIC_API_KEY: ${{ secrets.GATEWAY_API_KEY }}
+      ANTHROPIC_AUTH_TOKEN: ${{ secrets.GATEWAY_API_KEY }}
+```
+
+With a bearer-token gateway, Claude Code sends the `ANTHROPIC_AUTH_TOKEN` value in the `Authorization` header. Keep the `ANTHROPIC_API_KEY` variable to pass the credential check that the action runs before it starts Claude Code.
 
 For the action's other authentication options, including `CLAUDE_CODE_OAUTH_TOKEN` and workload identity federation, see [Claude Code GitHub Actions](https://code.claude.com/docs/en/github-actions.md) and the action's [README](https://github.com/anthropics/claude-code-action#readme).
 

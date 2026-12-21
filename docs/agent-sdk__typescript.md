@@ -5372,7 +5372,7 @@ type ModelInfo = {
 | Field | Type | Description |
 | :- | :- | :- |
 | `value` | `string` | Model identifier to pass in API calls |
-| `resolvedModel` | `string \| undefined` | The model ID that this entry's `value` resolves to, such as `claude-sonnet-5-5` for the `sonnet` alias entry. Requires Claude Code v2.1.197 or later. |
+| `resolvedModel` | `string \| undefined` | The model ID that this entry's `value` resolves to, such as `claude-haiku-5-5` for the `haiku` alias entry. Requires Claude Code v2.1.197 or later. |
 | `displayName` | `string` | Human-readable display name |
 | `description` | `string` | Description of the model's capabilities |
 | `supportsEffort` | `boolean \| undefined` | Whether this model supports effort levels |

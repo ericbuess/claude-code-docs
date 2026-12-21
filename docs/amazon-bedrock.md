@@ -241,10 +241,12 @@ When enabling Amazon Bedrock for Claude Code, keep the following in mind:
 > [!WARNING]
 >
 > Pin specific model versions when deploying to multiple users. Without pinning, model aliases such as `sonnet` and `opus` resolve to Claude Code's built-in default for Amazon Bedrock, which can lag the newest release and may not yet be available in your account. Claude Code [falls back](#startup-model-checks) to an earlier or lower-tier model at startup when the default is unavailable, but pinning lets you control when your users move to a new model.
+>
+> Claude Opus 5.6 has data retention requirements. Before you deploy, read [Data retention on Amazon Bedrock](#data-retention-on-amazon-bedrock).
 
-Set these environment variables to specific Amazon Bedrock model IDs.
+To pin a model version, set the `ANTHROPIC_DEFAULT_*_MODEL` environment variables to specific Amazon Bedrock model IDs.
 
-Without `ANTHROPIC_DEFAULT_OPUS_MODEL`, the `opus` alias on Amazon Bedrock resolves to Opus 5.5. Without `ANTHROPIC_DEFAULT_SONNET_MODEL`, the `sonnet` alias resolves to Sonnet 4.5, or to Sonnet 5 in a session that uses only [Mantle](#use-the-mantle-endpoint). Without `ANTHROPIC_DEFAULT_HAIKU_MODEL`, the `haiku` alias resolves to Haiku 4.5. To use Haiku 5.5 on the Invoke API with v2.1.293 or later, pass its [Anthropic model ID](#map-each-model-version-to-an-inference-profile): `claude --model claude-haiku-5-5`.
+For each alias's default version on Amazon Bedrock, see [Model aliases](https://code.claude.com/docs/en/model-config.md#model-aliases). To use Haiku 5.5 on the Invoke API with v2.1.293 or later, pass its [Anthropic model ID](#map-each-model-version-to-an-inference-profile): `claude --model claude-haiku-5-5`.
 
 This example pins each alias to a specific version:
 
@@ -261,18 +263,20 @@ To keep the built-in default models and change only their preferred prefix, set 
 | You set | The `opus` alias resolves to |
 | :- | :- |
 | `ANTHROPIC_DEFAULT_OPUS_MODEL='us.anthropic.claude-opus-4-8'` | `us.anthropic.claude-opus-4-8`, the exact ID you pinned |
-| `ANTHROPIC_BEDROCK_REGION_PREFIX=eu` | `eu.anthropic.claude-opus-5-5`, the built-in default with your preferred prefix |
+| `ANTHROPIC_BEDROCK_REGION_PREFIX=global` | `global.anthropic.claude-opus-5-6`, the built-in default with your preferred prefix |
 
 For current and legacy model IDs, see [Models overview](https://platform.claude.com/docs/en/about-claude/models/overview). For the full list of pinning environment variables, see [Model configuration](https://code.claude.com/docs/en/model-config.md#pin-models-for-third-party-deployments).
+
+After you pin, you can also [hide older versions from the `/model` picker](https://code.claude.com/docs/en/model-config#model-picker-with-a-pinned-model).
 
 Claude Code uses these default models when no pinning variables are set:
 
 | Model type | Default model |
 | :- | :- |
-| Primary model | Opus 5.5, for example `us.anthropic.claude-opus-5-5` in a `us-*` region |
-| Small/fast model | Sonnet 4.5 on the Invoke API, for example `us.anthropic.claude-sonnet-4-5-20250929-v1:0` in a `us-*` region |
+| Primary model | Opus 5.6, for example `us.anthropic.claude-opus-5-6` in a `us-*` region on the Invoke API |
+| Small/fast model | Sonnet 5.6 on the Invoke API, for example `us.anthropic.claude-sonnet-5-6` in a `us-*` region |
 
-Before v2.1.280, the primary model on Amazon Bedrock defaulted to Opus 5 and the `opus` alias resolved to Opus 5 from v2.1.219.
+On the Invoke API, your region can keep you on an older model version. See [When a default model would run outside your region](#when-a-default-model-would-run-outside-your-region).
 
 Background tasks such as session title generation use the small/fast model, normally a Haiku-class model. On the Invoke API, Claude Code uses the default Sonnet model for background tasks because Haiku may not be enabled in every account or region. In a session that uses only [Mantle](#use-the-mantle-endpoint), background tasks use the primary model. Two selections change which model carries them:
 
@@ -281,7 +285,10 @@ Background tasks such as session title generation use the small/fast model, norm
 
 > [!WARNING]
 >
-> Opus models have a higher per-token price than Sonnet models, so if you don't pin a primary model, you're billed at the Opus rate. To use Sonnet 4.5 as the primary model, set `ANTHROPIC_MODEL` to its full model ID. On the Invoke API, a deployment that steers the default with `ANTHROPIC_DEFAULT_SONNET_MODEL` and doesn't set `ANTHROPIC_DEFAULT_OPUS_MODEL` keeps its steered Sonnet model as the default, unless [`enforceAvailableModels`](https://code.claude.com/docs/en/model-config#enforce-the-allowlist-for-the-default-model) is on.
+> Opus models have a higher per-token price than Sonnet models, so if you don't pin a primary model, you're billed at the Opus rate. To use Sonnet as the primary model, do either of these:
+>
+> * Set `ANTHROPIC_MODEL` to a full Sonnet model ID.
+> * On the Invoke API, set `ANTHROPIC_DEFAULT_SONNET_MODEL` and leave `ANTHROPIC_DEFAULT_OPUS_MODEL` unset. This works only while [allowlist enforcement for the Default model](https://code.claude.com/docs/en/model-config.md#enforce-the-allowlist-for-the-default-model) is off.
 
 To customize models further, use one of these methods:
 
@@ -306,6 +313,17 @@ The 1-hour cache TTL is billed at a higher rate than the 5-minute default. See [
 >
 > Prompt caching may not be available in all Amazon Bedrock regions. If cache token counts stay at zero, check [supported models, regions, and limits](https://docs.aws.amazon.com/bedrock/latest/userguide/prompt-caching.html#prompt-caching-models) in the Amazon Bedrock documentation.
 
+#### Data retention on Amazon Bedrock
+
+Claude Opus 5.6, the [default Opus model](https://code.claude.com/docs/en/model-config.md#model-aliases) where your AWS region offers it, is a [Covered Model](https://platform.claude.com/docs/en/manage-claude/api-and-data-retention#model-specific-data-retention-requirements). Unless Anthropic or AWS has confirmed that your account can use it with zero data retention, it runs only in a [data retention mode](https://docs.aws.amazon.com/bedrock/latest/userguide/data-retention.html) that retains prompts and responses:
+
+* If your account already has data retention turned on, for example to use Claude Fable, your prompts and responses are retained once Claude Code starts using this model.
+* If it's turned off and your account isn't confirmed for zero data retention, Amazon Bedrock rejects requests to this model.
+
+To use the model with data retention, [turn on the `aws_review` mode](https://docs.aws.amazon.com/bedrock/latest/userguide/data-retention.html) in each AWS Region you use. In this mode, AWS can review your prompts and responses. For AWS GovCloud (US), see [who can use the model there](https://platform.claude.com/docs/en/build-with-claude/claude-on-amazon-bedrock-legacy#data-retention) instead.
+
+If you need zero data retention, stay on Claude Opus 5.5 until your AWS or Anthropic account team confirms your account. To pin it for your users, set the `ANTHROPIC_DEFAULT_OPUS_MODEL` variable in [managed settings](https://code.claude.com/docs/en/managed-settings.md) to an ID such as `us.anthropic.claude-opus-5-5`. On [Mantle](#select-a-mantle-model), omit the `us.` prefix.
+
 #### Map each model version to an inference profile
 
 The `ANTHROPIC_DEFAULT_*_MODEL` environment variables configure one inference profile per model family. If your organization needs to expose several versions of the same family in the `/model` picker, each routed to its own application inference profile ARN, use the `modelOverrides` setting in your [settings file](https://code.claude.com/docs/en/settings.md#where-settings-live) instead.
@@ -329,22 +347,35 @@ See [Override model IDs per version](https://code.claude.com/docs/en/model-confi
 
 ## Startup model checks
 
-When Claude Code starts with Amazon Bedrock configured, it verifies that the models it intends to use are accessible in your account.
+At startup, Claude Code checks that your account can use the models it plans to run. The result depends on whether you [pinned a model version](#4-pin-model-versions):
 
-You may have pinned a model version that is older than the current Claude Code default. If your account can invoke the newer version, Claude Code prompts you to update the pin. Accepting writes the new model ID to your [user settings file](https://code.claude.com/docs/en/settings.md) and restarts Claude Code. Declining is remembered until the next default version change.
+* **You pinned an older model version**: if your account can invoke the newer version under the same [prefix](#cross-region-inference-profile-prefixes) as your pin, such as `eu.`, Claude Code prompts you to update the pin. If you accept, Claude Code writes the new model ID to your [user settings file](https://code.claude.com/docs/en/settings.md) and restarts.
+* **You didn't pin, and the default model isn't available**: Claude Code shows a notice and uses an earlier model version for that session, or a Sonnet model if no Opus version is available. To stop the notice, enable the model that it names or pin a version of that model.
+* **You didn't pin, and you have no quota for the default model**: requests can fail until you raise the quota or [pin a model version](#4-pin-model-versions).
 
 Claude Code doesn't check or prompt for these pins:
 
 * A pin in the `env` block of [managed settings](https://code.claude.com/docs/en/managed-settings.md)
+* On v2.1.354 or later, a pin in the `env` block of project settings, local settings, or settings that you pass with `--settings`
 * A pin that points to an [application inference profile ARN](#map-each-model-version-to-an-inference-profile), because your administrator manages it
 
-If the update prompt still appears for a pin in managed settings, update Claude Code to v2.1.314 or later. Before v2.1.314, the managed pin stayed in effect after you accepted, so the prompt came back at the next start.
+### When a default model would run outside your region
 
-If you have not pinned a model and the current default is unavailable in your account, Claude Code falls back for the current session and shows a notice. It tries earlier versions of the default model first and, when the default is an Opus model and no Opus version is available, falls back to the default Sonnet model. The fallback is not persisted. Enable the newer model in your Amazon Bedrock account or [pin a version](#4-pin-model-versions) to make the choice permanent.
+On the Invoke API, Claude Code can keep an older model version under a regional [prefix](#cross-region-inference-profile-prefixes):
+
+* **With an EU or Asia Pacific prefix**: Opus 5.5 and Sonnet 4.5 stay the defaults until your account lists later versions under a regional prefix.
+* **If you see `<model> would run outside your AWS region`**: the session uses an older version.
+
+Requests can still go to a `global.` inference profile, for example:
+
+* You or your settings select a later model version by its Anthropic model ID
+* The [startup checks](#startup-model-checks) time out and your prefix isn't an EU or Asia Pacific one
+
+To control the prefix in terminal sessions, [pin a model ID](#4-pin-model-versions).
 
 ### Start a session on a specific model
 
-When you start the session on a specific Sonnet or Opus version, for example with `--model`, `ANTHROPIC_MODEL`, or the [`model` setting](https://code.claude.com/docs/en/settings-reference#model), that version acts as the session's pinned default for the matching `sonnet` or `opus` alias. Claude Code skips the availability check for the built-in default your model replaces and starts on the model you configured, with no fallback notice.
+If you [start a session](https://code.claude.com/docs/en/model-config.md#setting-your-model) on a specific Sonnet or Opus version, such as with `--model`, Claude Code pins the matching alias to that version for the session. It also skips the startup check for the default that your model replaces. An alias that you already pinned keeps its version.
 
 These don't act as pins when you start a session on them:
 
@@ -353,7 +384,7 @@ These don't act as pins when you start a session on them:
 
 ### Remembered model refusals
 
-When the startup model checks find a model your account can't invoke, Claude Code can remember the refusal on this machine for up to a day. Once ten minutes have passed since the last check, Claude Code checks a remembered refusal of a current default model again at launch. A default your administrator re-enables then comes back. To turn the memory off, set [`CLAUDE_CODE_SKIP_MODEL_ACCESS_MEMORY=1`](https://code.claude.com/docs/en/env-vars).
+When the startup model checks find a model your account can't invoke, Claude Code can remember the refusal on this machine for up to a day. If your administrator re-enables a current default model, start Claude Code at least ten minutes after the last check to use the model again. To stop Claude Code from remembering refusals, set [`CLAUDE_CODE_SKIP_MODEL_ACCESS_MEMORY=1`](https://code.claude.com/docs/en/env-vars).
 
 ### When your organization enforces a model allowlist
 
@@ -408,7 +439,7 @@ This example routes the default models through `global.` profiles:
 ```bash theme={null}
 export ANTHROPIC_BEDROCK_REGION_PREFIX=global
 # In a us-* region, the primary model now resolves to
-# global.anthropic.claude-opus-5-5 instead of us.anthropic.claude-opus-5-5
+# global.anthropic.claude-opus-5-6 instead of us.anthropic.claude-opus-5-6
 ```
 
 The preferred prefix is a preference, not a guarantee, whether it comes from your region or from the variable. How Claude Code applies it depends on whether it can check profile availability in your account:
@@ -487,7 +518,7 @@ These models run with the [1M token context window](https://platform.claude.com/
 
 Haiku 5.5 also runs with the 1M window by default on the Invoke API. An application inference profile ARN gets the 1M window when a [`modelOverrides`](#map-each-model-version-to-an-inference-profile) entry maps its model to it. To keep a 200K window instead, set [`CLAUDE_CODE_DISABLE_1M_CONTEXT=1`](https://code.claude.com/docs/en/model-config#turn-off-1m-context).
 
-Opus 4.6 and Sonnet 4.6 on the Invoke API reach the 1M window when you select their `[1m]` variant. The [setup wizard](#sign-in-with-bedrock) offers a 1M context option when it pins models. To enable it for a manually pinned model instead, append `[1m]` to the model ID. See [Pin models for third-party deployments](https://code.claude.com/docs/en/model-config.md#pin-models-for-third-party-deployments) for details, including how to use the 1M window without changing the pin.
+Opus 4.6 and Sonnet 4.6 on the Invoke API reach the 1M window when you select their `[1m]` variant. The [setup wizard](#sign-in-with-bedrock) offers a 1M context option when it pins either model. To enable it for a manually pinned model instead, append `[1m]` to the model ID. See [Pin models for third-party deployments](https://code.claude.com/docs/en/model-config.md#pin-models-for-third-party-deployments) for details, including how to use the 1M window without changing the pin.
 
 Before v2.1.287, the Fable models and Opus 4.7 and later ran with a 200K window by default on the Invoke API and reached the 1M window there through a `[1m]` suffix.
 

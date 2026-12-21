@@ -36,6 +36,8 @@ Your plan, provider, and organization also affect whether you can run ultrarevie
 * **Amazon Bedrock, Google Cloud's Agent Platform, and Microsoft Foundry**: ultrareview isn't available, and `/code-review ultra` runs a local review in your session instead
 * **Compliance settings**: you can't run ultrareview if your organization has enabled Zero Data Retention, has the [HIPAA configuration](https://code.claude.com/docs/en/hipaa-setup.md) applied to Claude Code and Cowork, or uses [customer-managed encryption keys](https://platform.claude.com/docs/en/manage-claude/cmek) (CMEK)
 
+You also need [feature-flag fetching](https://code.claude.com/docs/en/env-vars.md#features-that-need-feature-flag-fetching). Claude Code skips that fetch when you set an environment variable such as `CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC`.
+
 If you can't run ultrareview, run `/code-review` to review your changes locally.
 
 ## Run ultrareview from the CLI

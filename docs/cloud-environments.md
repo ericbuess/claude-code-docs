@@ -288,6 +288,7 @@ Whichever level you pick, sessions can still reach these, because each one takes
 * [MCP connectors](#network-access) you enable in your own environments, through Anthropic's servers
 * The hosts you listed on the environment's [network secrets](#add-network-secrets), except the [hosts that never get the secret](#requests-that-never-get-the-credential)
   * With the [unified HIPAA configuration](#network-access-with-the-unified-hipaa-configuration) applied, an Owner has to allow the host first
+* Outside the unified HIPAA configuration, domains that your organization allows in the **Everywhere** settings at [**Organization settings > Claude Tag**](https://claude.ai/admin-settings/claude-tag), through the [agent proxy](#add-network-secrets)
 * The Anthropic API, for Claude Code's own requests, even at **None**, as noted under [Security and isolation](https://code.claude.com/docs/en/claude-code-on-the-web.md#security-and-isolation)
 * The Anthropic API, for calls your code makes, except the [blocked calls](#call-the-claude-api)
 
@@ -315,7 +316,7 @@ If your organization uses [artifacts](https://code.claude.com/docs/en/artifacts.
 * **Sessions in this environment open another organization's public artifacts**: Claude Code fetches those from the host directly, so add it to this list.
 * **You're configuring the local CLI or a self-hosted runner**: keep the host in that allowlist. See [network access requirements](https://code.claude.com/docs/en/network-config.md#network-access-requirements) and the self-hosted [network requirements](https://code.claude.com/docs/en/self-hosted-environments-deploy.md#network-requirements).
 
-Outside the [unified HIPAA configuration](#network-access-with-the-unified-hipaa-configuration), each environment has its own allowed-domains list, and there's no organization-level allowlist that admins can push to every member's environments. No [server-managed setting](https://code.claude.com/docs/en/server-managed-settings.md) adds domains to an environment's network allowlist either. To give a team one standard list, an Owner can create an [organization-shared environment](#organization-shared-environments) with **Limited** network access and that list.
+Outside the [unified HIPAA configuration](#network-access-with-the-unified-hipaa-configuration), each environment has its own allowed-domains list. No [server-managed setting](https://code.claude.com/docs/en/server-managed-settings.md) adds domains to that list. To give a team one standard list, an Owner can create an [organization-shared environment](#organization-shared-environments) with **Limited** network access and that list.
 
 To stop members from using their own lists, an Owner can [turn off personal environments](#turn-off-personal-environments).
 

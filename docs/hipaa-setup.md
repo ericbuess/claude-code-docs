@@ -322,7 +322,7 @@ These limits apply even after an Owner turns cloud sessions on:
 | `claude --cloud` refuses to upload a local repository | Uploading a local repository is off. To start the session from GitHub, the developer [connects GitHub](https://code.claude.com/docs/en/web-quickstart.md#connect-github) if they haven't, which needs an Owner to [turn GitHub on](#decide-on-github-and-network-access). Then have the Claude GitHub App installed on the repository and push the branch |
 | `/web-setup` is unavailable | Quick setup is off. Developers connect GitHub in the browser instead |
 | The WebFetch tool is unavailable | WebFetch is off in cloud sessions too |
-| [Code Review](https://code.claude.com/docs/en/code-review.md), [ultrareview](https://code.claude.com/docs/en/ultrareview.md), and [self-hosted environments](https://code.claude.com/docs/en/self-hosted-environments) are unavailable | No setting turns them on |
+| [`/big-bets`](https://code.claude.com/docs/en/claude-code-on-the-web#big-bets), [Code Review](https://code.claude.com/docs/en/code-review.md), [ultrareview](https://code.claude.com/docs/en/ultrareview.md), and [self-hosted environments](https://code.claude.com/docs/en/self-hosted-environments) are unavailable | No setting turns them on |
 | A cloud session can't be shared | Session sharing is off until an Owner turns on **Share cloud sessions** at [**Organization settings > Data and privacy**](https://claude.ai/admin-settings/data-privacy-controls) |
 
 ## What developers see in Claude Code

@@ -692,7 +692,7 @@ The platform runs in a separate AWS account from Amazon Bedrock and signs SigV4 
 | `auth.aws_access_key_id` / `auth.aws_secret_access_key` | No | Explicit SigV4 credentials. Setting one without the other fails at boot. `auth.aws_session_token` is accepted alongside them. |
 | `base_url` | No | Override the derived endpoint |
 
-Because the platform resolves first-party model IDs, the built-in catalog routes to it with no [`models:`](#models) block. When you curate a `models:` list, key the entry `anthropicAws:` with the first-party ID.
+Because the platform resolves first-party model IDs, most built-in models route to it with no [`models:`](#models) block. To offer [Opus 5.6 or Sonnet 5.6](#offer-a-later-opus-or-sonnet), add the block. In each entry's `upstream_model` map, set the `anthropicAws` key to the first-party ID.
 
 #### Claude Models on Google Cloud (Anthropic managed)
 
@@ -919,6 +919,8 @@ To get each developer to the upstream you intend, write entries that match exact
 * **Entries**: write each group exactly as your IdP sends it in the [groups claim](#oidc), which [`match.groups`](#managed) also reads. The gateway doesn't check entries against your IdP, so a misspelled group loads without a warning.
 * **Order**: put an upstream that has no `groups` list last. It serves everyone, so listed earlier it takes a team's requests ahead of that team's own upstream.
 
+To offer a model that only one team's upstream has, list it in [`models`](#models) under a custom ID that maps to that upstream alone. If the gateway also offers its built-in ID, other developers can [start on it by default](#which-opus-and-sonnet-versions-developers-get), and their requests can fail.
+
 > [!WARNING]
 >
 > Before you roll back to a gateway earlier than v2.1.314, remove each upstream that has a `groups` list and every `upstream_model` key or pricing override that names it. Keep at least one upstream. With only the `groups` key gone, that upstream is open to every developer. A key or override that still names a removed upstream stops the gateway from starting, with `references unknown upstream`.
@@ -1112,6 +1114,57 @@ Each key under `upstream_model` must match the `name` of a configured upstream, 
 
 To let developers use the `fable` alias with `auto_include_builtin_models: false`, add a `claude-fable-5` entry to `models`. That's the ID the [`fable` alias](https://code.claude.com/docs/en/model-config#fable-alias-resolution) resolves to for developers signed in to the gateway. Without it, their messages fail with an error that starts with `API Error: 400 model claude-fable-5 is not in the operator's model allowlist`.
 
+#### Offer Opus 5.6 or Sonnet 5.6
+
+To offer Opus 5.6 or Sonnet 5.6, follow these steps, even when the `auto_include_builtin_models` setting is on:
+
+1. Run Claude Code v2.1.354 or later on the gateway server.
+2. List the model in the `models` block by its built-in ID, before any older Opus or Sonnet entries.
+3. If an [upstream's own list](#multiple-upstreams) or a [policy's](#managed) `availableModels` list excludes the model, add the model to that list.
+
+This `gateway.yaml` example lists Opus 5.6 before an older Opus and maps both to their Amazon Bedrock IDs:
+
+```yaml theme={null}
+models:
+  - id: claude-opus-5-6
+    upstream_model:
+      bedrock: us.anthropic.claude-opus-5-6
+  - id: claude-opus-4-8
+    upstream_model:
+      bedrock: us.anthropic.claude-opus-4-8
+```
+
+Until you list the model, requests for it fail with a 400 error that says the model `is not in the operator's model allowlist`.
+
+#### Default models for gateway sessions
+
+Developers who sign in to the gateway through `/login` start on Opus, as they do on [Claude Enterprise](https://code.claude.com/docs/en/model-config.md#default-model-setting) plans. From Claude Code v2.1.352, the default is the newest Opus that the gateway offers, and the `sonnet` alias uses the newest Sonnet. Before v2.1.352, developers start on Opus 4.7.
+
+Before developers update Claude Code, check that your policies and provider account allow the newest Opus and Sonnet that the gateway offers, or [pin other versions](#pin-opus-and-sonnet-versions-for-gateway-sessions). Otherwise, requests can fail.
+
+The models that your gateway offers can change the default:
+
+* **You list an Opus in the `models` block**: developers get the newest one that you list by its built-in ID, from Opus 4.7 on. List newer versions first, or Claude Code can skip them. The same rules apply to Sonnet, from Sonnet 4.6 on.
+* **You list no Opus**: with the [`auto_include_builtin_models`](#models) setting on, developers can move to newer versions as you upgrade the gateway. To offer Opus 5.6 or Sonnet 5.6, [list the model](#offer-a-later-opus-or-sonnet).
+* **The gateway offers no Opus**: developers start on Sonnet.
+
+A [default model](https://code.claude.com/docs/en/model-config.md#setting-your-model), a [policy](#start-sessions-on-a-model-the-policy-allows), or an upstream's [`models` list](#multiple-upstreams) can also change which model developers get.
+
+#### Pin Opus and Sonnet versions for gateway sessions
+
+To keep developers on specific Opus and Sonnet versions, or to use custom IDs, set `ANTHROPIC_DEFAULT_OPUS_MODEL` and `ANTHROPIC_DEFAULT_SONNET_MODEL` in their [managed settings](https://code.claude.com/docs/en/managed-settings.md).
+
+This example keeps developers on Opus 4.7 and Sonnet 4.6:
+
+```json theme={null}
+{
+  "env": {
+    "ANTHROPIC_DEFAULT_OPUS_MODEL": "claude-opus-4-7",
+    "ANTHROPIC_DEFAULT_SONNET_MODEL": "claude-sonnet-4-6"
+  }
+}
+```
+
 ### `managed`
 
 The `managed` block defines role-based access policies keyed on IdP groups or email domain. Policies are evaluated in order; by default the first match is selected, then merged onto the `match: {}` catch-all base. A user who matches two role policies gets only the first, so the second policy's deny rules don't apply unless you [apply every matching policy](#apply-every-matching-policy).
@@ -1230,11 +1283,12 @@ With `layered`, the gateway refuses to start on some settings, including these:
 
 #### Start sessions on a model the policy allows
 
-If `availableModels` leaves out Claude Code's default model, sessions get `400` responses until the developer picks a listed model, for example with `/model`. In gateway sessions the default is the Opus model the `opus` alias resolves to, and `availableModels` on its own doesn't change it.
+If `availableModels` excludes Claude Code's default model, requests can fail with a `400` until the developer picks a listed model, for example with `/model`.
 
 To fix this, set [`enforceAvailableModels: true`](https://code.claude.com/docs/en/model-config#enforce-the-allowlist-for-the-default-model) in the same `cli` block, then check which kind of entry the list has:
 
 * **An alias such as `sonnet`, or a built-in ID such as `claude-sonnet-4-6`**: sessions start on one of those models, and the Default option in `/model` resolves to it
+* **`best`**: replace it with `opus`, because the gateway doesn't match `best` to a model
 * **No alias or built-in ID in the list**: sessions can keep starting on the built-in default, so also set [`model`](https://code.claude.com/docs/en/model-config#control-the-model-users-run-on) to one of the listed IDs in that policy's `cli` block
 
 This policy lists one custom ID that [`models`](#models) defines, and starts sessions on that ID:

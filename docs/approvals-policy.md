@@ -157,7 +157,7 @@ A fact comes from the pull request or its repository:
 | `pr/files_changed`, `pr/files_added`, `pr/files_removed` | `"pr/files_changed > 50"` | Counts over the whole pull request |
 | `pr/diff_lines` | `"pr/diff_lines <= 20"` | Changed lines in the whole pull request. One binary file, such as an image, can put the count above any number that you set |
 | `rule/files_changed`, `rule/files_added`, `rule/files_removed` | `"rule/files_changed = pr/files_changed"` | Counts among the files that this rule's `paths` match |
-| `pr/authors` | `"ALL pr/authors = bot:dependabot"` | Accounts that wrote or pushed a commit, and the account that opened the pull request |
+| `pr/authors` | `"ALL pr/authors = bot:dependabot"` | The [known authors](#whether-a-pull-request’s-author-counts): accounts that wrote or pushed a commit, and the account that opened the pull request. For commits from cloud sessions, see [People lists](#people-lists) |
 | `pr/opened_by` | `"pr/opened_by = acme/release"` | The account that opened the pull request. After someone else pushes to a bot's pull request, an override on `pr/opened_by = bot:dependabot` stops lowering what the rule asks for |
 | `pr/approved_by` | `"ANY pr/approved_by = acme/security"` | Accounts with write access that approved the current diff, except authors and Claude. A bot counts only if the [people list](#people-lists) on the right of the condition includes it. Also takes `= empty` and `!= empty`, with no `ANY` or `ALL` |
 | `pr/base` | `"pr/base = 'release/**'"` | The branch that the pull request targets |
@@ -208,6 +208,12 @@ A people list names accounts. Write one as a set's `from` under [`seats`](#verdi
 
 If a set's `from` list includes Claude, for example through `bots`, `everyone`, or `bot:claude`, and every applicable verdict says `approves`, Approvals can count Claude toward that set. The **Claude Approvals** check can then pass without human review.
 
+In a [condition](#if) on `pr/authors`, `bot:claude` can match Claude's apps. On github.com, it can also match commits that a [cloud session](https://code.claude.com/docs/en/claude-code-on-the-web.md) made and signed. With `ALL`, the list also has to include every other account in `pr/authors`, such as the person who opened the pull request. The condition then matches pull requests that those accounts wrote without Claude too.
+
+> [!WARNING]
+>
+> Anyone with write access can have a cloud session commit code of their choice, and that commit can match `bot:claude`. Approvals can't tell whose cloud session made a commit.
+
 ### `override`
 
 An override changes its rule's verdict while the override's own `if` is true. Approvals reads the `override` list from the top, and the first true override applies.
@@ -219,9 +225,10 @@ An override changes its rule's verdict while the override's own `if` is true. Ap
 | `reuse`, `findings` | At least one of these three | Replaces the rule's whole value |
 | `purpose`, `use` | No | As on a rule. Here `use` can copy `verdict` and `findings` |
 
-When an override's `if` reads a classifier, the **Claude Approvals** check waits for the classifier's run:
+When an override's `if` reads a classifier, the **Claude Approvals** check normally waits for the classifier's run:
 
 * **The run is still going**: the check stays in progress. It can finish early when the approvals already meet every verdict that the rule could still pick, unless the classifier's `tools` list [`reviewers`](https://code.claude.com/docs/en/approvals-classifiers#reviewers). With a policy file in a subdirectory, [list such a classifier only under `advisory`](#policy-files-in-subdirectories)
+* **You [reran one classifier](https://code.claude.com/docs/en/approvals-pull-requests.md#rerun-one-classifier)**: its earlier answer can count until the new one arrives
 * **The run ended with no answer**: reading stops at that override, and the rule's own `verdict` applies. Put the strict verdict on the rule for this reason.
 * **You want to catch a missing answer**: put an override on `= error` or `= incomplete` above the ones that read the answer
 
@@ -365,9 +372,10 @@ An approval can count when an account with write access gives it in a GitHub rev
 On a pull request that a person with write access opened, the author can fill one seat without approving, in a set that admits them. Except on [a fork's or an outside contributor's pull request](https://code.claude.com/docs/en/approvals-pull-requests.md#pull-requests-from-forks-and-outside-contributors), the author alone can meet `seats: 1`. `seats: 2` can be the author and one more person.
 
 * **Who holds the author's seat**: at the commit that the pull request was opened with, the person who opened it. After a later push, normally the person who both wrote and pushed the latest commit.
-* **When nobody holds it**: for example, after a push of a commit that one person wrote and another pushed. The **Claude Approvals** check's summary gives the reason, and if you opened the pull request, you can then comment [`@claude approve`](https://code.claude.com/docs/en/approvals-pull-requests#comment-commands-for-approvals).
-* **To exclude authors**: write `seats: [{ count: 1, from: [humans, "!pr/authors"] }]`. In a set of named people, name at least one more than `count`, or an author's own pull request can wait. On a [fork's pull request](https://code.claude.com/docs/en/approvals-pull-requests.md#pull-requests-from-forks-and-outside-contributors), no approval counts toward a set that excludes `pr/authors`.
-* **What `"!pr/authors"` goes by**: the accounts that GitHub names as having written or pushed a commit or opened the pull request. It doesn't read `Co-authored-by` lines, and an agent's commits under another account don't make a person an author.
+* **Later pushes from cloud sessions**: on a pull request that you opened, you can keep the author's seat unless the pull request changes a [protected file](#protected-files). The [cloud session](https://code.claude.com/docs/en/claude-code-on-the-web.md) has to make and sign the latest commit, and push it with your github.com account.
+* **When nobody holds the seat**: for example, after a push of a commit that one person wrote and another pushed. The **Claude Approvals** check's summary gives the reason, and if you opened the pull request, you can then comment [`@claude approve`](https://code.claude.com/docs/en/approvals-pull-requests#comment-commands-for-approvals).
+* **To exclude authors**: write `seats: [{ count: 1, from: [humans, "!pr/authors"] }]`. In a set of named people, name at least one more than `count`, or an author's own pull request can wait.
+* **What `"!pr/authors"` goes by**: the known authors, meaning the accounts that GitHub names as having written or pushed a commit or opened the pull request. It doesn't read `Co-authored-by` lines, and an agent's commits under another account don't make a person an author. On a [fork's pull request](https://code.claude.com/docs/en/approvals-pull-requests.md#pull-requests-from-forks-and-outside-contributors), Approvals can miss who pushed.
 * **Bots**: a bot fills the seat only in a set that admits it, on a pull request that it opened and whose latest commit it pushed
 * **Machine users**: an agent that works under a user account other than `claude` holds the seat as a person does, and can be the one person that a [protected file](#protected-files) needs. To keep it out, take its login out of the rule's set with `"!"`, as in `[humans, "!acme-ci"]`. For protected files, put that set in a rule whose `paths` name them, marked `nested: inherit`.
 
@@ -537,9 +545,13 @@ Keep each file within these limits, or Approvals refuses it:
 | Custom classifiers that a file names | 16 |
 | Different classifier runs that a file asks for | 32 |
 
+## Pull request size limits
+
+Approvals can evaluate a pull request with thousands of changed files, but a [classifier's](https://code.claude.com/docs/en/approvals-classifiers.md) result can then be [`incomplete`](https://code.claude.com/docs/en/approvals-classifiers#what-a-rule-sees-when-a-classifier-run-gives-no-answer). To get an answer from the classifier, split the pull request.
+
 Under an enforced policy, GitHub lists the **Claude Approvals** check as **Action required** on a pull request with too many changed files or commits:
 
-* **Changed files**: 2,000 or more. The check's title reads **Change too large to evaluate**. Split the pull request.
+* **Changed files**: too many for Approvals to list. The check's title reads **Change too large to evaluate**. Split the pull request.
 * **Commits**: more than 250, where a set excludes authors with `"!pr/authors"`. The title reads **Too many commits to tell who wrote it**. Have an author squash it to 250 commits or fewer and force-push.
 
 Limit each pull request to 64 policy files totaling at most 1 MiB, counting those in its changed files' directories and all parent directories, except the root policy file.

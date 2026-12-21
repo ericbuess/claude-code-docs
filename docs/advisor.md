@@ -110,9 +110,10 @@ Claude Code ranks models by capability for the advisor role, and an advisor must
 | Sonnet 4.6 | Fable, Opus, Sonnet, Haiku 5.5 |
 | Opus 4.6 | Fable, Opus, Sonnet 5 or later, Haiku 5.5 |
 | Sonnet 5 or Haiku 5.5 | Fable, Opus 4.7 or later, Sonnet 5 or later, Haiku 5.5 |
-| Opus 4.7 or Opus 4.8 | Fable, Opus 4.7 or later, Sonnet 5.5 |
-| Sonnet 5.5 | Fable, Opus 5 or later, Sonnet 5.5 |
-| Opus 5 or Opus 5.5 | Fable, Opus 5 or later |
+| Opus 4.7 or Opus 4.8 | Fable, Opus 4.7 or later, Sonnet 5.5 or later |
+| Sonnet 5.5 | Fable, Opus 5 or later, Sonnet 5.5 or later |
+| Sonnet 5.6 | Fable, Opus 5 or later, Sonnet 5.6 |
+| Opus 5 or later | Fable, Opus 5 or later |
 | Fable 5 | Fable 5.2, Fable 5.1, or Fable 5 |
 | Fable 5.1 | Fable 5.2 or Fable 5.1 |
 | Fable 5.2 | Fable 5.2 |
