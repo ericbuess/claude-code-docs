@@ -46,7 +46,7 @@ To connect and start a session, follow these steps:
 
 **1. Open the Add SSH connection dialog**
 
-In Desktop's **Code** tab, open the [environment selector](https://code.claude.com/docs/en/desktop.md#start-a-session), whose tooltip reads **Runs on** or **Environment**.
+In Desktop's **Code** tab, open the [environment selector](https://code.claude.com/docs/en/desktop.md#start-a-session), whose tooltip reads **Runs on** or **Environment**. If the selector is hidden, open the folder menu, the first control under the prompt box, then the **Environments** submenu.
 
 Select **Add SSH connection**. If you don't see it, open the **Other machines** submenu first.
 

@@ -174,7 +174,7 @@ The new thread starts from a copy, and the original is archived:
 >
 > You can't stop the 14-day deletion for a chat. To keep a cloud session, unarchive the original within 14 days of the move.
 
-If you delete the project, or choose **Delete thread** in the thread's menu, the archived chat or cloud session is usually deleted too. If it's still in your archive, delete it there. If you delete only the original, the thread and its files stay in the project.
+If you delete the project, or choose **Delete** in the thread's menu, the archived chat or cloud session is usually deleted too. If it's still in your archive, delete it there. If you delete only the original, the thread and its files stay in the project.
 
 If you delete the thread, the project conversation and other threads keep what Claude already read from it.
 
@@ -306,9 +306,9 @@ Threads run in [auto mode](https://code.claude.com/docs/en/permission-modes.md#e
 
 ### Run a thread on your own computer
 
-Some tasks need something only your computer has, such as a local database, a device emulator, or an API behind your VPN. For a task like that, ask Claude to run its thread on your computer instead of in the cloud. That thread is a Claude Code session in a folder on your computer, connected through [Remote Control](https://code.claude.com/docs/en/remote-control.md).
+Some tasks need something only your computer has, such as a local database, a device emulator, or an API behind your VPN. For a task like that, ask Claude to run its thread on your computer. When Claude starts it as a [Remote Control](https://code.claude.com/docs/en/remote-control.md) session, that thread is a Claude Code session in a folder on your computer.
 
-Compared with a cloud thread, a thread on your computer:
+Compared with a cloud thread, a thread that runs through Remote Control:
 
 * Works with the files, tools, MCP servers, and Claude Code settings on that machine, including its hooks and permission rules, instead of the project's cloud environment
 * Starts with the project's instructions, but not with its memory files loaded
@@ -341,6 +341,28 @@ While the thread runs, a laptop icon in its header shows whether your computer i
 
 * **To get the thread going again**: see [Lost contact with your folder](#lost-contact-with-your-folder)
 * **To keep the computer from sleeping on its own**: in the desktop app, set the **Keep computer awake for Claude Code** dropdown to **While Remote Control is on** in **Settings > Code** or **Settings > Claude Code**
+
+### Message another project
+
+Claude in one project can message Claude in another of your projects, to pass on a decision, ask a question, or hand over work. Messages between projects are available on Pro, Max, and Ultra plans.
+
+In the project conversation, say what to send and name the project it goes to. For example:
+
+* "Tell my Payments API project that the v2 endpoint is live"
+* "Ask my Docs site project which pages still mention the old endpoint"
+* "Send this stack trace to my Mobile app project and ask for a fix"
+
+The first time you message a project, Claude shows you the message and asks before sending it:
+
+* **Allow once**: sends this message
+* **Always allow**: sends this message and lets the two projects message each other from then on.
+* **Deny**: doesn't send the message
+
+If Claude in the other project replies, the reply appears in the conversation you sent the message from.
+
+#### Stop messages between projects
+
+At claude.ai/code or in the desktop app, open **Project settings > General** and turn off **Let this project and other projects message each other**. This also clears the project's **Always allow** choices.
 
 ## Give a project standing context
 
@@ -458,6 +480,7 @@ Settings save as you change them; a text field you're editing, such as the goal 
 | Usage | Usage | [Token use](#usage-and-cost) by thread |
 | Memory | Memory | The project's [memory files](#give-a-project-standing-context) |
 | Continue threads automatically when usage limits reset | General | Whether a thread or the project conversation that [stops at a usage limit](#usage-limit-reached) continues on its own when the limit resets. On by default. |
+| Let this project and other projects message each other | General | Whether this project can [message your other projects](#message-another-project) and receive messages from them. On by default. |
 | Restart Claude | Advanced | Restarts the project conversation when [Claude stops responding there](#claude-hasnt-responded) |
 | Pause | Advanced | Pauses the project; see [Pause, archive, or delete a project](#pause-archive-or-delete-a-project) |
 

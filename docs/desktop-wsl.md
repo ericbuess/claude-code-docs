@@ -28,10 +28,10 @@ Use a WSL session when your repository lives inside the distribution's filesyste
 
 **1. Pick a distribution**
 
-Start a new session in the Code tab, then pick one of your installed WSL 2 distributions. Where you find them depends on where the prompt box is on your screen:
+Start a new session in the Code tab, then pick one of your installed WSL 2 distributions:
 
-* **In the middle of the window**: open the **Runs on** menu, the second control under the box, then the **Other machines** submenu
-* **Anywhere else**: open the [environment selector](https://code.claude.com/docs/en/desktop.md#start-a-session) under the prompt box, or above it in the [earlier layout](https://code.claude.com/docs/en/desktop.md#check-which-layout-you-have), and look under **WSL**
+* **With the prompt box in the middle of the window**: open the **Runs on** menu, the second control under the box, then the **Other machines** submenu. If the **Runs on** menu is hidden, open the folder menu, the first control, and look under **Environments > Other machines**.
+* **With the prompt box anywhere else**: open the [environment selector](https://code.claude.com/docs/en/desktop.md#start-a-session) under the box, or above it in the [earlier layout](https://code.claude.com/docs/en/desktop.md#check-which-layout-you-have), and look under **WSL**
 
 **2. Choose a folder**
 

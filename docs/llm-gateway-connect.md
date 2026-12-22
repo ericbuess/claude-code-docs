@@ -165,9 +165,12 @@ Each variable sends the credential in a different HTTP header: `ANTHROPIC_AUTH_T
 
 ### Conflicts with an existing login
 
-Your requests use a gateway credential variable rather than a saved claude.ai login. With `ANTHROPIC_AUTH_TOKEN`, the variable takes precedence immediately. With `ANTHROPIC_API_KEY`, you are prompted once in interactive mode to approve the key before it takes over.
+If you're also signed in to claude.ai, set the gateway variables for the CLI or the [VS Code extension](#vs-code-extension), then finish the switch for your variable:
 
-Run `/status` to confirm which credential source is active. If startup shows an auth-conflict warning naming two sources, see the first row of the [troubleshooting table](#troubleshoot-gateway-errors) for which one to drop. To clear a saved login so only the gateway credential remains, run `/logout`.
+* **`ANTHROPIC_API_KEY`**: before you send a message, [set it and the base URL in your shell](#set-as-shell-environment-variables), [run `claude`](https://code.claude.com/docs/en/setup), and approve the key [when asked](#troubleshoot-gateway-errors). Until then, interactive sessions and the extension use your login.
+* **`ANTHROPIC_AUTH_TOKEN`**: you're done. It replaces your login right away.
+
+Run `/status` to confirm which credential source is active. If startup shows an auth-conflict warning naming two sources, follow the step that it lists for the credential you want to use. To clear the saved login, run `/logout`. That also clears an API key's approval, so approve the key again afterward.
 
 ## Configure each surface
 
@@ -519,7 +522,7 @@ These are the most common errors when running Claude Code through a gateway, wit
 
 | Error | Cause | Fix |
 | :- | :- | :- |
-| A startup warning naming two credential sources and ending in `auth may not work as expected`. Older versions show `Auth conflict: Both a token (SOURCE) and an API key (SOURCE) are set` instead. | A gateway credential and a saved login are both active | Unset the variable to use the saved login, or run `/logout` to use the gateway credential |
+| A startup warning naming two credential sources and ending in `auth may not work as expected`. Older versions show `Auth conflict: Both a token (SOURCE) and an API key (SOURCE) are set` instead. | Two credential sources are set | Follow the step that the warning lists for the credential you want to use |
 | `401` errors naming an invalid or unrecognized token | The credential isn't one the gateway issued, or it's in a header the gateway doesn't read | Confirm the variable matches your credential kind in the [credential table](#set-the-credential-variable), and regenerate the key at the gateway if it was revoked |
 | `Your apiKeyHelper script is failing`, or `apiKeyHelper failed:` on stderr in non-interactive mode | The command in the [`apiKeyHelper`](https://code.claude.com/docs/en/settings-reference#apikeyhelper) setting didn't produce a usable key, so requests carry a placeholder key | Run the command directly to see why it fails, and re-authenticate with your credential provider if it reports an expired session; see [the error reference](https://code.claude.com/docs/en/errors.md#your-apikeyhelper-script-is-failing) |
 | `Connection refused — a firewall or proxy may be blocking it (ConnectionRefused)` when nothing answers at the address, or `Can't reach the API server — check your internet or DNS (ENOTFOUND)` when the hostname doesn't resolve, often after a silent pause while Claude Code [retries with backoff](https://code.claude.com/docs/en/errors.md#automatic-retries). The code in parentheses varies; [Unable to connect to API](https://code.claude.com/docs/en/errors.md#unable-to-connect-to-api) covers the code spellings and the earlier wording | Nothing answered at the base URL: the address is wrong, or a VPN or firewall blocks the path to the gateway | Run the [curl test above](#verify-the-connection), which fails immediately with the same cause, and confirm the URL and network path with your gateway team |

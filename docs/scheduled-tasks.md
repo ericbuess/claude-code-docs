@@ -214,7 +214,7 @@ For example, `7,37 * * * *` schedules a task for 7 and 37 minutes past the hour,
 
 #### When a one-shot task runs early
 
-A one-shot task scheduled on the hour or at 15, 30, or 45 minutes past can run up to 5 minutes early. When the timing matters, schedule it for any other minute, such as `3 9 * * *`.
+A one-shot task scheduled for `:00` or `:30` can run up to 90 seconds early. When the timing matters, schedule it for any other minute, such as `3 9 * * *`.
 
 ### When a recurring task expires
 

@@ -24,8 +24,6 @@ You can put a deep link anywhere that allows custom URL schemes, for example:
 * A monitoring alert or dashboard that links to an investigation prompt for a specific metric
 * A CI failure notification that pre-fills the failing job's name
 
-This page covers how to [build a link](#build-a-link), [embed one in a runbook or trigger it from the shell](#examples), and [manage or disable handler registration](#registration-and-supported-platforms) on each platform.
-
 ## How deep links work
 
 The `claude-cli://` prefix is a custom URL scheme that Claude Code registers with your operating system, similar to how `mailto:` links open your email client. When you click a deep link:
@@ -41,7 +39,9 @@ The platform that displays the link must allow custom URL schemes. For what GitH
 
 ### What a launched session shows
 
-When the session opens, a warning line below the input box reads `Prompt from an external link` and stays visible until you send or clear the prompt. For prompts over 1,000 characters, the warning includes the character count and tells you to scroll and review the full text before pressing Enter, since long prompts can push instructions off screen. Permission rules, `CLAUDE.md`, and trust prompts for the selected directory apply the same way as for any other session.
+When the session opens, a warning line below the input box reads `Prompt from an external link` and stays visible until you send or clear the prompt.
+
+Permission rules and `CLAUDE.md` for the selected directory apply the same way as for any other session. Claude Code can ask you to trust the directory first.
 
 ## Build a link
 

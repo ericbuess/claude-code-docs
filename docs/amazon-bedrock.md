@@ -363,12 +363,13 @@ Claude Code doesn't check or prompt for these pins:
 
 On the Invoke API, Claude Code can keep an older model version under a regional [prefix](#cross-region-inference-profile-prefixes):
 
-* **With an EU or Asia Pacific prefix**: Opus 5.5 and Sonnet 4.5 stay the defaults until your account lists later versions under a regional prefix.
+* **With an EU or Asia Pacific prefix**: Opus 5.5 and Sonnet 4.5 each stay the default until your account lists the 5.6 version under a regional prefix.
 * **If you see `<model> would run outside your AWS region`**: the session uses an older version.
 
 Requests can still go to a `global.` inference profile, for example:
 
 * You or your settings select a later model version by its Anthropic model ID
+* Your account lists Opus 5.5 and 5.6, or Sonnet 4.5 and 5.6, only under `global.`
 * The [startup checks](#startup-model-checks) time out and your prefix isn't an EU or Asia Pacific one
 
 To control the prefix in terminal sessions, [pin a model ID](#4-pin-model-versions).

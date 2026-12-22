@@ -76,7 +76,7 @@ Claude Code pushes a branch with the workflow files, already set to use your sec
 
 To stop setup partway through, press Esc in Claude Code. Claude Code finishes any change it's already writing to the repository and doesn't start new ones. The closing message lists what already happened in the repository, such as a pushed branch or a saved secret.
 
-If you select the review workflow, Claude posts each review on the pull request itself, as an inline comment on each issue it finds or as one summary comment when it finds none. Claude skips some pull requests, such as drafts. The [review workflow example](#run-a-skill) uses the same skill and lists them. Before v2.1.229, Claude wrote its review only to the workflow run log.
+If you select the review workflow, Claude posts each review on the pull request. Claude [skips some pull requests](#run-a-skill), such as drafts.
 
 To update a review workflow file made before v2.1.229, add:
 
@@ -185,7 +185,7 @@ For details on how the Claude Code GitHub Action limits what Claude can do with 
 The Claude Code GitHub Action detects how to run from your workflow configuration:
 
 * **Interactive mode**: when the workflow provides no `prompt` input, Claude waits for the trigger phrase, `@claude` by default, in an issue or pull request comment, in a pull request review, or in the body or title of a newly opened issue, then responds to that request. Progress and results appear as a comment on the triggering issue or PR.
-* **Automation mode**: when the workflow provides a `prompt` input, Claude runs without waiting for a mention, subject only to the [checks on who can trigger runs](#who-can-trigger-runs). By default, results appear in the workflow run log rather than a comment. Claude can post to the issue or pull request when the prompt directs it to and it has a tool that can post, as in the [code-review example](#run-a-skill).
+* **Automation mode**: when the workflow provides a `prompt` input, Claude runs without waiting for a mention, subject to the [checks on who can trigger runs](#who-can-trigger-runs). Claude can post to the issue or pull request when the prompt directs it to and it has a tool that can post, as in the [code-review example](#run-a-skill).
 
 ### Who can trigger runs
 
@@ -284,7 +284,7 @@ jobs:
 
 Two lines in this workflow control where the review goes:
 
-* **`--comment`**: Claude posts its review on the pull request, as an inline comment on each issue it finds or as one summary comment when it finds none. Without it, Claude posts nothing, and you read the findings in the workflow run log.
+* **`--comment`**: keep this flag to get the review on the pull request, as an inline comment on each issue that Claude finds or one summary comment when it finds none.
 * **`claude_args`**: keep this line even though the skill's own `allowed-tools` frontmatter names the same tool, because the Claude Code GitHub Action starts the MCP server that posts inline comments only when `--allowedTools` in `claude_args` names it.
 
 Claude skips draft and closed pull requests, pull requests it judges not to need a review, such as automated or trivial ones, and pull requests that already have a comment from Claude.
@@ -293,7 +293,7 @@ Claude skips draft and closed pull requests, pull requests it judges not to need
 
 To run the Claude Code GitHub Action on a cron schedule, add a `schedule` trigger and a `prompt` input. GitHub runs scheduled workflows only from the default branch and disables the schedule in public repositories after 60 days without repository activity.
 
-This workflow generates a report in the workflow run log at 09:00 UTC each day. Its `claude_args` line [passes CLI arguments](#pass-cli-arguments) that select the model and allow two GitHub MCP tools. Claude reads commits and issues through the GitHub API with those tools, so you can omit the checkout step:
+This workflow generates a report at 09:00 UTC each day. If you trust everyone who writes the commits and issues that Claude reads, add `display_report: "true"` under `with:` to see the report in the run's summary. Anyone who can view the run can read it.
 
 ```yaml theme={null}
 name: Daily Report
@@ -316,6 +316,8 @@ jobs:
             --model claude-opus-5-5
             --allowedTools "mcp__github__list_commits,mcp__github__list_issues"
 ```
+
+The workflow's `claude_args` line [passes CLI arguments](#pass-cli-arguments) that select the model and allow two GitHub MCP tools. Claude reads commits and issues through the GitHub API with those tools, so you can omit the checkout step.
 
 ## Best practices
 
@@ -393,7 +395,7 @@ These are the most commonly used inputs. Each maps to a `with:` key in the `anth
 | - | - | - |
 | `prompt` | Instructions for Claude, as plain text or a [skill](https://code.claude.com/docs/en/skills.md) invocation. When omitted, Claude responds to the [trigger phrase](#interactive-and-automation-modes) instead | No |
 | `claude_args` | CLI arguments passed to Claude Code | No |
-| `anthropic_api_key` | Claude API key | For the Claude API, unless you use `claude_code_oauth_token` or [workload identity federation](#set-up-for-an-organization). Not used for Bedrock, Agent Platform, or Foundry. For an [LLM gateway](https://code.claude.com/docs/en/llm-gateway-connect.md#github-actions), set the credential in the step's `env` block |
+| `anthropic_api_key` | Claude API key | For the Claude API, unless you use `claude_code_oauth_token` or [workload identity federation](#set-up-for-an-organization). Not needed for Bedrock, Agent Platform, or Foundry. For an [LLM gateway](https://code.claude.com/docs/en/llm-gateway-connect.md#github-actions), set the credential in the step's `env` block |
 | `claude_code_oauth_token` | OAuth token for authenticating with a Claude subscription, generated with `claude setup-token` | No |
 | `github_token` | Token for GitHub operations. When omitted, the Claude Code GitHub Action authenticates as the Claude GitHub App | No |
 | `plugin_marketplaces` | Newline-separated list of plugin marketplace Git URLs | No |

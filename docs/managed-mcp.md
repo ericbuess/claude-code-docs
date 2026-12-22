@@ -260,7 +260,7 @@ To make the allowlist authoritative, set `allowedMcpServers` and `allowManagedMc
 
 > [!NOTE]
 >
-> `allowManagedMcpServersOnly` is separate from `allowManagedPermissionRulesOnly`, which locks down [permission rules](https://code.claude.com/docs/en/permissions.md#managed-settings) only. Setting that flag does not enforce the MCP allowlist.
+> Setting the `allowManagedPermissionRulesOnly` key, which governs [permission rules](https://code.claude.com/docs/en/permissions.md#managed-settings), doesn't enforce the MCP allowlist.
 
 ### Match servers by URL, command, or name
 

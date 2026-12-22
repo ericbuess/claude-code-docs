@@ -16,17 +16,11 @@ agent:
 
 While working on a task, Claude sometimes needs to check in with users. It might need permission before deleting files, or need to ask which database to use for a new project. Your application needs to surface these requests to users so Claude can continue with their input.
 
-Claude requests user input in two situations: when it needs **permission to use a tool** (like deleting files or running commands), and when it has **clarifying questions** (via the `AskUserQuestion` tool). Both trigger your `canUseTool` callback, which pauses execution until you return a response. This is different from normal conversation turns where Claude finishes and waits for your next message.
-
-For clarifying questions, Claude generates the questions and options. Your role is to present them to users and return their selections. You can't add your own questions to this flow; if you need to ask users something yourself, do that separately in your application logic.
-
-The callback can stay pending indefinitely. Execution remains paused until your callback returns. If a user might take longer to respond than your process can reasonably stay running, register a [`PreToolUse` hook](https://code.claude.com/docs/en/agent-sdk/hooks) that returns the [`defer` decision](https://code.claude.com/docs/en/hooks#defer-a-tool-call-for-later) instead of waiting in the callback, so the process can exit and resume later from the persisted session.
-
-This guide shows you how to detect each type of request and respond appropriately.
-
 ## Detect when Claude needs input
 
-Pass a `canUseTool` callback in your query options. The callback fires whenever Claude needs user input, receiving the tool name and input as arguments:
+To receive Claude's approval requests and questions, pass a `canUseTool` callback in your query options.
+
+This example registers a callback whose arguments include the tool name and input:
 
 ```python Python theme={null}
 from claude_agent_sdk import ClaudeAgentOptions
@@ -52,10 +46,11 @@ const handleToolRequest: CanUseTool = async (toolName, input, options) => {
 const options = { canUseTool: handleToolRequest };
 ```
 
-The callback fires in two cases:
+To tell requests apart, check the tool name that your callback receives, for example:
 
-1. **Tool needs approval**: Claude makes a call that the [permission flow](https://code.claude.com/docs/en/agent-sdk/permissions.md#how-permissions-are-evaluated) hasn't already approved or denied. Check `tool_name` for the tool (for example, `"Bash"`, `"Write"`).
-2. **Claude asks a question**: Claude calls the `AskUserQuestion` tool. Check if `tool_name == "AskUserQuestion"` to handle it differently. If you specify a `tools` array, include `AskUserQuestion` for this to work. For more information, see [Handle clarifying questions](#handle-clarifying-questions).
+* **A tool such as `"Bash"` or `"Write"`**: Claude made a call that the [permission flow](https://code.claude.com/docs/en/agent-sdk/permissions.md#how-permissions-are-evaluated) hasn't already approved or denied. See [Handle tool approval requests](#handle-tool-approval-requests).
+* **`"AskUserQuestion"`**: Claude is asking the user a question. See [Handle clarifying questions](#handle-clarifying-questions).
+* **`"SandboxNetworkAccess"`**: a [sandboxed command](https://code.claude.com/docs/en/sandboxing.md) needs network access. To see which host it needs, read the `host` field from the input argument.
 
 > [!WARNING]
 >
@@ -63,7 +58,9 @@ The callback fires in two cases:
 >
 > To check calls that run without your callback, such as file reads inside your [working directories](https://code.claude.com/docs/en/permissions.md#working-directories), use a [`PreToolUse` hook](https://code.claude.com/docs/en/agent-sdk/hooks), which can allow, deny, or modify them.
 
-You can also use the [`PermissionRequest` hook](https://code.claude.com/docs/en/agent-sdk/hooks#available-hooks) to send external notifications (Slack, email, push) when Claude is waiting for approval.
+A tool call that needs approval or an answer waits until your callback returns. If a user might take longer to respond than your process can reasonably stay running, register a [`PreToolUse` hook](https://code.claude.com/docs/en/agent-sdk/hooks) that returns the [`defer` decision](https://code.claude.com/docs/en/hooks#defer-a-tool-call-for-later) instead. Once the turn ends with the `tool_deferred` stop reason, the process can exit and resume later from the persisted session.
+
+To send external notifications when a tool call is waiting for approval, use the [`PermissionRequest` hook](https://code.claude.com/docs/en/agent-sdk/hooks#available-hooks).
 
 ## Handle tool approval requests
 
@@ -409,10 +406,6 @@ The `ask_user` and `askUser` helpers in the following snippets stand in for your
 
 When Claude needs more direction on a task with multiple valid approaches, it calls the `AskUserQuestion` tool. This triggers your `canUseTool` callback with `toolName` set to `AskUserQuestion`. The input contains Claude's questions as multiple-choice options, which you display to the user and return their selections.
 
-> [!TIP]
->
-> Clarifying questions are especially common in [`plan` mode](https://code.claude.com/docs/en/agent-sdk/permissions#plan-mode-plan), where Claude explores the codebase and asks questions before proposing a plan. This makes plan mode ideal for interactive workflows where you want Claude to gather requirements before making changes.
-
 The following steps show how to handle clarifying questions:
 
 **1. Pass a canUseTool callback**
@@ -504,7 +497,7 @@ See [Question format](#question-format) for full field descriptions.
 
 **4. Collect answers from the user**
 
-Present the questions to the user and collect their selections. How you do this depends on your application: a terminal prompt, a web form, a mobile dialog, etc.
+Present the questions to the user and collect their selections.
 
 **5. Return answers to Claude**
 
@@ -644,9 +637,7 @@ See the [complete example](#complete-example) below for a full implementation.
 
 ### Complete example
 
-Claude asks clarifying questions when it needs user input to proceed. For example, when asked to help decide on a tech stack for a mobile app, Claude might ask about cross-platform vs native, backend preferences, or target platforms. These questions help Claude make decisions that match the user's preferences rather than guessing.
-
-This example handles those questions in a terminal application. Here's what happens at each step:
+This example handles Claude's clarifying questions in a terminal application with the following steps:
 
 1. **Route the request**: The `canUseTool` callback checks if the tool name is `"AskUserQuestion"` and routes to a dedicated handler
 2. **Display questions**: The handler loops through the `questions` array and prints each question with numbered options
@@ -814,6 +805,7 @@ main();
 
 * **Subagents**: `AskUserQuestion` is not currently available in subagents spawned via the Agent tool
 * **Question limits**: each `AskUserQuestion` call supports 1-4 questions with 2-4 options each
+* **Your own questions**: Claude generates the questions and options. To ask users something yourself, ask from your application logic
 
 ## Other ways to get user input
 
@@ -827,8 +819,6 @@ Use [streaming input](https://code.claude.com/docs/en/agent-sdk/streaming-vs-sin
 * **Provide additional context**: add information Claude needs without waiting for it to ask
 * **Build chat interfaces**: let users send follow-up messages during long-running operations
 
-Streaming input is ideal for conversational UIs where users interact with the agent throughout execution, not just at approval checkpoints.
-
 ### Custom tools
 
 Use [custom tools](https://code.claude.com/docs/en/agent-sdk/custom-tools.md) when you need to:
@@ -836,8 +826,6 @@ Use [custom tools](https://code.claude.com/docs/en/agent-sdk/custom-tools.md) wh
 * **Collect structured input**: build forms, wizards, or multi-step workflows that go beyond `AskUserQuestion`'s multiple-choice format
 * **Integrate external approval systems**: connect to existing ticketing, workflow, or approval platforms
 * **Implement domain-specific interactions**: create tools tailored to your application's needs, like code review interfaces or deployment checklists
-
-Custom tools give you full control over the interaction, but require more implementation work than using the built-in `canUseTool` callback.
 
 ## Related resources
 

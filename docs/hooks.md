@@ -80,7 +80,7 @@ To see how the event, the matcher, and the handler fit together, consider this `
 
 > [tab] macOS/Linux
 >
-> The `matcher` narrows to Bash tool calls and [Monitor commands](#match-monitor-commands), and the `if` condition narrows further to Bash subcommands matching `rm *`:
+> The matcher narrows to Bash tool calls and [Monitor commands](#match-monitor-commands), and the `if` condition narrows further to Bash subcommands matching `rm *`:
 >
 > ```json theme={null}
 > {
@@ -102,7 +102,9 @@ To see how the event, the matcher, and the handler fit together, consider this `
 > }
 > ```
 >
-> The script reads the JSON input from stdin, extracts the command, and returns a `permissionDecision` of `"deny"` if it contains `rm -rf`. Save it to `.claude/hooks/block-rm.sh` in your project and make it executable with `chmod +x .claude/hooks/block-rm.sh` so Claude Code can run it:
+> This script denies the call if the command contains `rm -rf`.
+>
+> Save it to `.claude/hooks/block-rm.sh` in your project:
 >
 > ```bash theme={null}
 > #!/bin/bash
@@ -128,11 +130,22 @@ To see how the event, the matcher, and the handler fit together, consider this `
 > fi
 > ```
 >
-> This script, like the other Bash examples on this page that parse JSON input, uses `jq`, so install `jq` and make sure it is on your `PATH` before trying them.
+> From a shell in your project directory, make the script executable so Claude Code can run it:
+>
+> ```bash theme={null}
+> chmod +x .claude/hooks/block-rm.sh
+> ```
+>
+> This script and the other Bash examples on this page that parse JSON input use `jq`, so install it and make sure it's on your `PATH` before trying them.
 
 > [tab] Windows (PowerShell)
 >
-> The matcher `Bash|PowerShell` covers the [PowerShell tool](#powershell) as well as Bash. A single `if` rule names one tool, so each tool gets its own handler: the first narrows to Bash subcommands matching `rm *`, the second to PowerShell commands matching `Remove-Item *`. Both run the same script through `powershell.exe`:
+> The matcher `Bash|PowerShell` covers the [PowerShell tool](#powershell) as well as Bash. A single `if` rule names one tool, so each tool gets its own handler:
+>
+> * **Bash**: narrows to subcommands matching `rm *`
+> * **PowerShell**: narrows to commands matching `Remove-Item *`
+>
+> Both handlers run the same script through `powershell.exe`:
 >
 > ```json theme={null}
 > {
@@ -174,7 +187,12 @@ To see how the event, the matcher, and the handler fit together, consider this `
 >
 > The `-NoProfile` flag skips loading your PowerShell profile so the hook starts fast, and `-ExecutionPolicy Bypass` lets PowerShell run the local script file.
 >
-> The script reads the JSON input from stdin, extracts the command, and returns a `permissionDecision` of `"deny"` if it contains `rm -rf` or `Remove-Item` followed by `-Recurse`. Save it to `.claude/hooks/block-rm.ps1` in your project:
+> The script denies the call if the command contains either of these patterns:
+>
+> * `rm -rf`
+> * `Remove-Item` followed by `-Recurse`
+>
+> Save this script to `.claude/hooks/block-rm.ps1` in your project:
 >
 > ```powershell theme={null}
 > # .claude/hooks/block-rm.ps1
@@ -300,11 +318,22 @@ Set these [HTTP hook allowlists](https://code.claude.com/docs/en/settings-refere
 
 The `matcher` field filters when hooks fire. How a matcher is evaluated depends on the characters it contains:
 
-| Matcher value | Evaluated as | Example |
-| :- | :- | :- |
-| `"*"`, `""`, or omitted | Match all | fires on every occurrence of the event |
-| Only letters, digits, `_`, `-`, spaces, `,`, and `\|` | Exact string, or list of exact strings separated by `\|` or `,` with optional surrounding whitespace | `Bash` matches the Bash tool, and on `PreToolUse` and `PermissionRequest` also [Monitor commands](#match-monitor-commands); `Edit\|Write` and `Edit, Write` each match either tool exactly; `code-reviewer` matches only that agent type |
-| Contains any other character | JavaScript regular expression, unanchored | `^Notebook` matches any tool whose name starts with `Notebook`; `mcp__memory__.*` matches every tool from the `memory` server |
+| Matcher value | Evaluated as |
+| :- | :- |
+| `"*"`, `""`, or omitted | Match all, so the hook fires on every occurrence of the event |
+| Only letters, digits, `_`, `-`, spaces, `,`, and `\|` | Exact string, or list of exact strings separated by `\|` or `,` with optional surrounding whitespace |
+| Contains any other character | JavaScript regular expression, unanchored |
+
+These example matchers use exact strings:
+
+* `Bash` matches the Bash tool, and on PreToolUse and PermissionRequest also [Monitor commands](#match-monitor-commands)
+* `Edit|Write` and `Edit, Write` each match either tool exactly
+* `code-reviewer` matches only that agent type
+
+These example matchers are regular expressions:
+
+* `^Notebook` matches any tool whose name starts with `Notebook`
+* `mcp__memory__.*` matches every tool from the `memory` server
 
 A matcher on the regular-expression path is tested with JavaScript's `RegExp.prototype.test`, which succeeds on a match anywhere in the value. `Edit.*` matches both `Edit` and `NotebookEdit`; wrap the pattern in `^` and `$`, as in `^Edit$`, when you need a whole-string match.
 
@@ -368,7 +397,7 @@ For tool events, you can filter more narrowly by setting the [`if` field](#commo
 
 #### Match MCP tools
 
-[MCP](https://code.claude.com/docs/en/mcp.md) server tools appear as regular tools in tool events (`PreToolUse`, `PostToolUse`, `PostToolUseFailure`, `PermissionRequest`, `PermissionDenied`), so you can match them the same way you match any other tool name.
+[MCP](https://code.claude.com/docs/en/mcp.md) server tools appear as regular tools in tool events such as `PreToolUse`, so you can match them the same way you match any other tool name.
 
 MCP tools follow the naming pattern `mcp__<server>__<tool>`, for example:
 
@@ -419,8 +448,14 @@ A [`PreToolUse`](#pretooluse) or [`PermissionRequest`](#permissionrequest) hook 
 
 A hook that runs for a Monitor command can deny it or have Claude Code ask you about it. To allow or rewrite the command, switch from a `Bash` matcher to one that includes Monitor:
 
-* **Matcher that includes Monitor**: with a matcher such as `Bash|Monitor` or `.*`, or with no matcher, the hook gets the Monitor call's own input, and `allow` and `updatedInput` apply. In [`if`](#common-fields), name Monitor, as in `Monitor(tail *)`, which matches by [the rules `Bash(tail *)` follows](#bash-if-matching). If its `if` names Bash, the hook still gets the Monitor call's input, but `allow` and `updatedInput` have no effect
-* **`Bash` matcher**: the hook gets a Bash call. In `if`, name Bash, as in `Bash(tail *)`. The hook doesn't run if its `if` names Monitor
+| Matcher | Tool named in [`if`](#common-fields) | What the hook gets | `allow` and `updatedInput` |
+| :- | :- | :- | :- |
+| Includes Monitor, such as `Bash\|Monitor` or `.*`, or omitted | Monitor, as in `Monitor(tail *)`, or no `if` field | The Monitor call's own input | Apply |
+| Includes Monitor, or omitted | Bash | The Monitor call's own input | No effect |
+| A `Bash` matcher without Monitor | Bash, as in `Bash(tail *)`, or no `if` field | A Bash call | No effect |
+| A `Bash` matcher without Monitor | Monitor | The hook doesn't run | n/a |
+
+A `Monitor(tail *)` condition follows [Bash command matching](#bash-if-matching).
 
 ### Hook handler fields
 
@@ -575,7 +610,7 @@ In addition to the [common fields](#common-fields), MCP tool hooks accept these 
 | `input` | no | Arguments passed to the tool. String values support `${path}` substitution from the hook's [JSON input](#hook-input-and-output), such as `"${tool_input.file_path}"` |
 | `onFailure` | no | `"continue"` or `"block"`. See [Block the action when a hook fails](#block-the-action-when-a-hook-fails) |
 
-This example calls the `security_scan` tool on the `my_server` MCP server after each `Write` or `Edit`, passing the edited file's path:
+This example calls the `security_scan` tool on the `my_server` MCP server after each Write or Edit tool call, passing the edited file's path:
 
 ```json theme={null}
 {
@@ -654,7 +689,7 @@ Prefer [exec form](#exec-form-and-shell-form) for any hook that references a pat
 
 > [tab] Project scripts
 >
-> This example uses `${CLAUDE_PROJECT_DIR}` to run a style checker from the project's `.claude/hooks/` directory after any `Write` or `Edit` tool call:
+> This example uses `${CLAUDE_PROJECT_DIR}` to run a style checker from the project's `.claude/hooks/` directory after any Write or Edit tool call:
 >
 > ```json theme={null}
 > {
@@ -750,9 +785,7 @@ If neither case is yours, check for [frontmatter that didn't parse](https://code
 
 ### The `/hooks` menu
 
-Type `/hooks` in a terminal session to open a read-only browser for your configured hooks. The list labels each hook with where it comes from, such as user settings, project settings, local settings, a plugin, or the current session.
-
-Select a hook to see the full text of what it runs and where it's defined, such as the path of its settings file or the name of its plugin.
+Type `/hooks` in a terminal session to open a read-only browser for your configured hooks. Select a hook to see the full text of what it runs and where it's defined, such as the path of its settings file or the name of its plugin.
 
 To browse all hook events, including ones with no hooks configured, select `All events` at the end of the list.
 
@@ -796,7 +829,7 @@ Hook events receive these fields as JSON, in addition to event-specific fields d
 | `agent_id` | Unique identifier for the subagent or in-process teammate the hook fires in. |
 | `agent_type` | Agent name (for example, `"Explore"` or `"security-reviewer"`). Present when the session uses `--agent` or the hook fires inside a subagent. For subagents, the subagent's type takes precedence over the session's `--agent` value. See [SubagentStart](#subagentstart) for the values custom and plugin subagents report and how to write a matcher against a plugin-scoped name. |
 
-[`SessionStart`](#sessionstart-input) hooks can also receive a `model` field. [`PreModelSwitch`](#premodelswitch) and [`PostModelSwitch`](#postmodelswitch) hooks receive `from_model` and `to_model` instead, so use a PostModelSwitch hook to follow the model as it changes during a session.
+[SessionStart](#sessionstart-input) hooks can also receive a `model` field. [PreModelSwitch](#premodelswitch) and [PostModelSwitch](#postmodelswitch) hooks receive `from_model` and `to_model` instead, so use a PostModelSwitch hook to follow the model as it changes during a session.
 
 For example, a `PreToolUse` hook for a Bash command receives this on stdin:
 
@@ -866,7 +899,7 @@ Exit 0 means success, and is the intended exit code when you print JSON for stru
 
 If you see a parse or validation message under a `<hook name> hook failed` notice, use it to fix your output. For a hook that isn't [async](#how-async-hooks-execute), your stdout counts as [JSON output](#json-output) only when you print one JSON object, on one line or several, with nothing around it but whitespace. Claude Code reads any other stdout as plain text or a parse failure:
 
-* **Output that doesn't start with `{`, or that starts with `{` and doesn't end with `}`**: plain text. A JSON array and a quoted JSON string are plain text by this rule.
+* **Output that isn't wrapped in `{` and `}`**: plain text. A JSON array and a quoted JSON string are plain text by this rule.
 * **Two or more lines that each parse as JSON on their own, the first starting with `{` and the last ending with `}`**: plain text when no line is a JSON output object that sets a field. When one line is, the output is a parse failure, so print that object with nothing else on stdout.
 * **Anything else that starts with `{` and ends with `}` but isn't valid JSON**: a parse failure.
 
@@ -908,7 +941,7 @@ fi
 exit 0  # No decision: the normal permission flow applies
 ```
 
-With this script registered as a `PreToolUse` hook on `Bash`, a command that starts with `rm` is blocked, and Claude receives the hook's stderr as the tool's error, prefixed with the event name, the tool name, and the hook's command:
+When a PreToolUse hook on Bash runs this script and blocks `rm`, Claude receives the script's stderr as the tool's error, after the event name, tool name, and hook command:
 
 ```text theme={null}
 PreToolUse:Bash hook error: [${CLAUDE_PROJECT_DIR}/.claude/hooks/no-rm.sh]: Blocked: rm commands are not allowed
@@ -918,7 +951,7 @@ PreToolUse:Bash hook error: [${CLAUDE_PROJECT_DIR}/.claude/hooks/no-rm.sh]: Bloc
 
 If you see a `PreToolUse:<tool> hook failed` notice with your hook's stderr under it, your hook didn't stop the call.
 
-For example, a `PreToolUse` hook on `Bash` that prints `something broke` to stderr and exits with code 1 leaves this line under the `PreToolUse:Bash hook failed` notice:
+For example, if a PreToolUse hook on the Bash tool prints `something broke` to stderr and exits with code 1, you see this line under the `PreToolUse:Bash hook failed` notice:
 
 ```text theme={null}
 something broke
@@ -942,13 +975,19 @@ The first time a hook that enforces a policy runs, watch for the `hook failed` n
 
 #### Timeouts
 
-By default, a `command`, `http`, or `mcp_tool` hook can run for 600 seconds, a `prompt` hook for 30, and an `agent` hook for 60. To change a hook's limit, set its [`timeout`](#common-fields) field. These events have their own defaults:
+To change how long a hook can run, set its [`timeout`](#common-fields) field. The default depends on the hook type:
+
+* **Command, HTTP, and MCP tool hooks**: 600 seconds
+* **Prompt hooks**: 30 seconds
+* **Agent hooks**: 60 seconds
+
+These events have their own defaults:
 
 * [`UserPromptSubmit`](#userpromptsubmit), [`Interrupt`](#interrupt), [`PreModelSwitch`](#premodelswitch), and [`PostModelSwitch`](#postmodelswitch): 30 seconds
 * [`MessageDisplay`](#messagedisplay): 10 seconds
 * [`SessionEnd`](#sessionend-input): hooks share a 1.5-second budget
 
-When a `command`, `http`, or `mcp_tool` hook reaches its timeout, Claude Code cancels it and discards its output, unless it's a command hook running in the background with [`async: true`](#run-hooks-in-the-background). On most events, a timed-out hook renders no decision. On [`PreModelSwitch`](#premodelswitch), a hook canceled at its timeout blocks the model switch.
+When a command, HTTP, or MCP tool hook times out, Claude Code cancels it and discards its output, unless it's a command hook running in the background with [`async: true`](#run-hooks-in-the-background). On most events, a timed-out hook renders no decision. On [PreModelSwitch](#premodelswitch), a hook canceled at its timeout blocks the model switch.
 
 On `PreToolUse`, a timed-out `command`, `http`, or `mcp_tool` hook doesn't block the tool call, except for hooks [whose failure blocks the action](#block-the-action-when-a-hook-fails). The call continues through the normal [permission flow](https://code.claude.com/docs/en/permissions.md), so don't count on a stalled hook to act as a gate. To block the call when the hook times out, set [`onFailure: "block"`](#block-the-action-when-a-hook-fails). An [Agent SDK callback hook](https://code.claude.com/docs/en/agent-sdk/hooks.md) that exceeds its timeout [blocks the tool call](#pretooluse).
 
@@ -1068,8 +1107,14 @@ Before v2.1.309, the message read `blocking because Git Bash wasn't found and th
 A hook with this error ran in PowerShell, which prints a `command` that is only quoted strings, such as `"command": "\"C:\\Tools\\guard.exe\""`, instead of running it.
 
 * **To print text, such as JSON**: set `"shell": "powershell"`, and the hook exits 0
-* **To run a `.ps1`, `.cmd`, or `.bat` file, or a `.exe` whose path has a variable**: set `"shell": "powershell"` and put `&` before the quoted path. Leave `$HOME` as written, and spell environment variables as the [`check.ps1` example](#reference-scripts-by-path-in-powershell-hooks) spells `$env:CLAUDE_PROJECT_DIR`
-* **To run one `.exe` at a path without `$`**: remove the inner quotes from `command`, then apply the [fix for a hook that runs one `.exe`](#failed-hooks-on-windows-without-git-bash), writing `"args": []` if the program takes no arguments
+* **To run a `.ps1`, `.cmd`, or `.bat` file, or a `.exe` whose path has a variable**:
+  * Set `"shell": "powershell"`
+  * Put the `&` operator before the quoted path
+  * Write environment variables in the form `$env:CLAUDE_PROJECT_DIR`, as the [PowerShell path example](#reference-scripts-by-path-in-powershell-hooks) does
+  * Leave `$HOME` as written
+* **To run one `.exe` at a path without `$`**:
+  1. Remove the inner quotes from the `command` field
+  2. Apply the [fix for a hook that runs one `.exe`](#failed-hooks-on-windows-without-git-bash). If the program takes no arguments, write `"args": []`.
 * **To run a script written for Bash**: apply the [fix for a hook written for Bash](#failed-hooks-on-windows-without-git-bash)
 
 #### Exit code 2 behavior per event
@@ -1205,8 +1250,27 @@ jq -nc --arg seq "$seq" '{terminalSequence: $seq}'
 
 When Claude Code runs inside tmux or GNU screen, OSC sequences need the following to reach your terminal application:
 
-* **tmux 3.3 or later**: add `set -g allow-passthrough on` to `~/.tmux.conf`, then run `tmux source-file ~/.tmux.conf` from a shell. The option applies to every program in those panes, not only Claude Code. With `on`, only panes tmux is showing can send them. To let other panes in a session you're attached to send them too, use `all` in place of `on`, on tmux 3.4 or later.
 * **GNU screen**: keep Claude Code's window showing in screen, because sequences from a background window don't reach your terminal application
+* **tmux 3.3 or later**: turn on the `allow-passthrough` option
+
+To choose which panes can send sequences, set the tmux option to one of these values:
+
+* **`on`**: only panes that tmux is showing
+* **`all`**: also other panes in a session you're attached to. Requires tmux 3.4 or later.
+
+The option applies to every program in those panes.
+
+To use `on`, add this line to `~/.tmux.conf`:
+
+```text theme={null}
+set -g allow-passthrough on
+```
+
+Then reload the file from a shell:
+
+```bash theme={null}
+tmux source-file ~/.tmux.conf
+```
 
 #### Add context for Claude
 
@@ -1233,7 +1297,7 @@ Where the reminder appears depends on the event:
 
 When several hooks return `additionalContext` for the same event, Claude receives all of the values.
 
-If your string contains a `<system-reminder>` or `</system-reminder>` tag, Claude receives the string with that tag's `<` replaced by `&lt;`.
+If your string contains an opening or closing system reminder tag, Claude receives the tag escaped, such as `&lt;system-reminder>` for `<system-reminder>`.
 
 Use `additionalContext` for information Claude should know about the current state of your environment or the operation that just ran:
 
@@ -1354,7 +1418,7 @@ In addition to the [common input fields](#common-input-fields), SessionStart hoo
 
 | Field | Description |
 | :- | :- |
-| `source` | How the session started: `"startup"` for new sessions, `"resume"` for resumed sessions, `"clear"` after `/clear`, `"compact"` after compaction, or `"fork"` for a new session forked from an existing one |
+| `source` | How the session started, with the same values as the [matcher](#sessionstart): `"startup"`, `"resume"`, `"clear"`, `"compact"`, or `"fork"` |
 | `model` | The active model identifier. It can be omitted, for example after `/clear` or when a session is restored through conversation recovery, so check for the field before reading it |
 | `agent_type` | The agent name, present when you start Claude Code with `claude --agent <name>` |
 | `session_title` | The session's custom title, present when one is set, for example with `--name`, `/rename`, a hook's `sessionTitle` output, or the Agent SDK's `renameSession()`. A hook that emits `sessionTitle` can check this field first to avoid overwriting an existing custom title |
@@ -1772,7 +1836,13 @@ For a JSON response, use the [PreToolUse format](#pretooluse-decision-control). 
 
 When you type a skill's name in your terminal, a `Not run in /<name>` line reports a blocked command. A `Ran anyway in /<name>` line reports a command that ran after its hook failed or timed out.
 
-To give a reason for a block, write it to stderr when you exit 2. In JSON, put it in `permissionDecisionReason`, or in `reason` beside a top-level `decision`. While [Remote Control](https://code.claude.com/docs/en/remote-control.md) is connected, the hook still blocks, and neither you nor Claude sees the reason. Find it in the [debug log](#debug-hooks).
+You can give a reason for a block in these ways:
+
+* **Exit 2**: write the reason to stderr
+* **`permissionDecision`**: set the `permissionDecisionReason` field
+* **Top-level `decision`**: set the `reason` field
+
+While [Remote Control](https://code.claude.com/docs/en/remote-control.md) is connected, the hook still blocks, and you and Claude don't see the reason. Find it in the [debug log](#debug-hooks).
 
 ### MessageDisplay
 
@@ -1891,6 +1961,8 @@ This example strips markdown formatting from Claude's responses for a plain-text
 > Save this script to `.claude/hooks/plain-display.ps1` in your project:
 >
 > ```powershell theme={null}
+> # Read and write UTF-8 so non-ASCII text stays intact
+> [Console]::InputEncoding = [Console]::OutputEncoding = [Text.UTF8Encoding]::new($false)
 > $batch = [Console]::In.ReadToEnd() | ConvertFrom-Json
 > $text = $batch.delta -replace '\*\*', '' -replace '`', ''
 > @{
@@ -2114,21 +2186,27 @@ Asks the user one to four multiple-choice questions.
 | Field | Type | Example | Description |
 | :- | :- | :- | :- |
 | `questions` | array | `[{"question": "Which framework?", "header": "Framework", "options": [{"label": "React", "description": "Component library"}, {"label": "Vue", "description": "Progressive framework"}], "multiSelect": false}]` | Questions to present, each with a `question` string, short `header`, `options` array, and optional `multiSelect` flag |
-| `answers` | object | `{"Which framework?": "React"}` | Optional. Maps question text to the selected option label. Multi-select answers join labels with commas. Claude doesn't set this field; supply it via `updatedInput` to answer programmatically |
+| `answers` | object | `{"Which framework?": "React"}` | Optional. Maps question text to the selected option label. Multi-select answers join labels with commas. To answer from your hook, [return this field in `updatedInput`](#allow-with-updatedinput) |
 
 ##### ExitPlanMode
 
-Presents a plan and asks the user to approve it before Claude leaves [plan mode](https://code.claude.com/docs/en/permission-modes.md#analyze-before-you-edit-with-plan-mode). Claude writes the plan to a file on disk before calling the tool, so the literal `tool_input` from the model is typically empty. Claude Code injects the plan content and file path before passing the input to hooks.
+Presents a plan and asks the user to approve it before Claude leaves [plan mode](https://code.claude.com/docs/en/permission-modes.md#analyze-before-you-edit-with-plan-mode). Claude writes the plan to a file first, and your hook receives the file's content and path.
 
 | Field | Type | Example | Description |
 | :- | :- | :- | :- |
-| `plan` | string | `"## Refactor auth\n1. Extract..."` | Plan content in Markdown. Injected from the plan file on disk |
-| `planFilePath` | string | `"/Users/.../plans/refactor-auth.md"` | Path to the plan file. Injected |
+| `plan` | string | `"## Refactor auth\n1. Extract..."` | Plan content in Markdown |
+| `planFilePath` | string | `"/Users/.../plans/refactor-auth.md"` | Path to the plan file |
 | `allowedPrompts` | array | `[{"tool": "Bash", "prompt": "run tests"}]` | Deprecated. Claude Code accepts the field but ignores it |
 
-In `PostToolUse`, `tool_response` is an object with `plan` and `filePath` fields holding the approved plan, plus internal status flags. Read `tool_response.plan` for the plan content rather than re-reading the file from disk.
+You can work with the plan from a hook in these ways:
 
-When [`/plan` opens a sidebar](https://code.claude.com/docs/en/permission-modes#plan-in-a-sidebar), Claude carries out the plan without calling `ExitPlanMode`. If a hook in a settings file or a plugin's `hooks/hooks.json` has `ExitPlanMode` in its [`matcher`](#matcher-patterns) field when the session starts, `/plan` enters plan mode instead. Turn off the sidebar if you review plans another way, such as a skill's hook, a `*` matcher, or a permission rule on `ExitPlanMode`.
+* **Change the plan**: from a `PreToolUse` hook, write your changes to the file at `planFilePath`. If your hook's `tool_input` has that field, Claude Code re-reads the file after your hooks run and ignores the plan content and path in your `updatedInput`.
+* **Skip the approval prompt**: from a `PreToolUse` hook, [allow the call](#allow-with-updatedinput) and set `updatedInput` to the tool input that you received.
+* **Read the plan after the tool runs**: use a `PostToolUse` hook. The content is in `tool_response.plan`, and the path is in `tool_response.filePath`.
+
+When [`/plan` opens a sidebar](https://code.claude.com/docs/en/permission-modes#plan-in-a-sidebar), Claude carries out the plan without calling `ExitPlanMode`. If a hook in a settings file or a plugin's `hooks/hooks.json` names that tool in its [matcher](#matcher-patterns) when the session starts, `/plan` enters plan mode instead.
+
+[Turn off the sidebar](https://code.claude.com/docs/en/permission-modes.md#plan-in-a-sidebar) if you review plans another way, such as a skill's hook, a `*` matcher, or a permission rule on `ExitPlanMode`.
 
 #### PreToolUse decision control
 
@@ -2140,7 +2218,7 @@ To allow or rewrite a Monitor command, see [Match Monitor commands](#match-monit
 | :- | :- |
 | `permissionDecision` | `"allow"` skips the permission prompt, except for [actions no mode auto-approves](https://code.claude.com/docs/en/permission-modes.md#actions-no-mode-auto-approves) and [reads from network paths](https://code.claude.com/docs/en/permissions.md#network-paths). It doesn't skip approval for calls to [tools an Agent SDK app marks `always_ask`](https://code.claude.com/docs/en/agent-sdk/custom-tools#require-approval-for-specific-tools) either, unless the [permission mode approves the call](https://code.claude.com/docs/en/agent-sdk/typescript.md#permission-modes-that-can-approve-an-always_ask-call). `AskUserQuestion` and `ExitPlanMode` need [`updatedInput` paired with `"allow"`](#allow-with-updatedinput). For plan mode, see [Hook approvals in plan mode](https://code.claude.com/docs/en/permissions.md#hook-approvals-in-plan-mode). `"deny"` prevents the tool call. `"ask"` prompts the user to confirm. `"defer"` ends the turn so the tool can be resumed later, and requires [non-interactive mode](#defer-a-tool-call-for-later) with the `-p` flag. [Deny and ask rules](https://code.claude.com/docs/en/permissions.md#manage-permissions) are still evaluated regardless of what the hook returns |
 | `permissionDecisionReason` | For `"ask"`, can be shown to the user in the permission prompt. When Claude Code [denies the call](https://code.claude.com/docs/en/headless.md#turn-off-permission-prompts-in-unattended-runs) in a `-p` run where no one can answer that prompt, Claude reads the reason in the tool result instead. For `"deny"`, shown to Claude. For `"allow"` and `"defer"`, written to the [debug log](#debug-hooks) only |
-| `updatedInput` | Modifies the tool's input parameters before execution. Replaces the entire input object, so include unchanged fields alongside modified ones. Claude Code evaluates permission rules and a Bash command's [auto-background eligibility](https://code.claude.com/docs/en/tools-reference.md#foreground-commands-that-move-to-the-background) against the input your hook returns, not the input Claude sent. Combine with `"allow"` to auto-approve, or `"ask"` to show the modified input to the user. For `"defer"`, ignored. With no `permissionDecision`, [auto mode can deny the changed call](#pretooluse-updatedinput-in-auto-mode) |
+| `updatedInput` | Modifies the tool's input parameters before execution, with [a limit for `ExitPlanMode`](#exitplanmode). Replaces the entire input object, so include unchanged fields alongside modified ones. Claude Code evaluates permission rules against the input your hook returns. Combine with `"allow"` to auto-approve, or `"ask"` to show the modified input to the user. For `"defer"`, ignored. With no `permissionDecision`, [auto mode can deny the changed call](#pretooluse-updatedinput-in-auto-mode) |
 | `additionalContext` | String added to Claude's context alongside the tool result. See [Add context for Claude](#add-context-for-claude) |
 
 When multiple PreToolUse hooks return different decisions, precedence is `deny` > `defer` > `ask` > `allow`.
@@ -2165,7 +2243,15 @@ When a hook returns `"ask"`, the permission prompt displayed to the user include
 
 > [!NOTE]
 >
-> PreToolUse previously used top-level `decision` and `reason` fields, but these are deprecated for this event. Use `hookSpecificOutput.permissionDecision` and `hookSpecificOutput.permissionDecisionReason` instead. The deprecated values `"approve"` and `"block"` map to `"allow"` and `"deny"` respectively. Other events like PostToolUse and Stop continue to use top-level `decision` and `reason` as their current format.
+> The top-level `decision` and `reason` fields are deprecated for PreToolUse.
+>
+> Use these replacements inside `hookSpecificOutput`:
+>
+> | Deprecated | Replacement |
+> | :- | :- |
+> | `decision: "approve"` | `permissionDecision: "allow"` |
+> | `decision: "block"` | `permissionDecision: "deny"` |
+> | `reason` | `permissionDecisionReason` |
 
 #### PreToolUse `updatedInput` in auto mode
 
@@ -2175,12 +2261,12 @@ When your hook returns `updatedInput` with no `permissionDecision` in [auto mode
 a hook changed this call's input after auto mode reviewed it
 ```
 
-After a denial with this text, Claude can issue the changed call again so that the server reviews it. If Claude repeats the changed input exactly in its next response, your hook still runs:
+After a denial with this text, Claude can issue the changed call again so that the server reviews it. You can leave your hook as it is unless [Claude tells you in its reply that auto mode couldn't check the call](https://code.claude.com/docs/en/errors.md#hook-changed-input-after-review).
+
+If Claude repeats the changed input exactly in its next response, your hook still runs:
 
 * It can deny the call or send it to the permission prompt
 * Any `updatedInput` it returns is dropped, so what runs is what the server reviewed
-
-You don't need to change your hook for this denial unless [Claude tells you in its reply that auto mode couldn't check the call](https://code.claude.com/docs/en/errors.md#hook-changed-input-after-review).
 
 In the sessions that show this text, a [`command` hook](#command-hook-fields) in settings or a plugin's hooks file can change Bash, PowerShell, Monitor, Edit, Write, and NotebookEdit calls without this denial. The denial can still appear, such as when any hook changed an earlier call in the same Claude response or a Bash command asks to run outside the sandbox.
 
@@ -2197,15 +2283,15 @@ To stop a `SubagentHandback` call, return `"deny"`. Claude Code then tells the s
 
 `AskUserQuestion` and `ExitPlanMode` require user interaction. In [non-interactive mode](https://code.claude.com/docs/en/headless.md) with the `-p` flag, Claude Code offers them only when the run has a [permission host](https://code.claude.com/docs/en/headless.md#turn-off-permission-prompts-in-unattended-runs) to receive the prompt, such as an Agent SDK `canUseTool` callback.
 
-A `PreToolUse` hook satisfies that requirement when it does the following:
+To answer for the user, write a `PreToolUse` hook that does the following:
 
 1. Reads the tool's input from stdin
 2. Collects the answer through your own UI
 3. Returns `permissionDecision: "allow"` together with `updatedInput` that holds the answer, so the tool runs without prompting
 
-Returning `"allow"` alone is not sufficient for these tools.
+To answer [`AskUserQuestion`](#askuserquestion), return the original questions and add an `answers` object that maps each question's text to the chosen answer.
 
-For `AskUserQuestion`, echo back the original `questions` array and add an [`answers`](#askuserquestion) object mapping each question's text to the chosen answer. This output answers one question with `React`:
+This output answers one question with `React`:
 
 ```json theme={null}
 {
@@ -2227,7 +2313,7 @@ For `AskUserQuestion`, echo back the original `questions` array and add an [`ans
 }
 ```
 
-An MCP tool whose server marks it with [`_meta["anthropic/requiresUserInteraction"]`](https://code.claude.com/docs/en/mcp#require-approval-for-a-specific-tool) is stricter: a hook can't skip its approval prompt with `"allow"`, with or without `updatedInput`, because Claude Code can't confirm the hook collected the interaction the tool needs.
+If an MCP server marks a tool with [`_meta["anthropic/requiresUserInteraction"]`](https://code.claude.com/docs/en/mcp#require-approval-for-a-specific-tool), a hook that allows the call can't skip that tool's approval prompt, with or without `updatedInput`.
 
 #### Defer a tool call for later
 
@@ -2327,7 +2413,7 @@ Before v2.1.319, Claude Code answered a prompt without the tool's result and dro
 Runs when Claude Code is about to ask you for permission to use a tool. For a call that reaches a `--permission-prompt-tool` or the Agent SDK's [`canUseTool` callback](https://code.claude.com/docs/en/agent-sdk/permissions), the hooks run alongside your host, and whichever decides first applies.
 Use [PermissionRequest decision control](#permissionrequest-decision-control) to allow or deny on behalf of the user.
 
-In a `-p` run outside [`dontAsk` mode](https://code.claude.com/docs/en/permission-modes#allow-only-pre-approved-tools-with-dontask-mode) with neither a `--permission-prompt-tool` nor a `canUseTool` callback, nobody can answer a prompt. A call that would prompt you is denied there unless something approves it, such as a PermissionRequest hook.
+In a `-p` run outside [`dontAsk` mode](https://code.claude.com/docs/en/permission-modes#allow-only-pre-approved-tools-with-dontask-mode) with no [permission host](https://code.claude.com/docs/en/headless.md#turn-off-permission-prompts-in-unattended-runs), nobody can answer a permission prompt. A call that would prompt you is denied there unless something approves it, such as a PermissionRequest hook.
 
 Use this event when you need a signal the moment Claude asks for permission to use a tool. Claude Code runs a [Notification](#notification) hook with the `permission_prompt` type only after the prompt has waited about six seconds.
 
@@ -2398,24 +2484,32 @@ Claude Code doesn't read exit code 2 as a decision on this event. To grant or de
 
 #### Permission update entries
 
-The `updatedPermissions` output field and the [`permission_suggestions` input field](#permissionrequest-input) both use the same array of entry objects. Each entry has a `type` that determines its other fields, and a `destination` that controls where the change is written.
+To change permission rules, the permission mode, or working directories when your hook allows a request, return an array of entries in the `updatedPermissions` field. The [`permission_suggestions` input field](#permissionrequest-input) uses the same entries, so your hook can return one as is.
+
+An entry's `type` field determines its other fields:
 
 | `type` | Fields | Effect |
 | :- | :- | :- |
-| `addRules` | `rules`, `behavior`, `destination` | Adds permission rules. `rules` is an array of `{toolName, ruleContent?}` objects. Omit `ruleContent` to match the whole tool. `behavior` is `"allow"`, `"deny"`, or `"ask"` |
+| `addRules` | `rules`, `behavior`, `destination` | Adds permission rules. `behavior` is `"allow"`, `"deny"`, or `"ask"` |
 | `replaceRules` | `rules`, `behavior`, `destination` | Replaces all rules of the given `behavior` at the `destination` with the provided `rules` |
 | `removeRules` | `rules`, `behavior`, `destination` | Removes matching rules of the given `behavior` |
 | `setMode` | `mode`, `destination` | Changes the permission mode. Valid modes are `default`, `auto`, `acceptEdits`, `dontAsk`, `bypassPermissions`, `plan`, and `manual` as an alias for `default` |
 | `addDirectories` | `directories`, `destination` | Adds working directories. `directories` is an array of path strings |
 | `removeDirectories` | `directories`, `destination` | Removes working directories |
 
-In `rules`, for a [permission rule](https://code.claude.com/docs/en/permissions.md#permission-rule-syntax) written `Tool(specifier)`, `toolName` is the tool's name and `ruleContent` is the specifier:
+##### Write permission rules as objects
+
+In an entry's `rules` array, write each [permission rule](https://code.claude.com/docs/en/permissions.md#permission-rule-syntax) as an object.
+
+Put the tool's name in `toolName` and any specifier in `ruleContent`:
 
 * `Bash(npm test)`: `{ "toolName": "Bash", "ruleContent": "npm test" }`
 * `Bash` or `Bash(*)`: `{ "toolName": "Bash" }`, because both match the whole tool
-* `mcp__github__get_issue`: `{ "toolName": "mcp__github__get_issue" }`
+* `mcp__github__get_issue`: `{ "toolName": "mcp__github__get_issue" }`, because an allow rule for an [MCP tool](https://code.claude.com/docs/en/permissions.md#mcp) matches only when you omit `ruleContent`
 
-Leave `ruleContent` out of an allow rule for an [MCP tool](https://code.claude.com/docs/en/permissions.md#mcp). If you add it, the rule doesn't match any call.
+##### When a `setMode` entry is ignored
+
+In [Claude Desktop v5.1231.0](https://code.claude.com/docs/en/desktop.md#check-your-version) or later, Claude Code ignores a hook's `setMode` entry in local sessions and in SSH sessions to macOS or Linux. After your hook approves, [select a permission mode that Desktop lists](https://code.claude.com/docs/en/desktop.md#choose-a-permission-mode).
 
 > [!NOTE]
 >
@@ -2423,16 +2517,16 @@ Leave `ruleContent` out of an allow rule for an [MCP tool](https://code.claude.c
 >
 > `bypassPermissions` is never persisted as `defaultMode` regardless of `destination`.
 
-The `destination` field on every entry determines whether the change stays in memory or persists to a settings file.
+##### Choose where a permission update is saved
+
+Set the `destination` field on every entry to choose whether Claude Code saves the change to a settings file:
 
 | `destination` | Writes to |
 | :- | :- |
-| `session` | in-memory only, discarded when the session ends |
+| `session` | no settings file |
 | `localSettings` | `.claude/settings.local.json` |
 | `projectSettings` | `.claude/settings.json` |
 | `userSettings` | `~/.claude/settings.json` |
-
-A hook can echo one of the `permission_suggestions` it received as its own `updatedPermissions` output.
 
 ### PostToolUse
 
@@ -2442,14 +2536,17 @@ Matches on tool name, same values as PreToolUse.
 
 Match more broadly when the tool name isn't the right filter:
 
-* To run a hook after any tool completes successfully, omit the `matcher` or set it to `"*"`. Your hook can then discover what changed itself, for example by running `git status --porcelain`, which also lists untracked files that `git diff` misses. For tool calls that fail, add the same hook under [PostToolUseFailure](#posttoolusefailure).
+* To run a hook after any tool completes successfully, omit the `matcher` or set it to `"*"`. Your hook can then find what changed, for example by running `git status --porcelain`.
+* To cover tool calls that fail, add the same hook under [PostToolUseFailure](#posttoolusefailure).
 * To run a hook when a specific file changes on disk, whatever wrote it, use [FileChanged](#filechanged). Claude Code doesn't run a `PostToolUse` hook matching `Edit|Write` when a `Bash` command or a process outside Claude Code rewrites the same file.
 
 #### PostToolUse after an interrupt
 
 If a `PostToolUse` hook stops early after you send a message or interrupt during a tool call, check whether you pressed `Ctrl+Enter`, `Enter`, or `Esc`:
 
-* **`Ctrl+Enter`**: if pressing it [ends the turn](https://code.claude.com/docs/en/interactive-mode.md#when-claude-code-sends-what-you-queued) while a tool is running and the tool finishes, your `PostToolUse` hooks run on its result and have 10 seconds to finish. For these hooks, the key acts as `Esc` if you queued a `!` command ahead of your messages or background tasks are disabled, for example with [`CLAUDE_CODE_DISABLE_BACKGROUND_TASKS`](https://code.claude.com/docs/en/env-vars#variables).
+* **`Ctrl+Enter`**: if pressing it [ends the turn](https://code.claude.com/docs/en/interactive-mode.md#when-claude-code-sends-what-you-queued) while a tool is running and the tool finishes, your PostToolUse hooks run on its result and have 10 seconds to finish. For these hooks, the key acts as `Esc` in some cases, for example:
+  * You queued a `!` command ahead of your messages
+  * Background tasks are disabled, for example with [`CLAUDE_CODE_DISABLE_BACKGROUND_TASKS`](https://code.claude.com/docs/en/env-vars#variables)
 * **`Enter`**: a message you queue with `Enter` doesn't interrupt the turn, so the hooks keep their usual `timeout`.
 * **`Esc`**: you cancel the hooks at once, so send the message with `Enter` or `Ctrl+Enter` when the hooks have to run.
 
@@ -3159,7 +3256,7 @@ Runs when an interrupt ends Claude's turn in the main conversation, such as when
 
 Requires Claude Code v2.1.335 or later.
 
-This entry in `.claude/settings.json` uses [`jq`](https://jqlang.org/) to log interrupts whose [`source`](#interrupt-input) is `user`:
+This entry in `.claude/settings.json` uses [jq](https://jqlang.org/) to log interrupts whose [source](#interrupt-input) is `user`:
 
 ```json theme={null}
 {
@@ -3188,7 +3285,7 @@ In addition to the [common input fields](#common-input-fields), Interrupt hooks 
 | :- | :- | :- |
 | `source` | `user` | A person stops the turn, or the request doesn't say who sent it, such as an Agent SDK `interrupt()` call |
 | `source` | `session` | Claude in another session stops the turn |
-| `source` | `system` | A hook, plugin, permission check, or service stops the turn, such as a [`PermissionRequest` hook](#permissionrequest-decision-control) that sets `interrupt` to `true` |
+| `source` | `system` | A hook, plugin, permission check, or service stops the turn, such as a [PermissionRequest hook](#permissionrequest-decision-control) that sets `interrupt` to `true` |
 | `reason` | `stop` | `Esc`, `Ctrl+C`, or a stop request arrives while Claude works |
 | `reason` | `permission_denied` | A denial ends the turn, including `Esc` at a permission prompt |
 | `reason` | `rewind` | You rewind to an earlier message or edit your prompt after Claude declines it |
@@ -3708,7 +3805,7 @@ This example uses an exact-name matcher and also checks `to_model` from the hook
 
 > [tab] macOS/Linux
 >
-> The command reads `to_model` with `jq` and blocks the switch if `jq` can't read the input:
+> The command reads the `to_model` field with `jq` and blocks the switch if it can't read the input:
 >
 > ```json theme={null}
 > {
@@ -3786,12 +3883,24 @@ In addition to the [common input fields](#common-input-fields), PreModelSwitch h
 | `from_model` | string | Model ID the switch changes from |
 | `to_model` | string | Model ID the switch changes to. The matcher compares against this model's canonical name |
 | `requested_model` | string or `null` | The model the request named: an alias such as `opus`, a full model ID, or `null` when the request was for the default model |
-| `source` | string | Where the request came from: `"command"` for `/model <name>`, the Model setting in `/config`, or turning on fast mode; `"picker"` for a model picker; `"sdk"` for a `set_model` request, or a model change in an `apply_flag_settings` request, from an Agent SDK host or Remote Control |
+| `source` | string | Where the request came from |
 | `context_tokens` | number | Tokens the next request re-sends as its prompt: the input, cache read, cache creation, and output tokens of the last response in the main conversation, combined. `0` before the first response |
 | `prompt_cache_warm` | boolean | Whether the current model's prompt cache is likely still warm, meaning the switch forfeits it |
 | `cache_ttl` | string | [Prompt cache lifetime](https://code.claude.com/docs/en/prompt-caching.md#cache-lifetime) of the main conversation at the time of this switch: `"5m"` or `"1h"` |
-| `estimated_cache_write_usd` | number | Estimated cost in US dollars of writing `context_tokens` to the prompt cache on `to_model` at the `cache_ttl` rate, excluding the next response. The server may not need to re-cache the whole context, so treat it as an estimate |
-| `pricing` | string | How Claude Code priced `estimated_cache_write_usd`: `"configured"` at your organization's own rates when it has configured them, `"catalog"` at list price, or `"default"` when `to_model` has no known price and Claude Code assumed a default rate |
+| `estimated_cache_write_usd` | number | Estimated cost in US dollars of writing `context_tokens` to the new model's prompt cache at the `cache_ttl` rate, excluding the next response. The server may not need to re-cache the whole context, so treat it as an estimate |
+| `pricing` | string | Which rate `estimated_cache_write_usd` uses |
+
+The `source` field has one of these values:
+
+* **`"command"`**: a request such as the `/model <name>` command, the Model setting in `/config`, or turning on fast mode
+* **`"picker"`**: a model picker
+* **`"sdk"`**: a `set_model` request, or a model change in an `apply_flag_settings` request, from an Agent SDK host or Remote Control
+
+The `pricing` field has one of these values:
+
+* **`"configured"`**: your organization's own rates, when it has configured them
+* **`"catalog"`**: list price
+* **`"default"`**: an assumed default rate, when the new model has no known price
 
 This example shows the input for `/model opus` in a session running Sonnet 5:
 
@@ -4198,7 +4307,7 @@ This output changes the response shown under [ElicitationResult input](#elicitat
 }
 ```
 
-Your `content` replaces the user's whole `content` object, so include the fields you aren't changing. Return `action` along with it, because Claude Code ignores a `hookSpecificOutput` that has no `action`.
+Your `content` object replaces all the user's values, so include the fields you aren't changing. Return the `action` field along with it, because Claude Code ignores a `hookSpecificOutput` object without one.
 
 ElicitationResult hooks also run when the user declines or cancels, and your `action` replaces theirs. Check that the input's `action` is `accept` before you return `accept`, or your hook turns a declined request into an accepted one. This script makes the same change when the user accepted, keeps the other fields, and prints nothing otherwise:
 
@@ -4270,7 +4379,10 @@ Events that support `command`, `http`, and `mcp_tool` hooks but not `prompt` or 
 * `WorktreeCreate`
 * `WorktreeRemove`
 
-`Setup` supports only `command` hooks. `SessionStart` supports only `command` and `mcp_tool` hooks, and [MCP tool hook fields](#mcp-tool-hook-fields) describes when its `mcp_tool` hooks run.
+`Setup` and `SessionStart` support fewer hook types:
+
+* **`Setup`**: only `command` hooks
+* **`SessionStart`**: only `command` and `mcp_tool` hooks. [MCP tool hook fields](#mcp-tool-hook-fields) describes when its MCP tool hooks run.
 
 ### How prompt-based hooks work
 
@@ -4282,7 +4394,7 @@ Instead of executing a Bash command, prompt-based hooks:
 
 ### Prompt hook configuration
 
-Set `type` to `"prompt"` and provide a `prompt` string instead of a `command`. Use the `$ARGUMENTS` placeholder to inject the hook's JSON input data into your prompt text.
+To configure a prompt hook, set the `type` field to `"prompt"`.
 
 In a prompt or [agent hook](#agent-based-hooks), you can write the `prompt` as a rule about what to block or allow, such as "Block any Bash command that reads `.env` files", or as a condition that must hold, such as "All unit tests pass".
 
@@ -4386,7 +4498,7 @@ When an agent hook fires:
 
 ### Agent hook configuration
 
-Set `type` to `"agent"` and provide a `prompt` string, using `$ARGUMENTS` as a placeholder for the hook input JSON. The configuration fields are the same as [prompt hooks](#prompt-hook-configuration), except that agent hooks have their own [default timeout](#timeouts) and no `continueOnBlock` field.
+To configure an agent hook, set the `type` field to `"agent"`. In your prompt text, use `$ARGUMENTS` as a placeholder for the hook input JSON. The fields are the same as for [prompt hooks](#prompt-hook-configuration), except that agent hooks have their own [default timeout](#timeouts) and no `continueOnBlock` field.
 
 The response schema is `{ "ok": false, "reason": "..." }` to block the action and `{ "ok": true }` otherwise. On `ok: false`, Claude Code handles an agent hook the way it handles a [prompt hook with `continueOnBlock: true`](#response-schema) on the same event.
 
@@ -4592,7 +4704,7 @@ The example below shows a `settings.json` hook that runs a project script with t
 
 Hook execution details are written to the debug log file. Start Claude Code with `claude --debug-file <path>` to write the log to a known location, or run `claude --debug` and read the log at `~/.claude/debug/<session-id>.txt`. The `--debug` flag doesn't print to the terminal.
 
-For example, a `PostToolUse` hook on `Write` whose command prints `hook-ran` produces entries like:
+For example, a PostToolUse hook on the Write tool whose command prints `hook-ran` produces entries like these:
 
 ```text theme={null}
 2026-07-19T02:03:24.382Z [DEBUG] Hook output does not start with {, treating as plain text

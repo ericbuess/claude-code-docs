@@ -171,7 +171,7 @@ If an SSH server or your own key uses an old encryption method, you see the warn
 
 Make the change for that method, then quit and reopen Claude Desktop:
 
-* **`SSH key exchange`, or `no matching key exchange method`**: update OpenSSH on the server, or on the jump host if the text says `jump host`. If its `sshd_config` has a `KexAlgorithms` line, add `ecdh-sha2-nistp521`, which Claude Desktop accepts, and reload `sshd`.
+* **`SSH key exchange`, or `no matching key exchange method`**: update OpenSSH on the server, or on the jump host if the text says `jump host`. Check that machine's `sshd_config` and the files in `/etc/ssh/sshd_config.d/`. Add `ecdh-sha2-nistp521`, which Claude Desktop accepts, to each `KexAlgorithms` line whose list doesn't start with `-`. If you edited any, reload `sshd`.
 * **`SSH key type ssh-dss (DSA)`**: your SSH agent signs in with a DSA key. Add a new key, and leave the DSA key where it is, including in the agent, which may have your only copy. In PowerShell on your Windows computer:
 
   1. To create a key, run `ssh-keygen -t ecdsa -b 384` and accept the default file name. If it asks whether to overwrite a file, enter `n`, and use your existing `id_ecdsa` key for the next steps.

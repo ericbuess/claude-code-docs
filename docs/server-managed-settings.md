@@ -53,7 +53,7 @@ In a Team or Enterprise organization, if the page says you don't have access, as
 
 Add your configuration as JSON. All [settings available in `settings.json`](https://code.claude.com/docs/en/settings-reference#all-settings) are supported except those restricted to OS-level policy delivery; see [Current limitations](#current-limitations) for that short list. This includes [hooks](https://code.claude.com/docs/en/hooks.md), [environment variables](https://code.claude.com/docs/en/env-vars.md), and [managed-only settings](https://code.claude.com/docs/en/managed-settings.md#managed-only-settings) like `allowManagedPermissionRulesOnly`.
 
-This example enforces a permission deny list, prevents users from bypassing permissions, and restricts permission rules to those defined in managed settings. The `Bash(curl *)` rule matches `curl` [as Claude writes it](https://code.claude.com/docs/en/permissions.md#bash-rule-limits), not `/usr/bin/curl` or `sh -c 'curl …'`; for network enforcement that doesn't depend on the command text, add a [`sandbox` block with `allowManagedDomainsOnly`](https://code.claude.com/docs/en/sandboxing#configure-the-sandbox-for-your-organization).
+This example enforces a permission deny list, turns off `bypassPermissions` mode, and limits which [permission rules](https://code.claude.com/docs/en/settings-reference.md#allowmanagedpermissionrulesonly) from developers' settings apply:
 
 ```json theme={null}
 {
@@ -69,6 +69,8 @@ This example enforces a permission deny list, prevents users from bypassing perm
   "allowManagedPermissionRulesOnly": true
 }
 ```
+
+The first deny rule matches `curl` [as Claude writes it](https://code.claude.com/docs/en/permissions.md#bash-rule-limits) and misses `sh -c 'curl …'`. For network enforcement that doesn't depend on the command text, add a [sandbox block with `allowManagedDomainsOnly`](https://code.claude.com/docs/en/sandbox-admin-config).
 
 Hooks use the same format as in `settings.json`.
 

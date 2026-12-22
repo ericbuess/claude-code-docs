@@ -48,6 +48,7 @@ agent:
 | `Option+P` (macOS) or `Alt+P` (Windows/Linux) | Switch model | Switch models without clearing your prompt |
 | `Option+T` (macOS) or `Alt+T` (Windows/Linux) | Toggle extended thinking | Enable or disable extended thinking mode. Thinking stays on for [models such as Opus 5.5](https://code.claude.com/docs/en/model-config.md#where-you-cant-turn-thinking-off). Works on macOS without configuring Option as Meta |
 | `Option+O` (macOS) or `Alt+O` (Windows/Linux) | Toggle fast mode | Enable or disable [fast mode](https://code.claude.com/docs/en/fast-mode.md) |
+| `Shift+Up` / `Shift+Down`, or `Ctrl+X` then `=` / `-` | Change effort level | Move to the next higher or lower effort level for the current session. See the [shortcut requirements](https://code.claude.com/docs/en/model-config.md#change-the-effort-level-with-keyboard-shortcuts) |
 
 ### Text editing
 

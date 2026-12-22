@@ -680,11 +680,11 @@ Before v2.1.246, the skills count in that summary included only a plugin's `comm
 
 ### A plugin doesn't update in the desktop app
 
-If a plugin you installed stays at an old version in the desktop app, update it from a terminal:
+If a plugin you installed from a marketplace stays at an old version in the desktop app and isn't [on your claude.ai account](https://code.claude.com/docs/en/plugins/loading.md#synced-plugins), update it from a terminal:
 
 1. Open a terminal in the session's folder. For an [SSH session](https://code.claude.com/docs/en/desktop-ssh.md), open that terminal on the SSH host and another on your computer, since the plugin can be on either.
-2. In each terminal, [install Claude Code](https://code.claude.com/docs/en/setup.md#install-claude-code) if the machine has no `claude` command. Run `claude plugin list` to find the plugin's name.
-3. Run `claude plugin update <plugin>` in each terminal whose list shows the plugin
+2. In each terminal, [install Claude Code](https://code.claude.com/docs/en/setup.md#install-claude-code) if the machine has no `claude` command. Run `claude plugin list` to find the plugin's name and scopes.
+3. In each terminal whose list shows the plugin, update it once for each scope, as in `claude plugin update formatter@my-marketplace --scope project`
 4. Start a new session in the desktop app to load the new version
 
 For automatic updates in [local sessions](https://code.claude.com/docs/en/desktop.md#environment-configuration), check [which marketplaces and plugins auto-update](https://code.claude.com/docs/en/plugins/loading.md#which-marketplaces-and-plugins-auto-update). Settings errors stop auto-update in those sessions, so run [`claude doctor`](https://code.claude.com/docs/en/debug-your-config) in a terminal in the session's folder to find them. After changing auto-update or settings, quit and reopen the desktop app.

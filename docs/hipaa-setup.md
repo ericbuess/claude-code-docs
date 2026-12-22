@@ -335,7 +335,6 @@ With the HIPAA configuration applied, some Claude Code features are off or behav
 | `--cloud`, `/teleport`, and [Remote Control](https://code.claude.com/docs/en/remote-control.md) are refused | [Cloud sessions](https://code.claude.com/docs/en/claude-code-on-the-web.md) and Remote Control are off. An Owner can turn them on once the [unified HIPAA configuration](#cloud-sessions-and-remote-control-under-the-hipaa-configuration) is applied |
 | `/feedback` and `/bug` are unavailable | Feedback submission is off |
 | Claude can't publish an [artifact](https://code.claude.com/docs/en/artifacts.md) | Artifact publishing is off |
-| MCP tools load into context upfront | [MCP tool search](https://code.claude.com/docs/en/mcp.md#configure-tool-search) is off. Neither `ENABLE_TOOL_SEARCH` nor managed settings turns it back on |
 | An MCP server or hook that reads `ANTHROPIC_API_KEY` stops authenticating | Claude Code [removes Anthropic credentials](#anthropic-credentials-in-commands-hooks-and-mcp-servers) from the processes it starts |
 | Restrictions remain after `/login` to a different organization | The HIPAA status lasts until Claude Code restarts |
 

@@ -786,7 +786,7 @@ After an automatic model fallback, see [Effort level after a fallback](#effort-l
 
 To set a default effort level for every model, add a top-level `effortLevel` key to project, local, or managed settings, or to the settings you pass with the `--settings` flag. In your user settings file, Claude Code ignores a top-level `effortLevel` key for Opus 5.5, Sonnet 5.5, Haiku 5.5, Fable 5.2, and newer models.
 
-When you set `low`, `medium`, `high`, or `xhigh` in an interactive session on your machine, you choose how long it lasts by how you confirm it:
+When you set low, medium, high, or xhigh with `/effort` or `/model` in an interactive session on your machine, you choose how long it lasts by how you confirm it:
 
 * `Enter` in the `/effort` slider or the `/model` picker, or a level typed after `/effort`: save the level as your default
 * `s` in the `/effort` slider or the `/model` picker: apply the level to this session only. Requires Claude Code v2.1.257 or later
@@ -865,6 +865,7 @@ You can change effort through any of the following:
 
 * **`/effort`**: run `/effort` with no arguments to open an interactive slider, `/effort` followed by a level name to set it directly, or `/effort auto` to clear your saved level for the active model
 * **In `/model`**: use left/right arrow keys to adjust the effort slider when selecting a model. The new level starts with your next message at the latest. Until then, Claude can keep working at the old level, even on a new model. While a [source that outranks your pick](#adjust-effort-level) applies, such as `CLAUDE_CODE_EFFORT_LEVEL`, Claude works at that source's level instead.
+* **`Shift+Up` and `Shift+Down`**: [move to the next higher or lower level](#change-the-effort-level-with-keyboard-shortcuts) in the prompt input, for the current session only
 * **`--effort` flag**: pass a level name to set it for a single session when launching Claude Code
 * **Environment variable**: set `CLAUDE_CODE_EFFORT_LEVEL` to a level name. To have Claude Code [send no effort level](#send-no-effort-level), set it to `auto` or `unset` instead
 * **Settings**: set a per-model level in [`modelSettings`](https://code.claude.com/docs/en/settings-reference#modelsettings), or set [`effortLevel`](https://code.claude.com/docs/en/settings-reference#effortlevel) to `low`, `medium`, `high`, or `xhigh` as the default for models without one. `max` isn't accepted as a level in either key, and `ultracode` has its own [`ultracode`](https://code.claude.com/docs/en/settings-reference#ultracode) key
@@ -874,6 +875,31 @@ You can change effort through any of the following:
 A skill's `effort` applies until the end of the turn it runs in, or for the forked subagent's run with `context: fork`. A subagent's `effort` applies while the subagent runs, unless [its invocation overrides it](https://code.claude.com/docs/en/sub-agents.md#choose-an-effort-level). While either one applies, the skill or subagent runs at its level, whatever level you launch with, save, or pick. If `CLAUDE_CODE_EFFORT_LEVEL` is set, that level applies instead.
 
 A [`maxEffortLevel`](https://code.claude.com/docs/en/settings-reference#maxeffortlevel) or [organization effort cap](#organization-effort-limits) still limits the level the skill or subagent runs at. If you set `effortLevel` in [managed settings](https://code.claude.com/docs/en/managed-settings.md), Claude Code applies it at the settings step of the [effort resolution order](#adjust-effort-level), and users can still change the level with `/effort` or `--effort`. To keep users at or below a level, set [`maxEffortLevel`](https://code.claude.com/docs/en/settings-reference#maxeffortlevel).
+
+#### Change the effort level with keyboard shortcuts
+
+To move to the next higher or lower [effort level](#choose-an-effort-level), such as from medium to high, press one of these shortcuts in the prompt input. The change lasts for the current session only.
+
+* **Raise the level**: `Shift+Up` or `Ctrl+X =`
+* **Lower the level**: `Shift+Down` or `Ctrl+X -`
+
+After `Ctrl+X`, let go of Ctrl before you press the second key, because terminals such as Apple Terminal don't send `Ctrl+=`.
+
+If Claude Code asks **Change effort level?** after you press a shortcut and you confirm, Claude's next response can be slower and more expensive because of a [prompt cache](https://code.claude.com/docs/en/prompt-caching.md) miss.
+
+> [!NOTE]
+>
+> The shortcuts require the following for each way you connect to Claude:
+>
+> * **Claude subscription or Anthropic API key**: Claude Code v2.1.311 or later in a session that [fetches feature flags](https://code.claude.com/docs/en/env-vars.md#features-that-need-feature-flag-fetching). The `Ctrl+X` shortcuts need v2.1.323 or later
+> * **[Cloud providers](https://code.claude.com/docs/en/feature-availability.md#availability-by-model-provider)**: v2.1.354 or later, on Fable 5.1 or later, or on version 5.5 or later of Opus, Sonnet, or Haiku. Not available if you set [`CLAUDE_CODE_DISABLE_EXPERIMENTAL_BETAS`](https://code.claude.com/docs/en/env-vars#variables)
+> * **[Claude apps gateway](https://code.claude.com/docs/en/claude-apps-gateway)**: not available
+
+To turn off the effort shortcuts, [unbind](https://code.claude.com/docs/en/keybindings.md#unbind-default-shortcuts) every key listed for the [`chat:increaseEffort` and `chat:decreaseEffort`](https://code.claude.com/docs/en/keybindings#chat-actions) keybinding actions.
+
+#### If a shortcut doesn't change the effort level
+
+Some terminals, such as Apple Terminal, Git Bash, and Konsole, don't always pass `Shift+Up` and `Shift+Down` to Claude Code. If those keys do nothing or scroll the window, use the [Ctrl+X shortcuts](#change-the-effort-level-with-keyboard-shortcuts) instead. If the level still stays the same, check the [requirements](#change-the-effort-level-with-keyboard-shortcuts), or [pick a level with `/effort`](#adjust-effort-level).
 
 #### Effort level of subagents and teammates
 

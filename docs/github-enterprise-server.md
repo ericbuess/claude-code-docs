@@ -84,7 +84,7 @@ An app that the guided setup creates subscribes to `pull_request`, `issue_commen
 
 ### Update an existing app
 
-GitHub applies a manifest only when the app is created, so an app created from an earlier version of the manifest keeps the permissions and events it was created with. If your app is missing any of the permissions or events above, add them in the app's settings on your GHES instance. GitHub then asks an owner of each installation to approve the new permissions, and the installation keeps its old permissions until they do.
+If your GitHub App is missing any of the [permissions or events](#github-app-permissions), add them in the app's settings on your GHES instance. GitHub then asks an owner of each installation to approve the new permissions, and the installation keeps its old permissions until they do.
 
 ### Manual setup
 
@@ -94,9 +94,9 @@ Claude generates the app's webhook URL when you save the connection. After you c
 
 ### Network requirements
 
-For Anthropic-hosted sessions, your GHES instance must be reachable from Anthropic infrastructure so Claude can clone repositories and post review comments. If your GHES instance is behind a firewall, allowlist Anthropic's [outbound IP addresses](https://platform.claude.com/docs/en/api/ip-addresses#outbound-ip-addresses). By default, sessions in a [self-hosted environment](https://code.claude.com/docs/en/self-hosted-environments-deploy.md#configure-git) clone from inside your network instead.
+For Anthropic-hosted sessions, your GHES instance must be reachable from Anthropic infrastructure so Claude can clone repositories and post review comments. If your GHES instance is behind a firewall, allowlist Anthropic's [outbound IP addresses](https://platform.claude.com/docs/en/api/ip-addresses#outbound-ip-addresses).
 
-Hosted pre-session flows, such as the repository picker, run on Anthropic's side before a session starts, so keep your GHES instance reachable from Anthropic infrastructure for self-hosted sessions too.
+By default, sessions in a [self-hosted environment](https://code.claude.com/docs/en/self-hosted-environments-deploy.md#configure-git) clone from inside your network instead. Hosted pre-session flows, such as the repository picker, run on Anthropic's side before a session starts, so keep your GHES instance reachable from Anthropic infrastructure for self-hosted sessions too.
 
 ## Developer workflow
 
@@ -129,13 +129,17 @@ Host plugin marketplaces on your GHES instance to distribute internal tooling ac
 | :- | :- | :- |
 | Claude Code CLI and desktop | Claude Code clones the marketplace repository using the machine's existing git credentials | Git access to your GHES host from their machine |
 | Managed settings (`extraKnownMarketplaces`) | Claude Code registers the entry and clones the repository using the machine's existing git credentials | Git access to your GHES host from their machine |
-| claude.ai organization plugin settings | An Owner selects the GHES instance as the source; Anthropic's backend fetches and syncs the repository using the GitHub App from [admin setup](#admin-setup) | Nothing per user once added. The Owner adding it needs their own GitHub Enterprise account connected as an access check, and the GitHub App must be installed on the marketplace repository |
-| claude.ai user settings | Anthropic's backend fetches the repository using the submitting user's GitHub Enterprise connection | Their own GitHub Enterprise account connected to Claude |
+| claude.ai organization plugin settings | Anthropic's backend fetches and syncs the repository using the GitHub App from [admin setup](#admin-setup) | Nothing per user once added |
+| claude.ai user settings | Anthropic's backend fetches the repository using the submitting user's GitHub Enterprise connection | Their own GitHub Enterprise account [connected to Claude](#marketplace-add-on-claude-ai-fails-with-a-github-access-error) |
 | Cloud sessions | Cloud sessions clone marketplaces inside the session sandbox. The sandbox can reach your GHES instance only when the session's repository is on that same instance, and its git credentials are scoped to the session's repositories | Not reliable for GHES-hosted marketplaces: a different host than the session's repository is not reachable, and even same-instance installs can fail. Use the CLI, managed settings, or claude.ai instead |
 
-> [!WARNING]
->
-> GitHub Enterprise connections on claude.ai are per user when a marketplace is added from user settings. The [admin setup](#admin-setup) connects your GHES instance to your organization, but it does not connect individual user accounts: each user who adds a GHES marketplace from their own settings must first connect their own GitHub Enterprise account, and one user's connection, including the Owner's, does not cover anyone else. Marketplaces added by an Owner in the organization plugin settings do not put this requirement on users, because ongoing fetches use the organization's GitHub App. The Owner adding the marketplace still needs their own GitHub Enterprise account connected at add time.
+To add a GHES marketplace in the claude.ai organization plugin settings, you need the following:
+
+* The Owner role in your Claude organization, or a Claude Enterprise [custom role](https://support.claude.com/en/articles/13930452-manage-custom-roles-on-enterprise-plans) whose **Libraries** permission is **Can manage**
+* Your own GitHub Enterprise account [connected to Claude](#marketplace-add-on-claude-ai-fails-with-a-github-access-error), with read access to the marketplace repository
+* The [GitHub App](#admin-setup) installed on the marketplace repository
+
+When you add the marketplace, select your GHES instance as the source.
 
 ### Add a GHES marketplace
 
@@ -202,11 +206,16 @@ A few features behave differently on GHES than on github.com. The [feature table
 
 ## Troubleshooting
 
+These fixes cover failed clones, marketplace adds, connections, and session starts on GHES.
+
 ### Cloud session fails to clone repository
 
-If `claude --cloud` fails with a clone error, verify that an Owner has completed setup for your GHES instance and that the GitHub App is installed on the repository you're working in. Ask the Owner who connected the instance to confirm that the hostname registered in Claude settings matches the hostname in your git remote.
+If a cloud session stops with "Authentication failed while accessing the repository", you may not have connected your own GitHub Enterprise account. Connect it from the repository picker on [claude.ai/code](https://claude.ai/code), then start a new session.
 
-If the session stops with "Authentication failed while accessing the repository", you may not have connected your own GitHub Enterprise account. Connect it from the repository picker on [claude.ai/code](https://claude.ai/code), then start a new session.
+If `claude --cloud` fails with a clone error, ask an Owner of your Claude organization to confirm the following:
+
+* [Admin setup](#admin-setup) is complete, and its GitHub App is installed on the repository you're working in
+* The hostname in [**Organization settings > Git providers**](https://claude.ai/admin-settings/source-control#github-enterprise) matches the hostname in your git remote
 
 ### Marketplace add fails with a policy error
 
@@ -227,14 +236,16 @@ On other claude.ai surfaces, a "Repository not found. If it's private, GitHub ac
 
 ### GHES instance not reachable
 
-If reviews or Anthropic-hosted cloud sessions time out, your GHES instance may not be reachable from Anthropic infrastructure. Confirm your firewall allows inbound connections from Anthropic's [outbound IP addresses](https://platform.claude.com/docs/en/api/ip-addresses#outbound-ip-addresses). Sessions in a [self-hosted environment](https://code.claude.com/docs/en/self-hosted-environments) reach GHES from inside your network, so when one of them can't clone, check the runner's own network path instead. For the repository picker and other hosted pre-session flows, see [Network requirements](#network-requirements).
+If reviews or Anthropic-hosted cloud sessions time out, confirm your firewall allows inbound connections to your GHES instance from Anthropic's [outbound IP addresses](https://platform.claude.com/docs/en/api/ip-addresses#outbound-ip-addresses).
+
+If a session in a [self-hosted environment](https://code.claude.com/docs/en/self-hosted-environments) can't clone, check that its runner can reach your GHES instance. For the repository picker and other hosted pre-session flows, see [Network requirements](#network-requirements).
 
 ### Connection test passes but a second test fails
 
-The second test connects to your GHES instance the way Anthropic-hosted cloud sessions do. Whether to check your firewall or try again depends on the message:
+When you test your GHES connection, you may see one of these messages about a second test, which connects the way Anthropic-hosted cloud sessions do:
 
-* **`Connection test passed, but a second test failed.`**: if your instance is behind a firewall, allow all of Anthropic's [outbound IP addresses](https://platform.claude.com/docs/en/api/ip-addresses#outbound-ip-addresses), because a connection test can pass even when your firewall blocks some of them. You can also try again in a few minutes.
-* **`Connection test passed, but a second test could not run.`**: try again in a few minutes.
+* **`Connection test passed, but a second test failed.`**: if your instance is behind a firewall, allow all of Anthropic's [outbound IP addresses](https://platform.claude.com/docs/en/api/ip-addresses#outbound-ip-addresses), because the second test can use different addresses than the first
+* **`Connection test passed, but a second test could not run.`**: try again in a few minutes
 
 To test again, open the connection's **More options** menu in [**Organization settings > Git providers**](https://claude.ai/admin-settings/source-control#github-enterprise) and select **Test connection**.
 

@@ -48,6 +48,8 @@ The following processes don't start through the launcher:
 * The relaunch that `--worktree` combined with `--tmux` performs: the terminal multiplexer starts that pane, not Claude Code's binary.
 * The native-messaging host that [Claude in Chrome](https://code.claude.com/docs/en/chrome.md) registers: the browser starts it, not Claude Code's binary.
 
+The VS Code extension's chat panel also starts outside the launcher. To include it, set [`claudeProcessWrapper`](https://code.claude.com/docs/en/vs-code-settings#startup-settings) in VS Code's user or remote settings to the launcher's path, or to a script that adds the launcher's arguments. The setting also [changes other behavior](https://code.claude.com/docs/en/vs-code-settings.md#run-your-own-claude-code-binary), such as the starting permission mode.
+
 ### Helper process names in process monitors
 
 With a launcher configured, `ps` and Activity Monitor no longer show Claude Code's `claude bg-pty-host` and `claude bg-spare` labels for the background helper processes, because the launcher's `exec` rebuilds the argument list. Losing the labels is a side effect, not concealment: the processes are otherwise unchanged, and Claude Code identifies its own processes by binary path, never by display name.

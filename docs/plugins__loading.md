@@ -413,7 +413,7 @@ Auto-update also skips a plugin whose marketplace entry declares a `headersHelpe
 
 > [!NOTE]
 >
-> If a plugin you installed stays at an old version in the desktop app, [update it from a terminal](https://code.claude.com/docs/en/plugins/troubleshooting.md#a-plugin-doesnt-update-in-the-desktop-app).
+> If a plugin you installed from a marketplace stays at an old version in the desktop app, see [A plugin doesn't update in the desktop app](https://code.claude.com/docs/en/plugins/troubleshooting.md#a-plugin-doesnt-update-in-the-desktop-app).
 
 #### Updates during a running session
 

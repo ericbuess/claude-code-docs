@@ -282,6 +282,15 @@ While a task still runs on a machine that refuses the user's key, Desktop keeps 
 
 If the SSH server's log shows connections that close before any login, they can be Desktop's tests of the SSH port. Desktop opens a connection to the port and closes it without sending anything.
 
+### Record which files a session reads or writes
+
+To record which files a session reads or writes, audit file access on the remote machine itself, for example with `auditd` on Linux. The SSH server's SFTP log misses files that don't go through the server's SFTP service, for example:
+
+* Files that Claude Code reads and edits directly on the machine
+* Some files that Claude Desktop reads, saves, and transfers
+
+File access outside the server's SFTP service bypasses `Subsystem sftp` options, such as `-R` for read-only access.
+
 ### Windows remote machines
 
 On a Windows remote machine, use Microsoft's OpenSSH Server. The shell that the SSH server starts can be `cmd.exe`, Windows PowerShell 5.1, or Git Bash.

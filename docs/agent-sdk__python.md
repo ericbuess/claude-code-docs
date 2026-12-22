@@ -1438,9 +1438,10 @@ SdkBeta = Literal["context-1m-2025-08-07"]
 
 Use with the `betas` field in `ClaudeAgentOptions` to enable beta features.
 
-> [!WARNING]
->
-> On the Claude API, the `context-1m-2025-08-07` beta is retired for Claude Sonnet 4.5 and Claude Sonnet 4. If you still pass it with either model, requests that exceed the standard 200K-token context window return an error, so remove it from `betas`. To run a session with a 1M-token context window, set `model` to a model that [runs with the 1M window by default](https://code.claude.com/docs/en/model-config.md#extended-context), such as `claude-sonnet-5-5` or `claude-opus-5-5`. For a model that reaches 1M only through its `[1m]` variant, append the suffix to the model ID, as in `claude-opus-4-6[1m]`.
+To run a session with a [1M-token context window](https://code.claude.com/docs/en/model-config.md#extended-context), set the `model` field to one of the following:
+
+* A model that has that window by default, such as `claude-opus-5-5`. Its sessions [compact near 400K tokens](https://code.claude.com/docs/en/model-config.md#compaction-near-400k-on-a-1m-model) by default
+* The `[1m]` variant of a model that has one, such as `claude-opus-4-6[1m]`
 
 ### `McpSdkServerConfig`
 
@@ -3044,6 +3045,7 @@ The output takes one of the following shapes depending on what Claude read. Chec
     "truncated": bool,  # Whether the results were truncated at the 100-file limit
     "totalMatches": int | None,  # Optional total number of matching files before truncation; a lower bound when countIsComplete is False
     "countIsComplete": bool | None,  # Optional; whether totalMatches is exact
+    "stoppedByMessage": bool | None,  # True when a message sent to Claude stopped the search; requires Claude Code v2.1.354 or later
 }
 ```
 
@@ -3089,7 +3091,8 @@ The output takes one of the following shapes depending on what Claude read. Chec
     "totalLines": int | None,  # Optional total before head_limit and offset, in content mode
     "appliedLimit": int | None,  # Present when head_limit truncated the result
     "appliedOffset": int | None,  # Present when an offset was applied
-    "timedOut": bool | None,  # True when the search ran out of time, so results may be incomplete
+    "timedOut": bool | None,  # When True, the search stopped early, so results may be incomplete
+    "stoppedByMessage": bool | None,  # True when a message sent to Claude stopped the search; requires Claude Code v2.1.354 or later
 }
 ```
 

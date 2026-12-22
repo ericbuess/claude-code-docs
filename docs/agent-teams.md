@@ -211,8 +211,6 @@ While you're viewing an in-process teammate, plain text and [skills](https://cod
 * `/compact`, `/clear`, and `/rewind` act on the lead's conversation, so Claude Code asks you to confirm before running one of them from this view.
 * `/model` and `/fast` set the lead's model and fast mode, not the teammate's, so they don't run from this view. A notice tells you why.
 
-A teammate's model and fast mode are fixed when it spawns.
-
 ### Assign and claim tasks
 
 A shared task list coordinates work among [agents that have the Task tools](https://code.claude.com/docs/en/tools-reference.md#task-tool-availability). The lead creates tasks and teammates work through them. Tasks have three states: pending, in progress, and completed. A task can also depend on other tasks and shows as blocked in the task list until they're completed. You or the lead can assign a blocked task.
