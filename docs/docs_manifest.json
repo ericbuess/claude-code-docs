@@ -315,8 +315,8 @@
     "changelog.md": {
       "original_url": "https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md",
       "original_raw_url": "https://raw.githubusercontent.com/anthropics/claude-code/main/CHANGELOG.md",
-      "hash": "b985c57dd200e1d726688b27c136815325270fc42bad9e5598a57e5bd0d74370",
-      "last_updated": "2026-12-22T13:08:01.373872",
+      "hash": "c87782b542f4d079e8798a9a332b5f2fd72f8cfac5fda1d5341d2c40d55cb162",
+      "last_updated": "2026-12-22T20:39:01.289147",
       "source": "claude-code-repository"
     },
     "channels.md": {
@@ -448,8 +448,8 @@
     "code-review-costs.md": {
       "original_url": "https://code.claude.com/docs/en/code-review-costs",
       "original_md_url": "https://code.claude.com/docs/en/code-review-costs.md",
-      "hash": "55f7657cb9943dfe3b9c51263a2fa00df6a99b022ade7df9fec21e5a2b136c72",
-      "last_updated": "2026-12-21T22:17:39.171357"
+      "hash": "764a7864e1f7d005224e603ce6eff840614e57a04610d23ba719aaac96450d67",
+      "last_updated": "2026-12-22T20:37:33.888190"
     },
     "code-review-customize.md": {
       "original_url": "https://code.claude.com/docs/en/code-review-customize",
@@ -466,8 +466,8 @@
     "code-review-pull-requests.md": {
       "original_url": "https://code.claude.com/docs/en/code-review-pull-requests",
       "original_md_url": "https://code.claude.com/docs/en/code-review-pull-requests.md",
-      "hash": "a739f3fce3d52266d53c7b0822a69d8fd7fddf76dc3e91f89cf933c0188a2acc",
-      "last_updated": "2026-12-18T17:01:40.610758"
+      "hash": "e5f89c79d6fc3f642c026e42a1615f1582460d882d457a0e585b59216b99e52d",
+      "last_updated": "2026-12-22T20:37:35.489382"
     },
     "code-review-setup.md": {
       "original_url": "https://code.claude.com/docs/en/code-review-setup",
@@ -478,8 +478,8 @@
     "code-review-troubleshooting.md": {
       "original_url": "https://code.claude.com/docs/en/code-review-troubleshooting",
       "original_md_url": "https://code.claude.com/docs/en/code-review-troubleshooting.md",
-      "hash": "bd269c451fc393a5782922791175d43b375ace97ae4d3cbfe03872c876bfc093",
-      "last_updated": "2026-12-18T17:01:41.696930"
+      "hash": "e3191eddedf0293b5b3c0ec5e5404c4673ee5ac3a736232ad00b1fd5384ec50e",
+      "last_updated": "2026-12-22T20:37:36.565304"
     },
     "commands.md": {
       "original_url": "https://code.claude.com/docs/en/commands",
@@ -850,8 +850,8 @@
     "permission-modes.md": {
       "original_url": "https://code.claude.com/docs/en/permission-modes",
       "original_md_url": "https://code.claude.com/docs/en/permission-modes.md",
-      "hash": "3f0126be1b49a29fdaaad60328b4678660bff355110ada39a91f845bc7c87dbf",
-      "last_updated": "2026-12-21T22:18:14.946638"
+      "hash": "dd6ba78066cd9bb9ca14683400f95b7a14fc1e6bab04239f946bdd8e16f18632",
+      "last_updated": "2026-12-22T20:38:09.745638"
     },
     "permissions.md": {
       "original_url": "https://code.claude.com/docs/en/permissions",
@@ -1060,8 +1060,8 @@
     "pr-steward-pull-requests.md": {
       "original_url": "https://code.claude.com/docs/en/pr-steward-pull-requests",
       "original_md_url": "https://code.claude.com/docs/en/pr-steward-pull-requests.md",
-      "hash": "b10ad5917cd0486c855ddf3f208650e987bc0ae2b4d7ad744dc32896baabd895",
-      "last_updated": "2026-12-18T17:02:34.599475"
+      "hash": "0d9e58bc1b5a34c65287cc0f042e71ffdc154dd13be6b9588c3aa46a9ba5a229",
+      "last_updated": "2026-12-22T20:38:28.494075"
     },
     "pr-steward-security.md": {
       "original_url": "https://code.claude.com/docs/en/pr-steward-security",
@@ -1072,8 +1072,8 @@
     "pr-steward-setup.md": {
       "original_url": "https://code.claude.com/docs/en/pr-steward-setup",
       "original_md_url": "https://code.claude.com/docs/en/pr-steward-setup.md",
-      "hash": "762d2fc5f2b59f75e8cbf3bff2d89ba7b935a1af45ac67362b84c897a7ce2a77",
-      "last_updated": "2026-12-19T18:58:24.738342"
+      "hash": "74e3073a128963e652d1a07786fcf950c8b6c08ee187a03e6a8bb1618320cce6",
+      "last_updated": "2026-12-22T20:38:29.558063"
     },
     "pr-steward-troubleshooting.md": {
       "original_url": "https://code.claude.com/docs/en/pr-steward-troubleshooting",
@@ -1419,8 +1419,8 @@
     }
   },
   "fetch_metadata": {
-    "last_fetch_completed": "2026-12-22T13:08:01.373924",
-    "fetch_duration_seconds": 130.547585,
+    "last_fetch_completed": "2026-12-22T20:39:01.289208",
+    "fetch_duration_seconds": 127.423267,
     "total_pages_discovered": 236,
     "pages_fetched_successfully": 237,
     "pages_failed": 0,
@@ -1430,7 +1430,7 @@
     "total_files": 236,
     "fetch_tool_version": "3.0"
   },
-  "last_updated": "2026-12-22T13:08:01.373949",
+  "last_updated": "2026-12-22T20:39:01.289225",
   "base_url": "https://raw.githubusercontent.com/ericbuess/claude-code-docs/main/docs/",
   "github_repository": "ericbuess/claude-code-docs",
   "github_ref": "main",

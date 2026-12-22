@@ -40,6 +40,8 @@ Comment commands, drafts, and pull requests from forks adjust those counts:
 
 In a repository with a [Claude Approvals](https://code.claude.com/docs/en/approvals-setup.md#what-approvals-costs) policy file, reviews can start that the **Review runs** setting wouldn't start, and [automatic ones can stop](https://code.claude.com/docs/en/approvals-policy.md#advisory).
 
+To pay for fewer reviews where [PR Steward](https://code.claude.com/docs/en/pr-steward.md) pushes fixes, you can [skip Code Review on its pushes](https://code.claude.com/docs/en/pr-steward-setup.md#skip-code-review-on-pr-steward’s-pushes).
+
 ## Estimate your spend
 
 Before a wide rollout, run a small pilot to estimate monthly spend from your own pull requests.

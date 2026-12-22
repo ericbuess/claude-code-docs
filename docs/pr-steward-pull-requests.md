@@ -36,7 +36,7 @@ PR Steward adds each one at these times:
 | A progress comment | Before and after a piece of work |
 | Commits whose author and committer are `Claude <noreply@anthropic.com>` | When it pushes a fix |
 
-To [undo a push](#undo-a-fix-that-pr-steward-pushed), find the commits to revert in the progress comment after that push.
+To [undo a push](#undo-a-fix-that-pr-steward-pushed), find the commits to revert in the progress comment after that push. If you [muted PR Steward's comments](#mute-pr-steward’s-comments), look for the fix in the pull request's commit list.
 
 ### Example of a fix for a failing check
 
@@ -147,6 +147,17 @@ To have PR Steward work on your drafts in repositories that an Owner set to incl
 
 While the **Failing CI and merge conflicts** toggle is on, you can also say when PR Steward merges the base branch into yours. Set **Update your branch from the base** to **When it falls behind**, **Only on conflicts**, or **Never**.
 
+### Mute PR Steward's comments
+
+To get fewer comments from PR Steward while it keeps working, mute it. PR Steward then skips most comments that only report progress, such as its first comment and its comment after the pull request merges.
+
+A muted PR Steward still replies in review threads, answers questions, and comments when something needs your attention.
+
+You can mute PR Steward on one pull request or on every pull request that you open:
+
+* **One pull request**: post `@claude steward mute` as the only text of a top-level comment. You need write access to the repository. PR Steward adds the `claude-pr-steward-muted` label, which you can also add yourself. To unmute, comment `@claude steward unmute` or remove the label.
+* **Every pull request that you open**: go to [**PR Steward**](https://claude.ai/settings/claude-code#pr-steward) in **Settings > Code** on claude.ai and turn on the **Mute Steward's progress comments** switch. If you selected the **Off** option, [select another one](#turn-off-or-limit-pr-steward-on-all-your-pull-requests) to show the switch. PR Steward is muted from the next time it starts on a pull request, and stays muted after you comment `@claude steward unmute`.
+
 ### Save PR Steward instructions for every pull request you open
 
 To give PR Steward the same instructions on every pull request that you open, go to [**PR Steward**](https://claude.ai/settings/claude-code#pr-steward) in **Settings > Code** on claude.ai.
@@ -200,6 +211,7 @@ Your settings, the repository's file, and your comments can disagree. PR Steward
 
 * **Whether PR Steward starts**: [the option that you select](#turn-off-or-limit-pr-steward-on-all-your-pull-requests) and [**Include your draft PRs**](#choose-what-pr-steward-works-on) are checked before PR Steward reads any instructions
 * **What PR Steward does after it starts**: where your own settings and the repository's [`.claude/skills/steward/SKILL.md`](#save-pr-steward-instructions-for-everyone-in-a-repository) disagree, that file applies. Your comments on the pull request override your own settings there, and a comment that asks PR Steward to stop or hold off also overrides that file
+* **Whether PR Steward is [muted](#mute-pr-steward’s-comments)**: if your **Mute Steward's progress comments** switch is on when PR Steward starts, it stays muted after you comment `@claude steward unmute`
 
 ## Start or stop PR Steward
 
