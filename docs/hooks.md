@@ -2255,7 +2255,9 @@ When a hook returns `"ask"`, the permission prompt displayed to the user include
 
 #### PreToolUse `updatedInput` in auto mode
 
-When your hook returns `updatedInput` with no `permissionDecision` in [auto mode](https://code.claude.com/docs/en/permission-modes.md#eliminate-prompts-with-auto-mode), Claude Code can deny the changed call. [The server reviewed](https://code.claude.com/docs/en/permission-modes.md#server-side-classifier-review) the input Claude wrote, not the input your hook returned. In interactive terminal sessions and VS Code sessions on a direct connection to the Anthropic API, the denial includes this text:
+When your hook returns the `updatedInput` field with no `permissionDecision` field in [auto mode](https://code.claude.com/docs/en/permission-modes.md#eliminate-prompts-with-auto-mode), Claude Code can deny the call if [server-side classifier review](https://code.claude.com/docs/en/permission-modes.md#server-side-classifier-review) hasn't covered the changed input.
+
+In interactive terminal sessions and VS Code sessions on a direct connection to the Anthropic API, the denial includes this text:
 
 ```text theme={null}
 a hook changed this call's input after auto mode reviewed it

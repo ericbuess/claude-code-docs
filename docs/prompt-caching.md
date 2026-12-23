@@ -200,7 +200,7 @@ If you leave a long conversation idle while it is on the [one-hour TTL](#which-t
 
 The API limits how many images and PDFs each request can carry. For the current numbers, see [Request limits](https://platform.claude.com/docs/en/build-with-claude/vision#request-limits) in the API docs. Claude Code also caps the total size of the images and PDFs in a request, so large screenshots reach the limit with fewer images than small ones.
 
-When the next request would pass either limit, Claude Code removes a batch of the oldest images and PDFs from what it sends, which leaves room for more before it needs to remove any again. Claude can no longer see the removed images. If Claude needs one of them again, share it again.
+When the next request would pass either limit, Claude Code removes a batch of older images and PDFs from what it sends. Claude can no longer see the removed images. If Claude needs one of them, share it again.
 
 Removing images changes the messages that held them, so the next request reprocesses the conversation from the earliest of those messages onward. Because Claude Code removes a batch at a time, you see one slower turn per batch rather than one with each new screenshot.
 

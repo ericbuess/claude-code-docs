@@ -963,7 +963,9 @@ The three rule arrays share one syntax; see [Permission rule syntax](#permission
 Choose whether Claude Code uses the auto mode classifier to review shell commands in plan mode. Appears in `/config` as **Use auto mode during plan**.
 
 * **Scope**: [`User, local, or managed`](#scopes).
-  * A `false` in any of these files or in `--settings` turns it off, unless you leave that user or local file out with an option such as [`--setting-sources`](https://code.claude.com/docs/en/cli-reference#cli-flags). Ignoring a left-out file requires Claude Code v2.1.314 or later
+  * A `false` in managed settings or `--settings` turns the classifier review off
+  * A `false` in a user or local file can also turn it off, unless you exclude that file with an option such as [`--setting-sources`](https://code.claude.com/docs/en/cli-reference#cli-flags). Ignoring an excluded file requires Claude Code v2.1.314 or later
+  * [Cloud sessions](https://code.claude.com/docs/en/settings.md#settings-in-cloud-sessions) can ignore a `false` in a user or local file
 * **Type**: Boolean
   * `true`: the same as unset; when auto mode is available, the classifier [can review shell commands during planning](https://code.claude.com/docs/en/permission-modes.md#analyze-before-you-edit-with-plan-mode)
   * `false`: you get a permission prompt for every command outside the built-in read-only set
@@ -1441,7 +1443,7 @@ Claude Code can keep a Bash call sandboxed when it has one of these shapes, amon
 
 For example, `cd build && docker compose up` stays sandboxed under a `docker *` entry, and adding a `cd` entry doesn't change that. Under a `git *` entry, `git clone <url> vendor/lib` runs outside the sandbox, but `git clone <url> ~/tools` stays sandboxed. A clone writes a whole tree of files, possibly executable ones, wherever its destination path points.
 
-Excluded commands still go through the regular permission flow. The `excludedCommands` list isn't a security boundary: an excluded command [runs unsandboxed](https://code.claude.com/docs/en/sandbox-setup.md#run-commands-outside-the-sandbox-with-excludedcommands), with the same access to files, credentials, and hosts that you have. When a tool only needs to write somewhere specific, [`filesystem.allowWrite`](#sandbox-filesystem-allowwrite) keeps it sandboxed.
+Excluded commands still go through the regular permission flow. The `excludedCommands` list isn't a security boundary: an excluded command [can run unsandboxed](https://code.claude.com/docs/en/sandbox-setup.md#run-commands-outside-the-sandbox-with-excludedcommands), with the same access to files, credentials, and hosts that you have. When a tool only needs to write somewhere specific, [`filesystem.allowWrite`](#sandbox-filesystem-allowwrite) keeps it sandboxed.
 
 ### `sandbox.allowUnsandboxedCommands`
 
@@ -1450,7 +1452,7 @@ Let Claude retry a command outside the sandbox with the `dangerouslyDisableSandb
 * **Scope**: [`Any file`](#scopes). If you set `false` in user settings, `--settings`, or managed settings, it overrides a project's `true`. For user settings, this requires v2.1.285 or later. With `false` in managed settings or `--settings`, Claude Code can also [ignore some repository settings](https://code.claude.com/docs/en/sandbox-admin-config.md#repository-settings-under-an-admin-required-sandbox).
 * **Type**: Boolean
   * `true`: Claude can retry a command outside the sandbox with the `dangerouslyDisableSandbox` parameter
-  * `false`: Claude Code ignores that parameter, so while the sandbox is running, commands Claude runs are sandboxed unless they match an [`excludedCommands`](#sandbox-excludedcommands) entry
+  * `false`: Claude Code ignores the `dangerouslyDisableSandbox` parameter when the value in effect comes from user settings, `--settings`, or managed settings. By default, the same applies when the value in effect comes from a project or local file. While the sandbox is running, commands that Claude runs are then sandboxed unless they match an [`excludedCommands`](#sandbox-excludedcommands) entry
 * **Default**: `true`
 
 [Whether you see a prompt for a retry](https://code.claude.com/docs/en/sandbox-setup.md#the-unsandboxed-retry-escape-hatch) depends on your permission mode and permission rules. To be prompted on Bash retries in auto mode and `bypassPermissions` mode, add an [ask rule](https://code.claude.com/docs/en/permissions.md#match-by-input-parameter) for `Bash(dangerouslyDisableSandbox:true)`.
@@ -5017,8 +5019,8 @@ Choose where Claude Code shows [agent team](https://code.claude.com/docs/en/agen
 
 Configure how Claude Code creates and manages [git worktrees](https://code.claude.com/docs/en/worktrees.md) for `--worktree`, the `EnterWorktree` tool, and isolated subagents and background sessions.
 
-* **Scope**: [`Any file`](#scopes)
-* **Type**: object with `baseRef`, `symlinkDirectories`, `sparsePaths`, and `bgIsolation`
+* **Scope**: [`Any file`](#scopes), except [`location`](#worktree-location)
+* **Type**: object with `baseRef`, `symlinkDirectories`, `sparsePaths`, `bgIsolation`, and `location`
 * **Default**: unset
 
 This example branches new worktrees from your current `HEAD` and symlinks `node_modules` into each one:
@@ -5830,7 +5832,7 @@ Keep background auto-updates and `claude update` from installing any version bel
 
 * **Scope**: [`Any file`](#scopes). Set this key in managed settings to pin an organization-wide minimum that user and project settings can't override.
 * **Type**: string, a version number such as `"2.1.323"`; a value that isn't a valid version is ignored
-* **Default**: unset, so updates can install any version the channel offers
+* **Default**: unset
 
 This example follows the stable channel and refuses to install any version below 2.1.323:
 

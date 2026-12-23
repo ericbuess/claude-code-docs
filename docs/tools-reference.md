@@ -320,13 +320,12 @@ The tool never prompts for permission, and [PreToolUse hooks](https://code.claud
 
 [Subagents](https://code.claude.com/docs/en/sub-agents.md) never get the tool. Background tasks that share the main conversation's tool list see it, but calling it there ends nothing.
 
-The tool appears only when all of the following are true:
+In the CLI, the tool appears only when all of the following are true:
 
 * **Model**: the session's model is Claude Opus 4.8, Claude Sonnet 5, Claude Fable 5, or a later version of one of those families.
-* **Surface**: an interactive terminal session, including a `claude` session in an IDE's integrated terminal, which is how the [JetBrains plugin](https://code.claude.com/docs/en/jetbrains.md) runs it. Other surfaces don't include the tool, such as:
+* **Surface**: an interactive terminal session, including a `claude` session in an IDE's integrated terminal, which is how the [JetBrains plugin](https://code.claude.com/docs/en/jetbrains.md) runs it. The tool isn't available in sessions such as:
   * non-interactive `-p` runs
   * sessions through the [Agent SDK](https://code.claude.com/docs/en/agent-sdk/overview.md) TypeScript and Python packages
-  * the [VS Code extension](https://code.claude.com/docs/en/vs-code.md) panel, which bundles its own CLI
   * [GitHub Actions](https://code.claude.com/docs/en/github-actions.md)
   * [cloud sessions](https://code.claude.com/docs/en/claude-code-on-the-web.md)
 * **Startup mode**: not a [`--bare`](https://code.claude.com/docs/en/headless#start-faster-with-bare-mode) session. Bare mode loads only shell and file tools, so the tool is never registered there.
@@ -801,7 +800,7 @@ The Write tool creates a new file or overwrites an existing one with the full co
 With some models and files, Claude must read an existing file in the current conversation before overwriting it:
 
 * Claude Opus 4.6, Claude Haiku 4.5, and older models always require the read, so a Write to an unread existing file fails with an error.
-* Newer models can overwrite a file they never read this session under the same conditions as [read-before-edit](#edit-tool-behavior): reading it wouldn't need a permission prompt and the Read tool is available.
+* Other models can overwrite an unread file when reading it wouldn't need a permission prompt and the Read tool is available. Claude might still need to read a file outside your [working directories](https://code.claude.com/docs/en/permissions.md#working-directories) first.
 * Some files require the read on every model, such as Jupyter notebooks and files Claude has read only partially with a [`PARTIAL view` notice](#large-files).
 
 This constraint doesn't apply to new files.

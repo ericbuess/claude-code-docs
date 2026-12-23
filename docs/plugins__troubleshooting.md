@@ -32,11 +32,11 @@ Search for the exact message you saw. Each message is listed under the stage tha
 
 ## Find where `/plugin` runs
 
-`/plugin` is a command you type inside a running Claude Code terminal session, and it opens an interactive panel. The entries in this section cover the places where you can type it but it can't run, and the command spellings that don't exist.
+`/plugin` is a command you type inside a running Claude Code session, and it opens an interactive panel.
 
 ### `/plugin isn't available in this environment`
 
-You typed `/plugin` somewhere other than a Claude Code terminal session, and Claude replied with this line. For example, you see this reply in [non-interactive mode](https://code.claude.com/docs/en/headless.md) with `claude -p` and in the Agent SDK.
+You typed `/plugin` where it can't run, such as in [non-interactive mode](https://code.claude.com/docs/en/headless.md) with `claude -p` or in the Agent SDK.
 
 Install the plugin from the surface you're on instead:
 

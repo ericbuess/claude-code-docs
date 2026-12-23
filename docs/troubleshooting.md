@@ -195,10 +195,6 @@ To confirm the switch took effect, run `claude doctor` in your terminal and chec
 
 Disk read performance penalties when [working across file systems on WSL](https://learn.microsoft.com/en-us/windows/wsl/filesystems) may result in fewer-than-expected matches when using Claude Code on WSL.
 
-> [!NOTE]
->
-> `claude doctor` shows Search as OK in this case.
-
 **Solutions:**
 
 1. **Submit more specific searches**: reduce the number of files searched by specifying directories or file types: "Search for JWT validation logic in the auth-service package" or "Find use of md5 hash in JS files".

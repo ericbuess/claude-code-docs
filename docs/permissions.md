@@ -136,11 +136,9 @@ Add a specifier in parentheses to match specific tool uses:
 
 ### Match by input parameter
 
-Deny and ask rules can match a top-level input parameter on any built-in tool with `Tool(param:value)`.
+To block a tool call, or see a permission prompt for it, based on one of its input parameters, write a deny or ask rule as `Tool(param:value)`. For a tool from an MCP server, also see [Match a parameter on an MCP tool](#match-a-parameter-on-an-mcp-tool).
 
-To match a parameter on an MCP tool, pass a deny rule with [`--disallowedTools`](https://code.claude.com/docs/en/cli-reference#cli-flags). When Claude Code loads a settings file, it skips any `mcp__` rule that has parentheses. Claude Code lists the skipped rule in the invalid-settings dialog when an interactive session starts, and in [`claude doctor`](https://code.claude.com/docs/en/debug-your-config#check-resolved-settings) output.
-
-A parameter rule matches when Claude calls the tool with that parameter set to that exact value. An allow rule for one parameter value wouldn't establish that the call is safe overall, so allow rules continue to use each tool's own specifier syntax. This works for any scalar parameter the tool accepts:
+These example rules each match one scalar parameter:
 
 | Rule | Matches |
 | :- | :- |
@@ -148,17 +146,43 @@ A parameter rule matches when Claude calls the tool with that parameter set to t
 | `Agent(isolation:worktree)` | Agent calls that request a git worktree |
 | `Bash(run_in_background:true)` | Bash calls that run in the background |
 
+On a built-in tool, you can match a parameter only when its value is a string, number, or Boolean. An allow rule for one parameter value wouldn't establish that the call is safe overall, so allow rules continue to use each tool's specifier syntax.
+
 Parameter matching follows these rules:
 
-* The parameter name must be a direct field of the tool's input, such as `model` on the Agent tool. Fields nested inside an object or array are not matchable
+* The parameter name must be a direct field of the tool's input, such as `model` on the Agent tool. You can't name a field nested inside an object or array
 * Each rule names one parameter. To gate on both `model` and `isolation`, write two rules, `Agent(model:opus)` and `Agent(isolation:worktree)`, rather than combining them in one rule
-* The value supports `*` as a wildcard that matches any sequence of characters, so `Agent(isolation:*)` matches any explicit isolation value. Without `*` the match is exact
+* On most tools, the value supports `*` as a wildcard that matches any sequence of characters, so `Agent(isolation:*)` matches any explicit isolation value. Without `*`, your rule must match the parameter's whole value
 * A parameter the model omits is never matched, so `Agent(model:*)` doesn't match a call that leaves `model` unset
 * The value is compared against the literal input Claude sends, before any normalization. `Agent(model:opus)` matches the alias `opus` but not a full model ID
 * A `Skill(skill:<name>)` deny rule instead [matches the skill under any of its names](https://code.claude.com/docs/en/skills.md#restrict-claude’s-skill-access), such as its alias or display name
 * Whitespace around the colon is ignored
 
 You can't match a tool's primary content field this way: `command` for Bash and PowerShell, `file_path` for Read, Edit, and Write, `path` for Grep and Glob, `notebook_path` for NotebookEdit, and `url` for WebFetch. A rule like `Bash(command:rm *)` would be bypassable by a compound command, so Claude Code ignores it and emits a startup warning. Use `Bash(rm *)`, `Read(./path)`, or `WebFetch(domain:host)` instead.
+
+#### Match a parameter on an MCP tool
+
+To block calls to an MCP tool based on a parameter's value, add a deny rule in the form `mcp__<server>__<tool>(param:value)` to a settings file. Parameter rules for MCP tools in settings files require Claude Code v2.1.352 or later.
+
+For example, on a server you named `github`, these settings block calls to the `create_pull_request` tool when its `repo` parameter starts with `acme-private`:
+
+```json theme={null}
+{
+  "permissions": {
+    "deny": ["mcp__github__create_pull_request(repo:acme-private*)"]
+  }
+}
+```
+
+To find the tool name, parameter names, and values to use in your rule, [check the parameters that Claude sends](#check-the-parameters-claude-sends).
+
+A deny or ask rule for an MCP tool's parameter also matches a call in these cases:
+
+* **Different letter case**: Claude Code ignores letter case in the parameter's name and value
+* **A list**: if Claude sets the parameter to a list of strings, numbers, or Booleans, your rule applies when any element matches
+* **An object**: if Claude sets the parameter to an object, or to a list containing an object, your rule applies without checking the value you wrote
+
+A parameter rule for an MCP tool must name one tool and a parameter. When Claude Code loads a settings file, it skips rules such as `mcp__github(repo:x)` for a whole server, `mcp__github__*(repo:x)` for a tool pattern, and an MCP allow rule with parentheses. Claude Code lists the skipped rule in the invalid-settings dialog when an interactive session starts, and in [`claude doctor`](https://code.claude.com/docs/en/debug-your-config#check-resolved-settings) output.
 
 #### Check the parameters Claude sends
 

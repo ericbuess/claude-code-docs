@@ -215,11 +215,22 @@ Run `/resume` inside a session, or `claude --resume` with no arguments, to open 
 | `Ctrl+A` | Show sessions from all projects on this machine. Press again to return to the current repository |
 | `Ctrl+W` | Show sessions from all worktrees of the current repository. Press again to return to the current worktree. Only shown in multi-worktree repositories |
 | `Ctrl+B` | Filter to sessions from the current git branch. Press again to show all branches |
+| `Ctrl+E` | [Archive or unarchive](#archive-a-session) the highlighted session, if the keyboard hints show `ctrl+e` |
+| `Ctrl+S` | Show or hide [archived sessions](#archive-a-session), if the keyboard hints show `ctrl+s` |
 | `Esc` | Exit the session picker or search mode |
 
 Each session's row is labeled with the first of these that exists: the name you set, the AI-generated session title, a conversation summary, or one of your prompts.
 
 Sessions created with `/branch` or `--fork-session` get their own session IDs and appear as separate rows.
+
+### Archive a session
+
+You can archive a session to hide it from the [session picker](#use-the-session-picker) if you see `ctrl+e` in the picker's keyboard hints:
+
+* **Archive a session**: highlight it and press `Ctrl+E`.
+* **Bring a session back**: press `Ctrl+S` to show archived sessions, then highlight the session and press `Ctrl+E`.
+
+With [feature-flag fetching](https://code.claude.com/docs/en/env-vars.md#features-that-need-feature-flag-fetching) on, `claude --continue` skips a session you archive from the picker until you bring it back or send it a message. Claude Code still deletes the archived session's transcript under the [retention sweep rules](https://code.claude.com/docs/en/claude-directory.md#cleaned-up-automatically).
 
 ## Branch a session
 
