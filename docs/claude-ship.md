@@ -32,7 +32,7 @@ To turn on the agents, go to [Set up Claude Ship](#set-up-claude-ship).
 
 This diagram shows each agent's part in a pull request, and the parts that stay with you and GitHub:
 
-![Diagram of a pull request with all three Claude Ship agents on: Code Review finds problems, PR Steward pushes fixes, and a fix can start another review. Claude Approvals applies your policy, and the merge follows your branch rules.](https://mintcdn.com/claude-code/sMH7RDpTvyWlAkrg/images/claude-ship-overview.svg?fit=max\&auto=format\&n=sMH7RDpTvyWlAkrg\&q=85\&s=6c972cdcb9dfc1c7a9a54e421bcf35a5)
+![Diagram of a pull request with all three Claude Ship agents on: Code Review finds problems, PR Steward pushes fixes, and a fix can start another review. Claude Approvals applies your policy, and the merge follows your branch rules.](https://mintcdn.com/claude-code/gL7ZNMqlDOLl_1GR/images/claude-ship-overview.svg?fit=max\&auto=format\&n=gL7ZNMqlDOLl_1GR\&q=85\&s=a124a17e9398c54813ed77f2147a1d41)
 
 > [!NOTE]
 >

@@ -18,7 +18,7 @@ A mod can draw its own interface in Claude Code and change parts of the interfac
 
 This map shows where a mod can draw in a terminal session:
 
-![Map of a Claude Code terminal session in fullscreen rendering. A mod can add a pane as a sidebar on the right, a toast at the top right of the transcript, a log line in the transcript, a band above the prompt, and a status line under the prompt. A mod can redraw messages, tool call rows, and the spinner. The prompt is Claude Code's own.](https://mintcdn.com/claude-code/dgiVO_Od1X1faduV/images/mods-screen-map.svg?fit=max\&auto=format\&n=dgiVO_Od1X1faduV\&q=85\&s=5fda26b6609c62b68c6f9e528c1590ea)
+![Map of a Claude Code terminal session in fullscreen rendering. A mod can add a pane as a sidebar on the right, a toast at the top right of the transcript, a log line in the transcript, a band above the prompt, and a status line under the prompt. A mod can redraw messages, tool call rows, and the spinner. The prompt is Claude Code's own.](https://mintcdn.com/claude-code/gL7ZNMqlDOLl_1GR/images/mods-screen-map.svg?fit=max\&auto=format\&n=gL7ZNMqlDOLl_1GR\&q=85\&s=438ce26d480d03ad19dc153987a97a83)
 
 In a narrower terminal, the pane sits above the prompt instead of beside the transcript.
 
@@ -670,6 +670,21 @@ To use your own colors, replace the hex values with other six-digit hex colors.
 **4. Check the colors**
 
 Start a new local session in the Code tab. With the example's values, the background is cream in light mode and dark brown in dark mode. If nothing changes, see [Fix missing mod colors](#fix-missing-mod-colors-in-the-desktop-app).
+
+#### Color the title bar of a session window
+
+To tint the title bar of a session [in its own window](https://code.claude.com/docs/en/desktop.md#work-in-parallel-with-sessions), add a six-digit hex color named `bg-title-bar` to the light and dark colors that [`makeColors`](#write-a-colors-mod-yourself) returns. This requires [Claude Desktop v19.28495.1 or later](https://code.claude.com/docs/en/desktop.md#check-your-version). With a [third-party provider](https://code.claude.com/docs/en/third-party-integrations.md), the title bar color requires v19.56994.1 or later.
+
+This example tints the title bar blue in the `paper` mod from [Write a colors mod yourself](#write-a-colors-mod-yourself). In that mod's `register.js`, add these lines right after the `makeColors` call:
+
+```javascript theme={null}
+Object.assign(theme.inputs.light, { 'bg-title-bar': '#1d5fd1' })
+Object.assign(theme.inputs.dark, { 'bg-title-bar': '#7fb0ff' })
+```
+
+Start a new local session, then open it in its own window. The title bar is a faint blue, because the app uses only a little of the color. If it stays gray, see [Fix missing mod colors](#fix-missing-mod-colors-in-the-desktop-app).
+
+To override the mod's tint, choose a color or no color with the **Window options** button in the window's title bar.
 
 ### Fix missing mod colors in the Desktop app
 

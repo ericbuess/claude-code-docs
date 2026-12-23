@@ -420,7 +420,7 @@ While you type in the connected terminal, Claude Code skips mobile push notifica
   * `/focus`, from v2.1.281: pass `on` or `off` as an argument, for example `/focus on`, or run it with no argument to toggle the [focus view](https://code.claude.com/docs/en/commands.md#all-commands). Both forms apply to the current session only and leave your saved selection unchanged.
   * `/plan` and `/subtask`, from v2.1.345 with [feature-flag fetching](https://code.claude.com/docs/en/env-vars.md#features-that-need-feature-flag-fetching) on: pass the task as an argument, for example `/plan fix the auth bug`.
   * [`/autofix-pr`](https://code.claude.com/docs/en/claude-code-on-the-web#auto-fix-pull-requests), from v2.1.345 with feature-flag fetching on: select **Start auto-fix** when the app asks, then give your instructions in the cloud session that starts.
-  * [`/ultrareview`](https://code.claude.com/docs/en/ultrareview) in the mobile app only, from v2.1.345 with feature-flag fetching on: select **Run ultrareview** when the app asks.
+  * [`/ultrareview`](https://code.claude.com/docs/en/ultrareview), from v2.1.345 with feature-flag fetching on: select **Run ultrareview** when Claude Code asks.
 
 ## Authorize a connector again from your shell
 

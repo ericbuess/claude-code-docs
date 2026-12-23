@@ -127,7 +127,7 @@ With quick setup or manual setup, you configure one repository at a time. To rol
 * Store the authentication secret as an organization-level Actions secret so each repository doesn't need its own copy
 * Add the workflow file to each repository that should run the Claude Code GitHub Action, or define the job once as a [reusable workflow](https://docs.github.com/en/actions/using-workflows/reusing-workflows) that each repository calls
 
-For a secret shared across repositories, authenticate with an API key from the [Claude Console](https://platform.claude.com) rather than an OAuth token, since an OAuth token is tied to the subscription of the person who ran `claude setup-token`.
+For a secret shared across repositories, use a Claude Console API key that keeps working after its creator leaves, such as a [service account key](https://platform.claude.com/docs/en/manage-claude/api-keys#key-types) scoped to one [Console workspace](https://platform.claude.com/docs/en/manage-claude/workspaces). Avoid an OAuth token, which is tied to the subscription of the person who ran `claude setup-token`.
 
 To avoid storing a long-lived secret entirely, authenticate through workload identity federation, where the Claude Code GitHub Action exchanges the workflow's GitHub OpenID Connect (OIDC) token for Claude API access through a Claude Console service account. Set these inputs:
 

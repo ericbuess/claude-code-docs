@@ -24,7 +24,7 @@ On github.com, PR Steward posts its comments as `claude[bot]`, the account of th
 
 PR Steward adds these labels, comments, and commits to a pull request:
 
-![Diagram of what PR Steward leaves on a pull request: the claude-pr-steward-watching label while PR Steward watches, a comment headed Claude PR Steward when it first starts, progress comments before and after a piece of work, and ordinary commits on your branch by Claude.](https://mintcdn.com/claude-code/sMH7RDpTvyWlAkrg/images/pr-steward-pull-request.svg?fit=max\&auto=format\&n=sMH7RDpTvyWlAkrg\&q=85\&s=2c76cf9593743c0a05718e7a90c45796)
+![Diagram of what PR Steward leaves on a pull request: the claude-pr-steward-watching label while PR Steward watches, a comment headed Claude PR Steward when it first starts, progress comments before and after a piece of work, and ordinary commits on your branch by Claude.](https://mintcdn.com/claude-code/YB7cfQ3GGHWloF2k/images/pr-steward-pull-request.svg?fit=max\&auto=format\&n=YB7cfQ3GGHWloF2k\&q=85\&s=2c8616824d830b668e74be663f7b05bc)
 
 PR Steward adds each one at these times:
 
