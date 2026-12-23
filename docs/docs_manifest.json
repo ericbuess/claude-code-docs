@@ -315,8 +315,8 @@
     "changelog.md": {
       "original_url": "https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md",
       "original_raw_url": "https://raw.githubusercontent.com/anthropics/claude-code/main/CHANGELOG.md",
-      "hash": "c87782b542f4d079e8798a9a332b5f2fd72f8cfac5fda1d5341d2c40d55cb162",
-      "last_updated": "2026-12-22T20:39:01.289147",
+      "hash": "1bcd52235e7c904dc5f912dbc6b3428622a7da6f6c5108f913b9c8b974450e1f",
+      "last_updated": "2026-12-23T09:20:24.886003",
       "source": "claude-code-repository"
     },
     "channels.md": {
@@ -1419,8 +1419,8 @@
     }
   },
   "fetch_metadata": {
-    "last_fetch_completed": "2026-12-23T00:53:17.045121",
-    "fetch_duration_seconds": 127.748096,
+    "last_fetch_completed": "2026-12-23T09:20:24.886063",
+    "fetch_duration_seconds": 125.062614,
     "total_pages_discovered": 236,
     "pages_fetched_successfully": 237,
     "pages_failed": 0,
@@ -1430,7 +1430,7 @@
     "total_files": 236,
     "fetch_tool_version": "3.0"
   },
-  "last_updated": "2026-12-23T00:53:17.045154",
+  "last_updated": "2026-12-23T09:20:24.886090",
   "base_url": "https://raw.githubusercontent.com/ericbuess/claude-code-docs/main/docs/",
   "github_repository": "ericbuess/claude-code-docs",
   "github_ref": "main",
