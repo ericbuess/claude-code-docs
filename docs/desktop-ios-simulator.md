@@ -148,6 +148,8 @@ Devices you boot outside Claude Code Desktop, such as in Apple's Simulator app o
 
 Claude asks for your consent before it controls a device, while building or launching the app or opening a URL on it follows your session's permission mode. To remove Claude's access entirely, [turn off simulator access](#turn-off-simulator-access).
 
+When you give Claude access to a device, Claude can receive screenshots of it and app debugging data, such as the text of the elements on its screen.
+
 ### Allow a device the first time
 
 The first time Claude uses a simulator, the desktop app asks you to allow it. The consent covers controlling that device and taking screenshots of it. Claude's screenshots of the device are sent to Anthropic and kept under your normal conversation retention settings, so don't sign in to real accounts on a device Claude uses.

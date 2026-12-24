@@ -315,8 +315,8 @@
     "changelog.md": {
       "original_url": "https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md",
       "original_raw_url": "https://raw.githubusercontent.com/anthropics/claude-code/main/CHANGELOG.md",
-      "hash": "1bcd52235e7c904dc5f912dbc6b3428622a7da6f6c5108f913b9c8b974450e1f",
-      "last_updated": "2026-12-23T09:20:24.886003",
+      "hash": "047b3a32a0d5773799e5dfe6e8f58229b17e624b5d8f0f367115c1b7b98c42a4",
+      "last_updated": "2026-12-24T09:37:26.457692",
       "source": "claude-code-repository"
     },
     "channels.md": {
@@ -550,8 +550,8 @@
     "desktop-ios-simulator.md": {
       "original_url": "https://code.claude.com/docs/en/desktop-ios-simulator",
       "original_md_url": "https://code.claude.com/docs/en/desktop-ios-simulator.md",
-      "hash": "7f935b279051e91613a7028be6293f0749f3642f901ab24c0a863dc6f935f84a",
-      "last_updated": "2026-12-22T04:42:20.211179"
+      "hash": "0bdcb1e6e9dcacd612d22667d80d519c6a38fba30d0e052506b555e490f77627",
+      "last_updated": "2026-12-24T09:36:07.560151"
     },
     "desktop-linux.md": {
       "original_url": "https://code.claude.com/docs/en/desktop-linux",
@@ -1419,8 +1419,8 @@
     }
   },
   "fetch_metadata": {
-    "last_fetch_completed": "2026-12-24T01:00:47.543507",
-    "fetch_duration_seconds": 128.998965,
+    "last_fetch_completed": "2026-12-24T09:37:26.457745",
+    "fetch_duration_seconds": 128.967551,
     "total_pages_discovered": 236,
     "pages_fetched_successfully": 237,
     "pages_failed": 0,
@@ -1430,7 +1430,7 @@
     "total_files": 236,
     "fetch_tool_version": "3.0"
   },
-  "last_updated": "2026-12-24T01:00:47.543539",
+  "last_updated": "2026-12-24T09:37:26.457762",
   "base_url": "https://raw.githubusercontent.com/ericbuess/claude-code-docs/main/docs/",
   "github_repository": "ericbuess/claude-code-docs",
   "github_ref": "main",
