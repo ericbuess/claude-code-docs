@@ -1419,8 +1419,8 @@
     }
   },
   "fetch_metadata": {
-    "last_fetch_completed": "2026-12-24T09:37:26.457745",
-    "fetch_duration_seconds": 128.967551,
+    "last_fetch_completed": "2026-12-24T18:02:13.102863",
+    "fetch_duration_seconds": 128.013862,
     "total_pages_discovered": 236,
     "pages_fetched_successfully": 237,
     "pages_failed": 0,
@@ -1430,7 +1430,7 @@
     "total_files": 236,
     "fetch_tool_version": "3.0"
   },
-  "last_updated": "2026-12-24T09:37:26.457762",
+  "last_updated": "2026-12-24T18:02:13.102892",
   "base_url": "https://raw.githubusercontent.com/ericbuess/claude-code-docs/main/docs/",
   "github_repository": "ericbuess/claude-code-docs",
   "github_ref": "main",
