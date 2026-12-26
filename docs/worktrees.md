@@ -286,7 +286,14 @@ A worktree gets its own files and branch, but it shares the following with the m
 
 All of these apply whether you create the worktree with `--worktree` or with `git worktree add`.
 
-In a worktree session you start from the [desktop app](https://code.claude.com/docs/en/desktop.md#run-a-session-in-its-own-worktree), Claude Code reads project configuration such as settings, hooks, skills, agents, commands, and [`.mcp.json`](https://code.claude.com/docs/en/mcp#project-scope) servers from the main checkout's root. Hook commands run in that root, and `${CLAUDE_PROJECT_DIR}` points at it. To reach the files Claude is working on, read the worktree's path from the hook's [`cwd` input field](https://code.claude.com/docs/en/hooks#common-input-fields). `CLAUDE.md` files and `.claude/rules/` still load from the worktree.
+### Worktree sessions from the desktop app
+
+In a worktree session you start from the [desktop app](https://code.claude.com/docs/en/desktop.md#run-a-session-in-its-own-worktree), Claude Code uses both the main checkout and the worktree:
+
+* **The main checkout's root**: Claude Code reads project configuration such as settings, hooks, skills, agents, commands, and [`.mcp.json`](https://code.claude.com/docs/en/mcp#project-scope) servers from this folder. Hook commands run in it, and `${CLAUDE_PROJECT_DIR}` points at it. See [where MCP servers start](https://code.claude.com/docs/en/desktop.md#where-mcp-servers-start-in-a-worktree-session).
+* **The worktree**: `CLAUDE.md` files and `.claude/rules/` still load from this folder. In a hook, read the worktree's path from the [`cwd` input field](https://code.claude.com/docs/en/hooks#common-input-fields) to reach the files that Claude is working on.
+
+Some of these sessions read project configuration and run hook commands in the worktree instead, such as an SSH session opened on a subfolder of the repository. `${CLAUDE_PROJECT_DIR}` then points at the worktree.
 
 ## Manage worktrees manually
 

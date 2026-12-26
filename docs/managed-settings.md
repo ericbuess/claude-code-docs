@@ -41,6 +41,8 @@ This file adds two [`Read` deny rules](https://code.claude.com/docs/en/permissio
 }
 ```
 
+With `Read` rules alone, programs such as [scripts](https://code.claude.com/docs/en/permissions.md#what-read-and-edit-rules-cover) and [MCP servers](https://code.claude.com/docs/en/permissions.md#limit-file-access-through-mcp-servers) can still open the denied files. To limit which MCP servers your developers can run, [set a managed MCP allowlist](https://code.claude.com/docs/en/managed-mcp.md#restrict-the-allowlist-to-managed-settings-only).
+
 For a fuller example that shows the shape of more managed keys, including the login method, models, MCP servers, and marketplaces, see [An organization's managed settings](https://code.claude.com/docs/en/settings-example.md#an-organizations-managed-settings).
 
 **2. Place the file on each machine**

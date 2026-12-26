@@ -584,6 +584,12 @@ To include gitignored files like `.env` in new worktrees, create a [`.worktreein
 >
 > Session isolation requires [Git](https://git-scm.com/downloads). Most Macs include Git by default. Run `git --version` in Terminal to check; if it prints a version number, Git is installed. If you run into Git errors, ask Claude in [Cowork](https://claude.com/product/cowork) to help troubleshoot your setup.
 
+#### Where MCP servers start in a worktree session
+
+If you turn on **Worktree**, stdio [MCP servers](https://code.claude.com/docs/en/mcp.md) from `.mcp.json`, `~/.claude.json`, and plugins start in the main checkout. Some of these sessions start them in the worktree instead, such as an SSH session opened on a subfolder of the repository. Each server's `CLAUDE_PROJECT_DIR` variable points at the folder it starts in.
+
+To run the servers in a worktree, start the session from your terminal with [`claude --worktree`](https://code.claude.com/docs/en/worktrees#start-claude-in-a-worktree).
+
 ### Add or remove folders in a session
 
 Add folders before the session starts or while it runs:
@@ -1565,6 +1571,8 @@ In local sessions, Desktop and CLI read the same configuration files, so your se
 #### MCP servers from the Claude Desktop chat app
 
 The Desktop app loads MCP servers from `claude_desktop_config.json` into local Code tab sessions, alongside servers from `~/.claude.json` and `.mcp.json`. The servers from `claude_desktop_config.json` also load in a [WSL session](https://code.claude.com/docs/en/desktop-wsl.md), unless the session [lacks connectors](https://code.claude.com/docs/en/desktop-wsl.md#check-for-the-terminal-and-connectors). In a WSL session, those servers run on Windows. In an SSH session, most of them start on the remote machine: see [Plugins, connectors, and MCP servers from Desktop](https://code.claude.com/docs/en/desktop-ssh.md#plugins-connectors-and-mcp-servers-from-desktop).
+
+Desktop can run several copies of a server from `claude_desktop_config.json` at once, for example one for chat and another for Cowork and the Code tab. If your server uses a fixed port, a lock file, a data file, or background sync, make sure that several copies can run side by side.
 
 > [!NOTE]
 >

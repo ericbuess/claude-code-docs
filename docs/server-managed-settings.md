@@ -70,7 +70,10 @@ This example enforces a permission deny list, turns off `bypassPermissions` mode
 }
 ```
 
-The first deny rule matches `curl` [as Claude writes it](https://code.claude.com/docs/en/permissions.md#bash-rule-limits) and misses `sh -c 'curl …'`. For network enforcement that doesn't depend on the command text, add a [sandbox block with `allowManagedDomainsOnly`](https://code.claude.com/docs/en/sandbox-admin-config).
+These deny rules have limits:
+
+* **`Bash(curl *)`**: matches `curl` [as Claude writes it](https://code.claude.com/docs/en/permissions.md#bash-rule-limits) and misses `sh -c 'curl …'`. For network enforcement that doesn't depend on the command text, add a [sandbox block with `allowManagedDomainsOnly`](https://code.claude.com/docs/en/sandbox-admin-config).
+* **`Read` rules**: with these rules alone, programs such as [scripts](https://code.claude.com/docs/en/permissions.md#what-read-and-edit-rules-cover) and [MCP servers](https://code.claude.com/docs/en/permissions.md#limit-file-access-through-mcp-servers) can still open the denied files. To limit which MCP servers your developers can run, [set a managed MCP allowlist](https://code.claude.com/docs/en/managed-mcp.md#restrict-the-allowlist-to-managed-settings-only).
 
 Hooks use the same format as in `settings.json`.
 

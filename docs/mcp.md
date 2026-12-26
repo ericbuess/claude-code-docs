@@ -2026,7 +2026,7 @@ These example rules use `docs` as the [server name](#run-an-mcp-skill):
 
 Add the `allow` rule to user or managed settings. It works for servers you added at user or local scope and for managed servers, but not for connectors, `.mcp.json` servers, or plugin servers. `Skill(mcp__docs__*)` rules require Claude Code v2.1.331 or later.
 
-With `deny` rules, normal [resource reads](#use-mcp-resources) from the server are still allowed. To stop Claude from reading any server's resources, including allowed skills' supporting files, deny `ReadMcpResourceTool`.
+With `deny` rules, normal [resource reads](#use-mcp-resources) from the server are still allowed. To block those on every server, along with the supporting files of skills you allow, deny `ReadMcpResourceTool`.
 
 ### Security scanning for MCP skills
 
