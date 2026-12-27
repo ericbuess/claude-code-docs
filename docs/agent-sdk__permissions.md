@@ -36,7 +36,7 @@ If a deny rule from `disallowed_tools` or from a [settings file the SDK loads](#
 
 **3. Ask rules**
 
-Check `ask` rules from [settings.json](https://code.claude.com/docs/en/settings-reference.md#permission-settings). If an ask rule matches, the call falls through to your [`canUseTool` callback](https://code.claude.com/docs/en/agent-sdk/user-input) for confirmation, even in `bypassPermissions` mode.
+Check `ask` rules from [settings.json](https://code.claude.com/docs/en/settings-reference.md#permission-settings). With sandboxing on, see [when a bare `Bash` ask rule applies](https://code.claude.com/docs/en/permissions#how-permissions-interact-with-sandboxing). If an ask rule applies, the call falls through to your [`canUseTool` callback](https://code.claude.com/docs/en/agent-sdk/user-input) for confirmation, even in `bypassPermissions` mode.
 
 Tools that require user interaction behave the same way. `AskUserQuestion` and MCP tools whose server sets [`_meta["anthropic/requiresUserInteraction"]`](https://code.claude.com/docs/en/mcp#require-approval-for-a-specific-tool) fall through to the callback, even when an allow rule matches. In `dontAsk` mode both cases are denied instead, because that mode turns each prompt into a denial. The MCP annotation requires Claude Code v2.1.199 or later.
 
@@ -120,7 +120,7 @@ For a locked-down agent, pair `allowedTools` with `permissionMode: "dontAsk"`:
 ```typescript theme={null}
 const options = {
   allowedTools: ["Read", "Glob", "Grep"],
-  permissionMode: "dontAsk"
+  permissionMode: "dontAsk" as const
 };
 ```
 
@@ -165,12 +165,12 @@ The SDK supports these permission modes:
 | `dontAsk` | Deny instead of prompting | Any call that would otherwise prompt is denied without calling `canUseTool`, though a [mod](https://code.claude.com/docs/en/plugins/mods/overview.md) you installed can still approve [some of those calls](https://code.claude.com/docs/en/permissions.md#precedence-among-rules-hooks-and-mods). Calls approved by `allowed_tools` or `settings.json` allow rules run, and so do calls that need no approval in `default` mode. Some calls, such as [reads from network paths](https://code.claude.com/docs/en/permissions.md#network-paths), are denied even when `allowed_tools` or an allow rule matches them. For the list, see [Don't ask mode](#don’t-ask-mode-dontask) |
 | `acceptEdits` | Auto-accept file edits | File edits and [filesystem operations](#accept-edits-mode-acceptedits) (`mkdir`, `rm`, `mv`, etc.) inside your [working directories](https://code.claude.com/docs/en/permissions.md#working-directories) are automatically approved |
 | `bypassPermissions` | Bypass permission checks | Tools run without permission prompts, except for the [actions no mode auto-approves](https://code.claude.com/docs/en/permission-modes.md#actions-no-mode-auto-approves) and, outside a [cloud session](https://code.claude.com/docs/en/claude-code-on-the-web.md), custom tools your application [marks `always_ask`](https://code.claude.com/docs/en/agent-sdk/custom-tools#require-approval-for-specific-tools). Use with caution |
-| `plan` | Planning mode | Claude explores and plans. Edits made with Claude's file tools go to your `canUseTool` callback even when an allow rule matches them |
+| `plan` | Planning mode | Claude explores and plans. For which calls reach your `canUseTool` callback, see [Plan mode](#plan-mode-plan) |
 | `auto` | Model-classified approvals | A model classifier reviews actions such as shell commands and network requests, allowing or blocking each one it reviews. See [Auto mode](https://code.claude.com/docs/en/permission-modes.md#eliminate-prompts-with-auto-mode) for availability and the decision order |
 
 > [!WARNING]
 >
-> **Subagent inheritance:** If your main session is in [plan mode](https://code.claude.com/docs/en/permission-modes.md#analyze-before-you-edit-with-plan-mode), a subagent whose [`AgentDefinition`](https://code.claude.com/docs/en/agent-sdk/typescript#agentdefinition) sets `permissionMode: "acceptEdits"` still runs in plan mode. That subagent's `Edit` and `Write` calls on your source files still go to your `canUseTool` callback. Plan mode holds for the subagents you define too, so that handing work to one doesn't get around reviewing the plan first.
+> **Subagent inheritance:** If your main session is in [plan mode](https://code.claude.com/docs/en/permission-modes.md#analyze-before-you-edit-with-plan-mode), a subagent whose [`AgentDefinition`](https://code.claude.com/docs/en/agent-sdk/typescript#agentdefinition) sets `permissionMode: "acceptEdits"` still runs in plan mode. Plan mode applies to the subagents you define too, so that handing work to one doesn't get around reviewing the plan first.
 >
 > The subagent inherits `plan`, `acceptEdits`, `auto`, or `bypassPermissions` from the main session, and under a `default`- or `dontAsk`-mode main session it runs in the mode you set. Even then, Claude Code never applies a `"bypassPermissions"` value, and applies an `"auto"` value only when [auto mode is available](https://code.claude.com/docs/en/permission-modes.md#eliminate-prompts-with-auto-mode) to that subagent. The `bypassPermissions` exception requires Claude Code v2.1.267 or later.
 >
@@ -224,7 +224,7 @@ You can set the permission mode once when starting a query, or change it dynamic
 
 > [tab] During streaming
 >
-> Call `set_permission_mode()` (Python) or `setPermissionMode()` (TypeScript) to change the mode mid-session. The new mode takes effect immediately for all subsequent tool requests. This lets you start restrictive and loosen permissions as trust builds, for example switching to `acceptEdits` after reviewing Claude's initial approach.
+> Call `set_permission_mode()` (Python) or `setPermissionMode()` (TypeScript) to change the mode mid-session. For example, switch to `acceptEdits` after you review Claude's initial approach. The new mode takes effect immediately.
 >
 > ```python Python theme={null}
 > import asyncio
@@ -318,18 +318,18 @@ Auto-approves tool uses without prompting, except the [actions no mode auto-appr
 
 > [!WARNING]
 >
-> Use with extreme caution. Claude has full system access in this mode. Only use in controlled environments where you trust all possible operations.
+> Claude has full system access in this mode. Only use in controlled environments where you trust all possible operations. Calls to tools you didn't list in `allowed_tools` are approved too.
 >
-> `allowed_tools` doesn't constrain this mode, and calls to tools you didn't list are approved too. These controls still apply:
+> These controls still apply:
 >
-> * Deny rules, explicit `ask` rules, and hooks are evaluated before the mode check and can still block a tool.
+> * Deny rules, [`ask` rules that apply](#how-permissions-are-evaluated), and hooks are evaluated before the permission mode step and can still block a tool.
 > * Connector tools [your organization set to `ask`](https://code.claude.com/docs/en/mcp#organization-controls-on-connector-tools), tools that require user interaction, recognized [critical-path removals](https://code.claude.com/docs/en/permission-modes.md#critical-paths), and Bash commands flagged [`Dangerous rm operation not ruled out`](https://code.claude.com/docs/en/permission-modes#dangerous-rm-operation-not-ruled-out) still fall through to your `canUseTool` callback. The check that recognizes critical-path removals [can miss some commands](https://code.claude.com/docs/en/permission-modes.md#critical-paths), and you can [turn off the critical-path removal prompt](https://code.claude.com/docs/en/permission-modes.md#turn-off-the-critical-path-removal-prompt-in-bypasspermissions-mode). Outside a [cloud session](https://code.claude.com/docs/en/claude-code-on-the-web.md), calls to custom tools your application [marks `always_ask`](https://code.claude.com/docs/en/agent-sdk/custom-tools#require-approval-for-specific-tools) fall through to the callback too.
 >   * Under the sandbox's auto-allow mode, some critical-path removals in [inline scripts](https://code.claude.com/docs/en/permission-modes.md#removals-inside-nested-commands-and-inline-scripts) run without reaching the callback.
 > * The [cross-session messaging safeguards](https://code.claude.com/docs/en/permission-modes.md#skip-all-checks-with-bypasspermissions-mode) still apply.
 
 #### Plan mode (`plan`)
 
-Claude explores the codebase and produces a plan. During planning, edits made with Claude's file tools outside [protected paths](https://code.claude.com/docs/en/permission-modes.md#protected-paths) reach your `canUseTool` callback, even when an allow rule matches or a `PreToolUse` hook returns `allow`. [`AskUserQuestion`](https://code.claude.com/docs/en/agent-sdk/user-input#handle-clarifying-questions) calls reach your callback too, even when an allow rule names the tool.
+Claude explores the codebase and produces a plan. During planning, [`AskUserQuestion`](https://code.claude.com/docs/en/agent-sdk/user-input#handle-clarifying-questions) calls and most edits made with Claude's file tools outside [protected paths](https://code.claude.com/docs/en/permission-modes.md#protected-paths) reach your `canUseTool` callback, even when an allow rule matches. Those edits also reach your callback when a `PreToolUse` hook returns `allow`.
 
 When [auto mode](https://code.claude.com/docs/en/permission-modes.md#eliminate-prompts-with-auto-mode) is available, Claude Code can send these calls during planning to [auto mode's classifier](https://code.claude.com/docs/en/permission-modes.md#analyze-before-you-edit-with-plan-mode) for review instead of to your callback, when no allow rule approves them:
 
@@ -355,7 +355,7 @@ For what happens after the classifier refuses several calls in a row, see [Repea
 
 > [!NOTE]
 >
-> In the TypeScript SDK, if you set `allowDangerouslySkipPermissions: true` alongside `permissionMode: 'plan'`, file edits still reach your `canUseTool` callback. To switch a session that starts in plan mode to `bypassPermissions` later with `setPermissionMode()`, you need `allowDangerouslySkipPermissions` set from the start.
+> To move a TypeScript session that starts in plan mode to `bypassPermissions` later, set `allowDangerouslySkipPermissions: true` from the start. Then call [`setPermissionMode()`](#set-permission-mode) when you want to switch. While the session is in plan mode, most edits made with Claude's file tools outside protected paths still reach your `canUseTool` callback.
 
 **Use when:** you want Claude to produce a plan first, such as during code review or before a large change.
 

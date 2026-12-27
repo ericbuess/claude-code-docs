@@ -20,10 +20,12 @@ For every option's type and default, see the [`Options`](https://code.claude.com
 
 ## Pass options to a session
 
-Every `query()` call accepts an options object: `Options` in TypeScript, `ClaudeAgentOptions` in Python. Each field is optional, and a session started with no options runs with the SDK's defaults. The example below configures a session that summarizes a project's open TODOs. Pairs read as TypeScript / Python:
+To configure a session, pass `query()` an options object: `Options` in TypeScript or `ClaudeAgentOptions` in Python. Each field is optional.
+
+This example summarizes a project's open TODOs. It sets these options, shown as TypeScript / Python:
 
 * **`model`**: picks the model
-* **`allowedTools` / `allowed_tools`**: pre-approves a read-only tool list
+* **`allowedTools` / `allowed_tools`**: pre-approves the listed tools. Tools outside the list stay available. See [Allow and deny rules](https://code.claude.com/docs/en/agent-sdk/permissions.md#allow-and-deny-rules).
 * **`maxTurns` / `max_turns`**: caps the turn count
 * **`cwd`**: sets the working directory
 
@@ -70,16 +72,29 @@ asyncio.run(main())
 
 Point `cwd` at one of your own projects and run the example. The summary of that project's open TODOs prints when the result message arrives.
 
-`allowedTools` (TypeScript) or `allowed_tools` (Python) pre-approves the listed tools, so calls to them run without stopping for approval. Tools outside the list stay available. When Claude calls an unlisted tool, the permission mode decides whether the call runs. For more information, see [Allow and deny rules](https://code.claude.com/docs/en/agent-sdk/permissions.md#allow-and-deny-rules).
-
 ## Load settings files
 
-Settings files supply configuration beyond the options object. Two options control how they load:
+[Settings files](https://code.claude.com/docs/en/settings.md#settings-files-and-who-they-affect) such as `.claude/settings.json` hold permission rules, hooks, and other Claude Code configuration. With default options, your agent loads the same user, project, and local settings files as the Claude Code CLI.
 
-* **`settingSources` / `setting_sources`**: controls which filesystem sources load: user, project, and local. Settings files and CLAUDE.md files arrive through these sources.
-* **`settings`**: loads a settings file path or an inline JSON string in either language, and TypeScript also accepts a settings object. Permission rules and most other lists you pass [add to](https://code.claude.com/docs/en/settings.md#lists-merge-instead-of-overriding) those in user, project, and local settings files. For most single values, Claude Code takes yours over those files; only managed policy settings rank higher. See the full order for [TypeScript](https://code.claude.com/docs/en/agent-sdk/typescript.md#settings-precedence) and [Python](https://code.claude.com/docs/en/agent-sdk/python.md#settings-precedence).
+To keep personal or project settings out of your agent, list the sources you want in `settingSources` (TypeScript) or `setting_sources` (Python). The same list controls which CLAUDE.md files load. Pass `[]` to skip all three sources.
 
-Pass `[]` to disable user, project, and local settings. For more information, see [Use Claude Code features in the SDK](https://code.claude.com/docs/en/agent-sdk/claude-code-features.md).
+This example loads the project's shared settings and skips user and local settings:
+
+```typescript TypeScript theme={null}
+const options = {
+  settingSources: ["project" as const],
+};
+```
+
+```python Python theme={null}
+options = ClaudeAgentOptions(
+    setting_sources=["project"],
+)
+```
+
+For what each source covers and which inputs load independently of the list, such as managed policy, see [Use Claude Code features in the SDK](https://code.claude.com/docs/en/agent-sdk/claude-code-features.md).
+
+To add settings for one session, pass a settings file path or an inline JSON string in the `settings` option. TypeScript also accepts a settings object. For how your values combine with settings files, see the precedence order for [TypeScript](https://code.claude.com/docs/en/agent-sdk/typescript.md#settings-precedence) and [Python](https://code.claude.com/docs/en/agent-sdk/python.md#settings-precedence).
 
 ## Choose a model
 
@@ -136,7 +151,7 @@ The variables you pass can also configure Claude Code itself. For the variables 
 
 ## Set the working directory
 
-Set `cwd` to run the session in a specific directory. When you leave `cwd` unset, the session runs in your process's working directory. Neither SDK has a setter for `cwd`. To run in a different directory, start another session with that `cwd`.
+Set `cwd` to choose where the session runs. The default is your process's working directory. To run in a different directory, start another session with that `cwd`.
 
 Claude Code reads the working directory to determine:
 
@@ -170,15 +185,13 @@ When you start a session with [streaming input](https://code.claude.com/docs/en/
 
 Both languages have the same setters:
 
-* **`setModel()` / `set_model()`**: switches the model. Call it with no model to switch to [Claude Code's default model](https://code.claude.com/docs/en/model-config.md#default-model-setting) rather than the `model` you passed in options. If the session is in auto mode and you switch to a model that auto mode doesn't support, the session changes to `default` mode. To return to auto mode, see [Auto mode (`auto`)](https://code.claude.com/docs/en/agent-sdk/permissions#auto-mode-auto).
+* **`setModel()` / `set_model()`**: switches the model. Omit the argument to use [Claude Code's default model](https://code.claude.com/docs/en/model-config.md#default-model-setting) rather than the one you passed in options. If auto mode doesn't support the new model, a session in auto mode [changes to `default` mode](https://code.claude.com/docs/en/agent-sdk/permissions#auto-mode-auto).
 * **`setPermissionMode()` / `set_permission_mode()`**: switches the permission mode
 
 TypeScript also has `applyFlagSettings()` and `updateSettings()`:
 
 * **`applyFlagSettings()`**: applies settings at runtime, as in `await session.applyFlagSettings({ effortLevel: "high" })`. The method takes settings file keys rather than options fields, so check the [`applyFlagSettings()` reference](https://code.claude.com/docs/en/agent-sdk/typescript#applyflagsettings) for the schema and for which keys take effect mid-session.
-* **`updateSettings()`**: writes one allowlisted key to a settings file. The [`updateSettings()` reference](https://code.claude.com/docs/en/agent-sdk/typescript#updatesettings) names the key each source accepts and the version floors.
-  * Pass `"localSettings"` to write the project's local settings file, as in `await session.updateSettings("localSettings", { outputStyle: "Explanatory" })`. The written key takes effect on the session's next request and persists for later sessions that load `local` settings.
-  * Pass `"userSettings"` to write `effortLevel`, the only key that source accepts. Claude Code saves it as the default effort level for the session's current model, and the running session's effort doesn't change.
+* **`updateSettings()`**: writes one allowlisted key to a settings file, as in `await session.updateSettings("localSettings", { outputStyle: "Explanatory" })`. That output style persists for the project's later sessions that load `local` settings. The [`updateSettings()` reference](https://code.claude.com/docs/en/agent-sdk/typescript#updatesettings) names the key each settings source accepts, when it takes effect, and version requirements.
 
 The example below runs a two-turn session, changes the configuration between the turns, and prints the model that answered each turn. In TypeScript, the prompt stream holds the second message until the setters have run, and the second turn runs on the new model.
 

@@ -27,36 +27,36 @@ If you haven't decided whether a mod is the right tool, read the [comparison on 
 
 ## Ask Claude for a mod
 
-Describe the mod you want in an interactive Claude Code session, and Claude writes it. Claude works from a built-in [skill](https://code.claude.com/docs/en/skills.md) named `plugin-authoring`, which tells it where to write the mod, which events and methods your version has, and how the mod gets loaded. Claude can load the skill when you ask for a mod, or you can load it yourself by running `/plugin-authoring` at the Claude Code prompt.
+Describe the mod you want in an interactive Claude Code session, and Claude writes it using the built-in `plugin-authoring` [skill](https://code.claude.com/docs/en/skills.md). Claude can load the skill when you ask for a mod, or you can load it yourself by running `/plugin-authoring` at the Claude Code prompt.
 
 In `auto` and `bypassPermissions` [permission modes](https://code.claude.com/docs/en/permission-modes.md), Claude Code [can load the mod without asking you](#sessions-that-skip-the-approval). To be asked first, start a new session in `default` or `acceptEdits` mode, or [switch](https://code.claude.com/docs/en/permission-modes.md#switch-permission-modes) to either mode before you ask for the session's first mod. In [some sessions](#sessions-that-cant-load), the mod can't load.
 
 **1. Describe the mod**
 
-Ask for the mod in your own words, for example `make a mod that shows the current git branch above the prompt`. Claude writes the mod in a directory of its own in the session's mods folder, which is `~/.claude/dev-mods/` followed by the session's ID. A mod's full path looks like `~/.claude/dev-mods/3f2a9c1e-5b7d-4e8a-9c21-6d0f4b8a7e13/git-branch/`.
+Ask for the mod in your own words, for example `make a mod that shows the current git branch above the prompt`.
 
-> [!NOTE]
->
-> In the `default` and `acceptEdits` [permission modes](https://code.claude.com/docs/en/permission-modes.md), Claude Code asks you to approve each of the mod's files before Claude creates it, because the mods folder is a [protected path](https://code.claude.com/docs/en/permission-modes.md#protected-paths). Approve each file as it comes up.
+Claude writes the mod in a directory of its own in the session's mods folder, which is `~/.claude/dev-mods/` followed by the session's ID. A mod's full path looks like `~/.claude/dev-mods/3f2a9c1e-5b7d-4e8a-9c21-6d0f4b8a7e13/git-branch/`.
 
-**2. Approve the mod**
+**2. Approve the mod's files**
 
-When Claude saves the first file, Claude Code asks whether to enable hot reloading for the session. Hot reloading runs the mods Claude writes in this session and picks up each later change. You don't see this question in a session that [loads new mods without asking](#sessions-that-skip-the-approval) or [can't load them](#sessions-that-cant-load).
+In `default` and `acceptEdits` modes, approve each of the mod's files before Claude creates it. Claude Code asks because the mods folder is a [protected path](https://code.claude.com/docs/en/permission-modes.md#protected-paths).
 
-Choose one of these answers:
+**3. Turn on the mod**
 
-* **Turn them on**: the mods in the session's mods folder load when the turn ends, and reload at the end of each turn that changes their code. Your answer lasts for the session, including after you resume it.
-* **Not now**: nothing loads for now. The files stay where Claude wrote them, and the mods load the next time that session starts. To keep a mod from ever loading, delete its directory.
+If Claude Code asks whether to turn on the mods Claude writes in this session, choose an answer:
 
-**3. Check that the mod loaded**
+* **Turn them on**: enables hot reloading. The mods load when the turn ends, and reload after each turn that changes their code. Your answer lasts for the session, including after you resume it.
+* **Not now**: the mods [load without asking the next time that session starts](#sessions-that-skip-the-approval)
+
+**4. Check that the mod loaded**
 
 Run `/plugin` at the Claude Code prompt and press Tab until the **Installed** tab is selected. It lists the mod, and you can turn it off there.
 
-**4. Try the mod**
+**5. Try the mod**
 
-Use what you asked for. If you asked for the git branch mod in the first step, the current branch name appears above the prompt box. To adjust the mod, tell Claude what to change.
+If you asked for the git branch mod in the first step, look for the current branch name above the prompt box. To adjust the mod, tell Claude what to change.
 
-If a transcript line that starts with the mod's name says the [change didn't load](https://code.claude.com/docs/en/plugins/mods/troubleshoot.md#this-mods-change-didnt-load), paste that line into your next message when you ask Claude for a fix. Claude doesn't see the line unless you paste it.
+If a transcript line that starts with the mod's name says the [change didn't load](https://code.claude.com/docs/en/plugins/mods/troubleshoot.md#this-mods-change-didnt-load), ask Claude for a fix. Paste that line into your message so that Claude sees it.
 
 ### Use the mod in other sessions
 
@@ -75,7 +75,7 @@ When you resume a session, interactively or with `claude -p`, the mods already i
 
 A mod Claude writes doesn't load in these cases, and Claude Code doesn't ask to load it:
 
-* **Nobody is there to approve**: the session is in [`dontAsk` mode](https://code.claude.com/docs/en/permission-modes), or it's the `claude -p` run that writes the mod, in `default` or `acceptEdits` mode, which can't show you the hot reloading question.
+* **Nobody is there to approve**: the session is in [`dontAsk` mode](https://code.claude.com/docs/en/permission-modes), or it's the `claude -p` run that writes the mod, in a mode that asks first
 * **An interactive session where the workspace isn't trusted**: you haven't accepted the trust prompt for the directory
 * **Mods are disabled**: you started with `--safe-mode` or `--bare`, you set `disableAllHooks`, or your organization's [managed settings block it](https://code.claude.com/docs/en/plugins/mods/admin.md#choose-how-much-to-allow)
 
@@ -247,7 +247,7 @@ Each function you pass to `on` is a hook, which is an event handler. Claude Code
 
 The hooks in `first-mod` handle their events in these ways:
 
-* **Observe**: the `session.start` hook registers the command, and the `tool.call` hook counts the call and asks for a redraw. Both return `next(e)`, so the session starts and the tool runs as usual.
+* **Observe**: the `session.start` and `tool.call` hooks return `next(e)`, so the session starts and the tool runs as usual
 * **Answer**: the `command.run` hook returns its own result and never calls `next`. The second argument to `on`, `{ command: 'tally' }`, is a filter, called a [matcher](https://code.claude.com/docs/en/plugins/mods/events.md#filter-which-events-a-hook-handles), so the hook runs only for `/tally`.
 * **Rewrite**: the `ui.render` hook calls `next` with a copy of `e` whose `suffix` holds the count, so Claude Code draws its usual spinner with your text after the word
 
@@ -265,7 +265,9 @@ To change a mod you already have, start the session with `--plugin-dir` pointed 
 claude --plugin-dir ./first-mod
 ```
 
-Then ask for the change, for example `add a /tally-reset command to this mod that sets the tally back to zero`. Claude edits the hooks module, runs `claude plugin validate`, and fixes what it reports. A directory you load with `--plugin-dir` is a [protected path](https://code.claude.com/docs/en/permission-modes.md#protected-paths), so in `default` and `acceptEdits` modes you're asked to approve each of Claude's edits to the mod. The protected paths table gives the result for the other permission modes.
+Then ask for the change, for example `add a /tally-reset command to this mod that sets the tally back to zero`. Claude edits the hooks module, runs `claude plugin validate`, and fixes what it reports.
+
+A directory you load with `--plugin-dir` is a [protected path](https://code.claude.com/docs/en/permission-modes.md#protected-paths), so in `default` and `acceptEdits` modes you're asked to approve each of Claude's edits to the mod.
 
 The mod reloads when Claude's turn ends, so you can try `/tally-reset` as soon as Claude finishes.
 
@@ -302,9 +304,19 @@ For `first-mod`, the output includes these lines.
 ✔ Validation passed
 ```
 
-Check the `hooks:` line for the events your module hooks, each with its filter in braces, and `calls:` for every mods API method it calls. If your module reads or sets environment variables, look for `env reads:` and `env writes:` lines too, and `state reads:` and `state writes:` if it uses [`$.state`](https://code.claude.com/docs/en/plugins/mods/interface#keep-state). You also see one line for each hook that can refuse an action, such as `gating hook without .catch: tool.call`, which says whether that hook has a [`.catch` handler](https://code.claude.com/docs/en/plugins/mods/events#handle-a-hook-that-fails).
+The following table describes lines the output can include.
 
-If an event you meant to handle is missing from the `hooks:` lines, Claude Code won't call that hook either. Check each event name against [the types for your build](#get-the-types-for-your-build), because validation doesn't catch every typo. For example, `tool.calls` fails with `"tool.calls" is not an event`, but `tol.call` passes validation and the mod then doesn't load.
+| Line | What it lists |
+| :- | :- |
+| `hooks:` | The events your module hooks, each with its filter in braces |
+| `calls:` | The mods API methods your module calls |
+| `env reads:`, `env writes:` | The environment variables your module reads or sets with `$.env` |
+| `state reads:`, `state writes:` | The [`$.state`](https://code.claude.com/docs/en/plugins/mods/interface#keep-state) values your module reads or writes |
+| `gating hook` | A hook that can refuse an action and whether it has a [`.catch` handler](https://code.claude.com/docs/en/plugins/mods/events#handle-a-hook-that-fails), as in `gating hook without .catch: tool.call` |
+
+If an event you meant to handle is missing from the `hooks:` lines, Claude Code won't call that hook either.
+
+Check each event name against [the types for your build](#get-the-types-for-your-build), because validation doesn't catch every typo. For example, `tool.calls` fails with `"tool.calls" is not an event`, but `tol.call` passes validation and the mod then doesn't load.
 
 Follow these rules so that static analysis can find every hook and call:
 
@@ -313,13 +325,17 @@ Follow these rules so that static analysis can find every hook and call:
 * Inside `register`, don't declare a second variable or parameter named `on`. Validation fails with `"on" is declared again (shadowed)`.
 * Import only from files inside the plugin directory, by relative path. The one bare import allowed is `claude-code`, for types and a few helpers.
 * Use `import` declarations at the top of the file, as in `import { name } from './file.js'`. A dynamic `import()` fails with `a dynamic import(); a hooks module imports its own files with an import declaration`.
-* Write every file as an ES module, with `import` and not `require`. The [reference](https://code.claude.com/docs/en/plugins/mods/reference.md#files) lists the file extensions Claude Code loads.
+* Write every file as an ES module, with `import` and not `require`
 
 #### Pass `$` to your functions
 
-You can pass `$` to a function declared at the top level of your hook's file, and to the `read` and `update` functions that [`$.state`](https://code.claude.com/docs/en/plugins/mods/interface#keep-state) uses. For a function named `loadNotes` that calls `$.store.get`, the `calls:` line reads `$.store.get (via loadNotes)`. Passing `$` to a method or to a function defined inside the hook fails validation.
+You can pass `$`, the mods API, from a hook to these functions:
 
-On Claude Code v2.1.299 or later, you can also pass `$` to a function you import from another of your files. Declare it there with the `function` keyword, as in `export function loadNotes($) { ... }`. An imported arrow function fails with `a name bound to a function expression, outside the hook's own file`.
+* A function declared at the top level of your hook's file
+* The `read` and `update` functions that [`$.state`](https://code.claude.com/docs/en/plugins/mods/interface#keep-state) uses
+* A function you import from another of your files and declare there with the `function` keyword, as in `export function loadNotes($) { ... }`. Requires Claude Code v2.1.299 or later. An imported arrow function fails with `a name bound to a function expression, outside the hook's own file`.
+
+Passing `$` to a method or to a function defined inside the hook fails validation.
 
 ### Add a namespace to the mods API
 
@@ -383,11 +399,9 @@ A mod is a plugin, so you version it in the manifest and people install and upda
 * **A few people**: send them the plugin's directory or a `.zip` of it. See [Share a plugin without a marketplace](https://code.claude.com/docs/en/plugins/publish.md#share-a-plugin-without-a-marketplace)
 * **Your team**: list it in [your own marketplace](https://code.claude.com/docs/en/plugins/publish.md#publish-through-your-own-marketplace), such as a private repository with one directory for each plugin. To add that marketplace for everyone who works in a repository, [register it in the repository's settings](https://code.claude.com/docs/en/plugins/host-marketplace.md#register-the-marketplace-for-everyone-in-a-repository)
 * **Your whole organization**: an administrator can [install your organization's mods](https://code.claude.com/docs/en/plugins/mods/admin.md#install-your-organizations-mods) through managed settings
-* **Anyone**: make your marketplace's repository public, or [submit the plugin to Anthropic's directory](https://code.claude.com/docs/en/plugins/publish.md#submit-to-anthropics-directory)
+* **Anyone**: make your marketplace's repository public, or [submit the plugin to Anthropic's directory](https://code.claude.com/docs/en/plugins/publish.md#submit-to-anthropics-directory), which accepts a mod only from [a Verified organization](https://claude.com/docs/directory/publish#prepare-for-review)
 
-Before you do, check the plugin's `name`: `claude plugin validate` fails a name that [looks like one of Anthropic's own](https://code.claude.com/docs/en/plugins/manifest-reference.md#name), such as one that starts with `claude-`.
-
-Keep developing against the directory with `--plugin-dir`, not against an [installed copy](https://code.claude.com/docs/en/plugins/loading.md#in-place-and-copied-plugins).
+Before you share the mod, run `claude plugin validate` on its directory. Validation fails if the manifest's `name` is [reserved for Anthropic's own plugins](https://code.claude.com/docs/en/plugins/manifest-reference.md#name), such as one that starts with `claude-`.
 
 ## Next steps
 

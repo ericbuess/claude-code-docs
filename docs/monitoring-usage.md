@@ -464,12 +464,7 @@ The script must output valid JSON with string key-value pairs representing HTTP 
 echo "{\"Authorization\": \"Bearer $(get-token.sh)\", \"X-API-Key\": \"$(get-api-key.sh)\"}"
 ```
 
-If the helper fails or prints output that doesn't meet these requirements, exports fail and your telemetry backend receives nothing from the session until the helper works again. Claude Code reports the failure in:
-
-* A warning notification in interactive sessions, [`otelHeadersHelper failed; telemetry is not being exported`](https://code.claude.com/docs/en/errors#otelheadershelper-failed), shown once per session when the helper first fails
-* `/status` output
-* The debug log, when running with [`--debug`](https://code.claude.com/docs/en/cli-reference#cli-flags) or after running `/debug` in the session
-* stderr, in non-interactive sessions started with `-p`
+If the helper fails or prints output that doesn't meet these requirements, your telemetry backend receives nothing from the session until the helper works again. To find and fix the cause, see the [`otelHeadersHelper failed` warning](https://code.claude.com/docs/en/errors#otelheadershelper-failed).
 
 #### Refresh behavior
 
@@ -477,40 +472,53 @@ The headers helper script runs at startup and periodically thereafter to support
 
 ### Multi-team organization support
 
-Organizations with multiple teams or departments can add custom attributes to distinguish between different groups using the `OTEL_RESOURCE_ATTRIBUTES` environment variable:
+To tell teams or departments apart in your telemetry, add custom attributes with the `OTEL_RESOURCE_ATTRIBUTES` environment variable:
 
 ```bash theme={null}
 # Add custom attributes for team identification
 export OTEL_RESOURCE_ATTRIBUTES="department=engineering,team.id=platform,cost_center=eng-123"
 ```
 
-Claude Code attaches these values as attributes on every metric datapoint and event record, in addition to sending them in the OTLP resource block. When a custom key matches a [standard attribute](#standard-attributes) that Claude Code sets, such as `user.id` or `session.id`, datapoints and events keep the built-in value. A custom value can replace the `client.platform` attribute and the `vcs.*` [repository attributes](#repository-attributes).
+By default, Claude Code sends these attributes in the OTLP resource block and on metric datapoints and events. High-cardinality values on datapoints increase storage cost in your metrics backend. To send custom attributes in the resource block only, set [`OTEL_METRICS_INCLUDE_RESOURCE_ATTRIBUTES=false`](#metrics-cardinality-control).
 
-Each custom key becomes a label on every metric series, so high-cardinality values increase storage cost in your metrics backend. To send custom attributes in the resource block only and omit them from datapoint labels, set `OTEL_METRICS_INCLUDE_RESOURCE_ATTRIBUTES=false`. See [Metrics cardinality control](#metrics-cardinality-control).
+When a custom key matches a [standard attribute](#standard-attributes) that Claude Code sets, such as `user.id`, Claude Code keeps the built-in value in datapoints and events. However, you can replace `client.platform` and the [repository attributes](#repository-attributes) with a custom value.
 
-> [!WARNING]
->
-> The `OTEL_RESOURCE_ATTRIBUTES` environment variable uses comma-separated key=value pairs with strict formatting requirements:
->
-> * **No spaces allowed**: values can't contain spaces. For example, `user.organizationName=My Company` is invalid
-> * **Format**: must be comma-separated key=value pairs: `key1=value1,key2=value2`
-> * **Allowed characters**: only US-ASCII characters excluding control characters, whitespace, double quotes, commas, semicolons, and backslashes
-> * **Special characters**: characters outside the allowed range must be percent-encoded, and an `=` inside a value must be written as `%3D`
->
-> For a value that would need a space, use underscores or camelCase instead. The following examples set `org.name` with each form:
->
-> ```bash theme={null}
-> export OTEL_RESOURCE_ATTRIBUTES="org.name=Johns_Organization"
-> export OTEL_RESOURCE_ATTRIBUTES="org.name=JohnsOrganization"
-> ```
->
-> You can percent-encode any character, not only the excluded ones. This example encodes both the space and the apostrophe:
->
-> ```bash theme={null}
-> export OTEL_RESOURCE_ATTRIBUTES="org.name=John%27s%20Organization"
-> ```
->
-> Wrapping values in quotes doesn't escape spaces.
+#### Format custom attributes
+
+Write `OTEL_RESOURCE_ATTRIBUTES` as comma-separated key=value pairs that follow these rules:
+
+* **Allowed characters**: only US-ASCII characters excluding control characters, whitespace, double quotes, commas, semicolons, and backslashes
+* **Special characters**: in a value, percent-encode characters outside the allowed range and write `=` as `%3D`
+
+To include a space in a value, write it as `%20`:
+
+```bash theme={null}
+export OTEL_RESOURCE_ATTRIBUTES="org.name=Example%20Organization"
+```
+
+### Set custom attributes in Desktop local sessions
+
+To label telemetry from local [Code tab](https://code.claude.com/docs/en/desktop.md) sessions, set custom attributes, a service name, or both in the `env` block of a Claude Code [MDM policy or managed settings file](https://code.claude.com/docs/en/managed-settings.md#choose-a-delivery-mechanism).
+
+For example, to set a department and a service name:
+
+```json managed-settings.json theme={null}
+{
+  "env": {
+    "OTEL_RESOURCE_ATTRIBUTES": "department=engineering",
+    "OTEL_SERVICE_NAME": "engineering-claude-code"
+  }
+}
+```
+
+Local sessions use these two variables from that `env` block when both of these are true:
+
+* The policy or file doesn't set the [`policyHelper`](https://code.claude.com/docs/en/settings-reference#policyhelper) key
+* Developers use Claude Desktop v4.20458.0 or later with a Claude account
+
+To see which values apply when you use more than one managed source, read [how they combine](https://code.claude.com/docs/en/managed-settings.md#how-claude-code-combines-managed-sources).
+
+If no managed source sets either variable, Claude Code [ignores them](https://code.claude.com/docs/en/settings-reference.md#how-env-values-interact-with-your-shell) in user, project, or local settings files, because Desktop sets both itself in local Code tab sessions.
 
 ### Attribute telemetry to Desktop SSH sessions
 
@@ -1872,37 +1880,12 @@ Point `OTEL_EXPORTER_OTLP_LOGS_ENDPOINT` at your SIEM's OTLP receiver, or at an 
 
 To confirm events arrive, submit a prompt in a session running under this configuration and check your SIEM for the `claude_code.user_prompt` event. If nothing arrives, start Claude Code with `claude --debug-file <path>` and check that log for `[3P telemetry]` export errors.
 
-## Backend considerations
-
-Your choice of metrics, logs, and traces backends determines the types of analyses you can perform:
-
-### Backends for metrics
-
-* **Time series databases**: Rate calculations, aggregated metrics
-* **Columnar stores**: Complex queries, unique user analysis
-* **Full-featured observability platforms**: Advanced querying, visualization, alerting
-
-### Backends for events and logs
-
-* **Log aggregation systems**: Full-text search, log analysis
-* **Columnar stores**: Structured event analysis
-* **Full-featured observability platforms**: Correlation between metrics and events
-
-### Backends for traces
-
-Choose a backend that supports distributed trace storage and span correlation:
-
-* **Distributed tracing systems**: Span visualization, request waterfalls, latency analysis
-* **Full-featured observability platforms**: Trace search and correlation with metrics and logs
-
-For organizations requiring Daily/Weekly/Monthly Active User (DAU/WAU/MAU) metrics, consider backends that support efficient unique value queries.
-
 ## Service information
 
-All metrics and events are exported with the following resource attributes:
+Claude Code exports metrics and events with these resource attributes:
 
-* `service.name`: `claude-code` for terminal sessions, `claude-code-desktop` for local sessions started from the Code tab in the [Claude Desktop app](https://code.claude.com/docs/en/desktop.md)
-* `service.version`: Current Claude Code version, or the Desktop app version for local Code tab sessions
+* `service.name`: `claude-code` by default for terminal sessions. Local, SSH, and WSL sessions from the Code tab in the [Claude Desktop app](https://code.claude.com/docs/en/desktop.md) report `claude-code-desktop` by default.
+* `service.version`: Claude Code version. Local Code tab sessions report the Desktop app version by default.
 * `os.type`: Operating system type (for example, `linux`, `darwin`, `windows`)
 * `os.version`: Operating system version string
 * `host.arch`: Host architecture (for example, `amd64`, `arm64`)
@@ -1910,7 +1893,7 @@ All metrics and events are exported with the following resource attributes:
 * `wsl.version`: WSL version number (only present when running on Windows Subsystem for Linux)
 * Meter Name: `com.anthropic.claude_code`
 
-If your collector pipelines or dashboards filter on `service.name = claude-code`, add `claude-code-desktop` to the filter to also capture telemetry from local Code tab sessions.
+If your collector pipelines or dashboards filter on `service.name = claude-code`, add `claude-code-desktop` to the filter to also capture telemetry from Code tab sessions.
 
 ## ROI measurement resources
 

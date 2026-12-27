@@ -1018,7 +1018,12 @@ In Manual mode with an allow rule for `rm`, an `rm` on a mounted drive path can 
 
 ### Critical-path removals in each permission mode
 
-In `auto` mode, the [classifier](#eliminate-prompts-with-auto-mode) can approve or block a removal when Claude Code can't check its target before the command runs, as in `rm -rf "$DIR"/*`. By default, this requires a [cloud session](https://code.claude.com/docs/en/claude-code-on-the-web.md), or a session that runs on macOS, Linux, or WSL with Claude Code v2.1.340 or later and [feature-flag fetching](https://code.claude.com/docs/en/env-vars.md#features-that-need-feature-flag-fetching).
+In `auto` mode, the [classifier](#eliminate-prompts-with-auto-mode) can approve or block some [critical-path](#other-targets-that-count-as-critical-paths) `rm` commands whose target Claude Code can't check in advance, such as `rm -rf "$DIR"/*`. By default, the classifier approves or blocks those commands only in these sessions:
+
+* A [cloud session](https://code.claude.com/docs/en/claude-code-on-the-web.md)
+* A session on macOS, Linux, or WSL with Claude Code v2.1.340 or later and [feature-flag fetching](https://code.claude.com/docs/en/env-vars.md#features-that-need-feature-flag-fetching)
+* A session that runs `rm` in Git Bash on native Windows, with Claude Code v2.1.358 or later and feature-flag fetching
+* A local session in [Claude Desktop on 3P](https://claude.com/docs/third-party/claude-desktop/overview), with [Claude Code](https://code.claude.com/docs/en/desktop.md#claude-code-version-in-the-code-tab) v2.1.347 or later on macOS or Linux, or v2.1.358 or later on Windows
 
 For a critical-path removal the classifier doesn't decide, the outcome depends on your permission mode:
 

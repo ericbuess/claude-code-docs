@@ -16,9 +16,9 @@ agent:
 
 > [!NOTE]
 >
-> Projects are in public beta on Pro, Max, Ultra, Team, and Enterprise plans. Look for the **Projects** item in the sidebar at [claude.ai/code](https://claude.ai/code) or in the Code tab of the [desktop app](https://code.claude.com/docs/en/desktop.md). If you don't see it there, open the **More** menu.
+> Projects are in public beta on Pro, Max, Ultra, Team, and Enterprise plans. Look for the **Projects** item in the sidebar at [claude.ai/code](https://claude.ai/code) or in the Code tab of the [desktop app](https://code.claude.com/docs/en/desktop.md). If you don't see it there, check the **More** menu or the tabs in **Your library**.
 >
-> * **Pro, Max, and Ultra**: Projects are rolling out gradually. If you don't see the **Projects** item, [join the waitlist](https://claude.com/form/projects).
+> * **Pro, Max, and Ultra**: if you don't see the **Projects** item, Anthropic might not have turned Projects on for your account.
 > * **Team and Enterprise**: if you don't see the **Projects** item, ask an [Owner](https://code.claude.com/docs/en/server-managed-settings.md#access-control) to [turn Projects on](#turn-projects-on-for-your-organization). If you see "Project coordinator is off for your organization" or "Projects aren't available to you right now", do the same. If you're on a custom role, ask the Owner to check [the permissions your role needs](#give-custom-roles-access-to-projects).
 > * **Enterprise Standard and Chat seats**: select **Projects** in the sidebar at [claude.ai](https://claude.ai). Your seat doesn't include Claude Code, so the Code tab isn't available to you.
 >
@@ -94,8 +94,8 @@ You create and use projects at [claude.ai/code](https://claude.ai/code), in the 
 
 Before you create a project, check your plan, your GitHub setup, and what the work needs to reach:
 
-* **Plan**: you're on a Pro, Max, Ultra, or Team plan, or you have an Enterprise seat other than **Lite**. Then check that you see a **New project** button:
-  * **Pro, Max, and Ultra**: at claude.ai/code or in the desktop app's Code tab, select **Projects** in the sidebar and look for the button. If you don't see the **Projects** item there or in the sidebar's **More** menu, [join the waitlist](https://claude.com/form/projects).
+* **Plan**: you're on a Pro, Max, Ultra, or Team plan, or you have an Enterprise seat other than **Lite**. Then check that you see a **New project** or **New** button:
+  * **Pro, Max, and Ultra**: open [claude.ai/code/projects/browse](https://claude.ai/code/projects/browse) in a browser and look for the button. If you see "Page not found", Anthropic might not have turned Projects on for your account.
   * **Team and Enterprise**: [Projects must be on for your organization](#turn-projects-on-for-your-organization). On the **Projects** page in claude.ai chat or Cowork, a **New project** button isn't a sign that Projects are on, because it also creates [classic projects](#classic-projects). To check, open [claude.ai/code/projects/browse](https://claude.ai/code/projects/browse) in a browser. That page opens on Enterprise **Standard** and **Chat** seats too. If you don't see the **New project** button there, ask an Owner.
 * **GitHub, if the project will work on code**: your code is on github.com rather than GitHub Enterprise Server, GitLab, or Bitbucket. Your connected GitHub account has push access to the repository, and the Claude GitHub App is installed on it. [Set up GitHub access](#set-up-github-access) has the steps.
 * **Network access, secrets, and tools**: for cloud threads, these come from the project's [cloud environment](#choose-an-environment-for-threads). The default environment already reaches [common package registries](https://code.claude.com/docs/en/cloud-environments.md#default-allowed-domains), so check this only if the work needs other domains, a secret, or a tool that isn't preinstalled. If the work needs an MCP server, check that it shows as connected in your [claude.ai connectors](https://claude.ai/customize/connectors).
@@ -106,7 +106,9 @@ Starting a project from scratch means opening the **New project** dialog, naming
 
 **1. Open Projects**
 
-At [claude.ai/code](https://claude.ai/code) or in the Code tab of the desktop app, select **Projects** in the left sidebar. If you don't see it there, open the **More** menu and select **Projects**. In a browser you can also go straight to [claude.ai/code/projects/browse](https://claude.ai/code/projects/browse). Then select **New project**.
+In a browser, go to [claude.ai/code/projects/browse](https://claude.ai/code/projects/browse). In the Code tab of the desktop app, select **Projects** in the left sidebar, in its **More** menu, or in the tabs of **Your library**.
+
+On that page, select **New project** or **New**.
 
 **2. Fill in the New project dialog**
 
@@ -344,7 +346,7 @@ While the thread runs, a laptop icon in its header shows whether your computer i
 
 ### Message another project
 
-Claude in one project can message Claude in another of your projects, to pass on a decision, ask a question, or hand over work. Messages between projects are available on Pro, Max, and Ultra plans.
+Claude in one project can message Claude in another of your projects, to pass on a decision, ask a question, or hand over work. Messages between projects are available on Pro, Max, and Ultra plans. On Team and Enterprise plans, an [Owner](https://code.claude.com/docs/en/server-managed-settings.md#access-control) first needs to turn on the **Messages between projects** setting at [**Organization settings > Projects**](https://claude.ai/admin-settings/projects).
 
 In the project conversation, say what to send and name the project it goes to. For example:
 

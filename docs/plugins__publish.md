@@ -41,15 +41,19 @@ Auto-update is a per-marketplace setting on the user's side that fetches new ver
 
 ## Prepare your plugin for release
 
-The name, the version, validation, and an install from a marketplace decide whether a release works for the people who install it. Check them before the first release and again before each later one.
+Follow these steps before your first release so that the plugin works for its users. Before each later release, check the version, validate the plugin, and confirm the new version loads.
 
 **1. Choose a permanent name**
 
-Users install, enable, and configure your plugin by `name@marketplace`, so a renamed plugin is a different plugin to every existing install. Choose a kebab-case name such as `deploy-helper`, because `claude plugin validate` warns on other forms, and treat it as permanent. Set `displayName` in `plugin.json` for the label users see.
+Choose a kebab-case name such as `deploy-helper`, because `claude plugin validate` warns on other forms. Treat it as [permanent](#rename-or-remove-a-plugin), because users install, enable, and configure your plugin by `name@marketplace`.
+
+Set `displayName` in `plugin.json` for the label users see.
 
 **2. Decide how you'll version**
 
-If you set `version` in `plugin.json` and later push commits without changing it, `claude plugin update` prints `<name> is already at the latest version (1.0.0).` and users keep the old copy. Either increment `version` on every release, or omit it in a git-hosted marketplace so Claude Code uses the commit SHA instead. See [Versions and updates](https://code.claude.com/docs/en/plugins/loading.md#versions-and-updates).
+Either increment `version` in `plugin.json` on every release, or omit it in a git-hosted marketplace so Claude Code [uses the commit SHA](https://code.claude.com/docs/en/plugins/loading.md#versions-and-updates) instead.
+
+If you set `version` and later push commits without changing it, `claude plugin update` prints `<name> is already at the latest version (1.0.0).` and users keep the old copy.
 
 **3. Validate**
 
@@ -60,10 +64,9 @@ In your shell, run `claude plugin validate --strict ./your-plugin`. A clean run 
 
 **4. Install it from a local marketplace**
 
-In your shell, add a local marketplace that lists the plugin with `claude plugin marketplace add ./path-to-marketplace`, install the plugin from it, and start a session to confirm it loads.
+[Create a local marketplace](https://code.claude.com/docs/en/plugins/create-marketplace.md) that lists the plugin. In your shell, add it with `claude plugin marketplace add ./path-to-marketplace`, install the plugin from it, and start a session to confirm it loads.
 
-* For the smallest marketplace that works, see [Create a marketplace](https://code.claude.com/docs/en/plugins/create-marketplace.md).
-* To know whether an install loads your source directory or a cached copy, see [In-place and copied plugins](https://code.claude.com/docs/en/plugins/loading.md#in-place-and-copied-plugins).
+To know whether an install loads your source directory or a cached copy, see [In-place and copied plugins](https://code.claude.com/docs/en/plugins/loading.md#in-place-and-copied-plugins).
 
 **5. Fill in the metadata users see**
 
@@ -71,7 +74,7 @@ Set `description`, `author`, `homepage`, and `repository` in `plugin.json`, and 
 
 **6. Run your eval suite**
 
-If you have an eval suite, run `claude plugin eval` in your shell. It runs the plugin's test cases and scores the results, which catches regressions when you change the plugin. See [Test plugins with evals](https://code.claude.com/docs/en/plugin-evals.md).
+If you have an [eval suite](https://code.claude.com/docs/en/plugin-evals.md), run `claude plugin eval` in your shell to catch regressions when you change the plugin.
 
 ## Share a plugin without a marketplace
 
@@ -142,7 +145,11 @@ To submit a plugin, follow these steps:
 
 Submitting requires a paid claude.ai plan. On Team and Enterprise, you also need a [role that can submit](https://claude.com/docs/directory/publish#confirm-you-can-submit-to-the-directory), such as Owner.
 
-**2. Validate the plugin locally**
+**2. Check which plugin components your organization can include**
+
+If your organization isn't [Verified](https://claude.com/docs/directory/publish#prepare-for-review), the directory refuses a plugin that includes certain components, such as a hook or a local MCP server. Remove these components before you submit, or publish through [your own marketplace](#publish-through-your-own-marketplace) instead.
+
+**3. Validate the plugin locally**
 
 To find [problems that would get a submission refused](https://code.claude.com/docs/en/plugins/cli-reference.md#check-a-plugin-against-anthropics-directory), run this command in your shell, replacing `./your-plugin` with the path to your plugin directory:
 
@@ -152,15 +159,15 @@ claude plugin validate ./your-plugin --profile directory --strict
 
 The `--profile directory` flag requires Claude Code v2.1.305 or later.
 
-**3. Work through the pre-submission checklist**
+**4. Work through the pre-submission checklist**
 
 The `claude plugin validate` command runs a subset of Anthropic's directory checks, so also work through the [plugin pre-submission checklist](https://claude.com/docs/plugins/pre-submission-checklist#run-the-checks-before-you-submit) on claude.com.
 
-**4. Check which components load outside Claude Code**
+**5. Check which components load outside Claude Code**
 
 To see which of your plugin's components load on claude.ai and in Cowork, check the [component support table](https://claude.com/docs/plugins/platform-support#compare-component-support-by-app) on claude.com.
 
-**5. Submit in the developer portal**
+**6. Submit in the developer portal**
 
 Open the developer portal at [claude.ai/directory/manage](https://claude.ai/directory/manage) and follow [Submit a plugin](https://claude.com/docs/plugins/submit#submit-a-plugin) on claude.com.
 

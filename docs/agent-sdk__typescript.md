@@ -506,7 +506,7 @@ function resolveSettings(
 | Parameter | Type | Default | Description |
 | :- | :- | :- | :- |
 | `options.cwd` | `string` | `process.cwd()` | Directory to resolve project and local settings relative to |
-| `options.settingSources` | [`SettingSource`](#settingsource)`[]` | All sources | Which filesystem sources to load. Pass `[]` to skip user, project, and local settings. [Endpoint-managed policy](https://code.claude.com/docs/en/managed-settings.md#delivery-mechanisms) loads in all cases. `resolveSettings()` includes server-managed settings only when you pass `options.serverManagedSettings` |
+| `options.settingSources` | [`SettingSource`](#settingsource)`[]` | All sources | Which filesystem sources to load. Pass `[]` to skip user, project, and local settings. [Endpoint-managed policy](https://code.claude.com/docs/en/managed-settings.md#delivery-mechanisms) loads independently of this option |
 | `options.managedSettings` | `Settings` | `undefined` | Policy-tier settings supplied by the embedding host. Follows the same rules as [`managedSettings` in `Options`](#options), except that `resolveSettings()` doesn't execute a configured [`policyHelper`](https://code.claude.com/docs/en/settings-reference#policyhelper), so the snapshot can include settings that a live session drops |
 | `options.serverManagedSettings` | `Settings` | `undefined` | Server-managed settings payload from `/api/claude_code/settings`. Non-restrictive keys pass through unfiltered |
 | `options.readRegistryPolicy` | `() => { hklm: string \| null; hkcu: string \| null } \| undefined` | `undefined` | On native Windows, a synchronous function that returns the string in the [policy registry value](https://code.claude.com/docs/en/managed-settings.md#delivery-mechanisms) named `Settings` from each hive, so the SDK doesn't start `reg.exe`. Return `null` for a hive with no value. If the function returns `undefined` or throws, the SDK starts `reg.exe`. Requires Agent SDK v0.3.345 or later |
@@ -1412,11 +1412,13 @@ Permission rules you pass in `allowedTools` or `settings` [add to](https://code.
 
 ### `PermissionMode`
 
+Permission modes for controlling tool execution. For the controls that still apply in `bypassPermissions` mode, see [Bypass permissions mode](https://code.claude.com/docs/en/agent-sdk/permissions.md#bypass-permissions-mode-bypasspermissions).
+
 ```typescript theme={null}
 type PermissionMode =
   | "default" // Standard permission behavior
   | "acceptEdits" // Auto-accept file edits
-  | "bypassPermissions" // Bypass permission checks; explicit ask rules still prompt
+  | "bypassPermissions" // Bypass most permission checks
   | "plan" // Planning mode - Claude explores and plans
   | "dontAsk" // Deny calls that would otherwise prompt
   | "auto"; // A model classifier reviews actions such as shell commands and network requests
@@ -6351,7 +6353,14 @@ type SandboxSettings = {
 
 > [!NOTE]
 >
-> The sandbox depends on platform support and, on Linux, tools like `bubblewrap` and `socat`. When `enabled` is `true` and the sandbox can't start, `query()` reports a `result` message with `subtype: "error_during_execution"` and the reason in `errors`. For a single message `query()` call, the SDK throws after yielding that error result, so wrap the loop in a try block to continue past it. See [Handle the result](https://code.claude.com/docs/en/agent-sdk/agent-loop.md#handle-the-result) for the error contract.
+> The sandbox depends on platform support. On Linux, it also needs tools like `bubblewrap` and `socat`.
+>
+> When an enabled sandbox fails its [startup check](https://code.claude.com/docs/en/settings-reference.md#sandbox-failifunavailable), `query()` reports a `result` message with these fields:
+>
+> * **`subtype`**: `"error_during_execution"`
+> * **`errors`**: the reason
+>
+> A single message `query()` call [throws after yielding the error result](https://code.claude.com/docs/en/agent-sdk/agent-loop.md#handle-the-result), so wrap the loop in a try block to continue past the failure.
 >
 > To run unsandboxed instead, set `failIfUnavailable: false`.
 

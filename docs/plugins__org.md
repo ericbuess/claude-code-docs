@@ -14,7 +14,7 @@ agent:
 
 > Control which plugins Claude Code installs and allows across your organization through managed settings.
 
-Managed settings let you decide which plugins Claude Code installs and allows on every machine in your organization. You deliver these settings either as [server-managed settings](https://code.claude.com/docs/en/server-managed-settings.md) from the claude.ai admin console or as endpoint-managed settings through MDM or a `managed-settings.json` file. Most controls on this page take effect only from managed settings.
+[Managed settings](https://code.claude.com/docs/en/managed-settings.md) let you decide which plugins Claude Code installs and allows on every machine in your organization. Most controls on this page take effect only from managed settings.
 
 This page is for administrators, and the settings here govern Claude Code.
 
@@ -27,7 +27,7 @@ This page is for administrators, and the settings here govern Claude Code.
 > * **Rolling one plugin out to claude.ai, Cowork, and Claude Code together**: see [Choose a rollout route](https://claude.com/docs/plugins/org-rollout#choose-a-rollout-route) on claude.com
 > * **The plugins page in claude.ai's admin settings**: you turn plugins on for members' claude.ai accounts on the [plugins page in **Organization settings**](https://claude.ai/admin-settings/skills?tab=inventory). Those plugins reach Claude Code as [synced plugins](https://code.claude.com/docs/en/plugins/loading.md#synced-plugins)
 
-The sections follow the order most rollouts take: [require plugins](#pre-install-and-require-plugins) for everyone or per repository, [seed containers and CI](#seed-containers-and-ci), [restrict](#restrict-what-users-can-install) what users can add on their own, [set update policy](#set-update-policy), then [audit](#audit-and-review) what's installed. To review every policy key in one place, see the [control matrix](#control-matrix).
+To review the policy keys in one place, see the [control matrix](#control-matrix).
 
 ## Pre-install and require plugins
 
@@ -49,9 +49,7 @@ Use server-managed settings if you have a Claude for Teams or Enterprise organiz
 
 By default, only one of these three sources applies on a machine. Claude Code uses the first that delivers a policy key, checking server-managed settings first, then MDM policies, then the managed settings file. If server-managed settings deliver even one unrelated policy key, Claude Code ignores the plugin keys in an MDM policy or managed settings file on that machine, apart from the [keys it reads from every source](https://code.claude.com/docs/en/managed-settings.md#keys-read-from-every-admin-source).
 
-To apply every source instead, set [`managedSourcesBehavior`](https://code.claude.com/docs/en/managed-settings#compose-every-managed-source) to `"merge"`.
-
-[How Claude Code combines managed sources](https://code.claude.com/docs/en/managed-settings.md#how-claude-code-combines-managed-sources) also lists the keys Claude Code reads from every source in both modes.
+To apply every source instead, set [`managedSourcesBehavior`](https://code.claude.com/docs/en/managed-settings#compose-every-managed-source) to `"merge"`. For what counts as a policy key, see [How Claude Code combines managed sources](https://code.claude.com/docs/en/managed-settings.md#how-claude-code-combines-managed-sources).
 
 ### Require a marketplace and its plugins
 
@@ -369,13 +367,13 @@ To stop Claude Code's own updates but keep plugin auto-update, add `"FORCE_AUTOU
 
 ### Assign release channels to user groups
 
-To run stable and early-access channels, host two marketplaces that point at different refs of the same plugins. Then give each user group its own marketplace through separate endpoint-managed settings or a gateway policy. On an Enterprise plan, you can also use server-managed settings from the admin console.
+To run stable and early-access channels, [host two marketplaces](https://code.claude.com/docs/en/plugins/host-marketplace.md#run-release-channels) that point at different refs of the same plugins. You can then give each user group its own marketplace in these ways:
 
-* Deploy separate [endpoint-managed settings](https://code.claude.com/docs/en/managed-settings.md#delivery-mechanisms), such as a managed settings file or an MDM profile, to each group's devices. To check whether the per-group file or profile applies on a device that also has an organization-wide source, see [How Claude Code combines managed sources](https://code.claude.com/docs/en/managed-settings.md#precedence-within-the-managed-tier).
-* Define one [Claude apps gateway policy](https://code.claude.com/docs/en/claude-apps-gateway-config.md#managed) per group. By default, the gateway applies the first policy whose match rule fits a user, so order the policies so that each user reaches their group's policy. That policy's `extraKnownMarketplaces` map doesn't merge with any other policy's, so list every marketplace the group needs in it, not only its channel marketplace.
-* On an Enterprise plan, [give each group its own configuration](https://code.claude.com/docs/en/server-managed-settings.md#give-groups-different-settings) in the admin console. A group's configuration doesn't merge with the organization-wide one, so put every setting the group needs in the group's own configuration, including each marketplace.
+* **Endpoint-managed settings**: deploy a separate [managed settings file or MDM profile](https://code.claude.com/docs/en/managed-settings.md#delivery-mechanisms) to each group's devices. If a device also has an organization-wide source, check [which source applies](https://code.claude.com/docs/en/managed-settings.md#precedence-within-the-managed-tier).
+* **Claude apps gateway**: define one [gateway policy](https://code.claude.com/docs/en/claude-apps-gateway-config.md#managed) per group. By default, the gateway applies the first policy that matches a user, so order the policies so that each user matches their group's policy first. List every marketplace a group needs in its `extraKnownMarketplaces` map, because policies' maps don't merge.
+* **Server-managed settings**: on an Enterprise plan, [give each group its own configuration](https://code.claude.com/docs/en/server-managed-settings.md#give-groups-different-settings) in the admin console. That configuration doesn't merge with the organization-wide one, so include every setting and marketplace the group needs.
 
-With any of these mechanisms, the stable group receives this setting:
+With any of these mechanisms, give the stable group this setting:
 
 ```json theme={null}
 {
@@ -388,7 +386,7 @@ With any of these mechanisms, the stable group receives this setting:
 }
 ```
 
-The early-access group receives `latest-tools` instead. To set up the two marketplaces, see [Run release channels](https://code.claude.com/docs/en/plugins/host-marketplace.md#run-release-channels).
+Give the early-access group the same setting for the second marketplace, `latest-tools`.
 
 ## Recommend plugins
 
@@ -418,7 +416,7 @@ On the Enterprise plan, `GET /v1/organizations/analytics/plugins` returns per-pl
 
 These requests from security reviews have no dedicated key in the current settings schema. The nearest existing controls are:
 
-* **Per-user or per-group targeting**: every plugin key applies to every user who receives the settings. For per-group policy, deliver each group its own settings, as under [Assign release channels to user groups](#assign-release-channels-to-user-groups).
+* **Per-user or per-group targeting**: deliver each group its own settings, as under [Assign release channels to user groups](#assign-release-channels-to-user-groups)
 * **Restricting entries inside an allowed marketplace**: the allowlist matches marketplace sources. To block one plugin from an allowed marketplace, set it to `false` in managed `enabledPlugins`.
 * **Hiding `/plugin`**: no key disables the command. The nearest equivalent combines an allowlist naming only your marketplace, managed `enabledPlugins` entries for the plugins you supply, and `disableSideloadFlags`.
 * **Gating `--plugin-dir` through the allowlist**: the allowlist doesn't cover `--plugin-dir`. `disableSideloadFlags` does.
@@ -429,8 +427,8 @@ These requests from security reviews have no dedicated key in the current settin
 If plugin policy doesn't behave as expected on a machine, check for these symptoms first:
 
 * **The managed file didn't parse**: when a `managed-settings.json` isn't valid JSON, Claude Code refuses to start and prints [an error naming the file](https://code.claude.com/docs/en/errors.md#managed-settings-document-could-not-be-parsed). A file that parses but has one invalid entry keeps the rest of its policy. See [Invalid entries in managed settings](https://code.claude.com/docs/en/managed-settings.md#invalid-entries-in-managed-settings).
-* **The managed source didn't load**: run `/status` and look for `Enterprise managed settings` in the `Setting sources` line. If it's missing, the source didn't load.
-* **A user reports `blocked by enterprise policy`**: the message names the marketplace or its source. For an allowlist, it also lists the allowed sources. The user-facing entries are on [Troubleshoot plugins](https://code.claude.com/docs/en/plugins/troubleshooting.md).
+* **The managed source didn't load**: run `/status` inside Claude Code in a terminal and look for `Enterprise managed settings` in the list of setting sources. If it's missing, see [Read the source in /status](https://code.claude.com/docs/en/managed-settings.md#read-the-source-in-/status).
+* **A user reports that a marketplace is `blocked by enterprise policy`**: to find the setting behind the message, see [Blocked by your organization](https://code.claude.com/docs/en/plugins/troubleshooting.md#blocked-by-your-organization)
 * **A plugin the user disabled in `~/.claude/settings.json` still loads**: another settings source re-enabled it, such as a managed `enabledPlugins` entry that force-enables it. `/plugin` and `claude plugin list` show `Disabled in ~/.claude/settings.json but still loads` with that settings source.
 
 ## Next steps
