@@ -1081,45 +1081,39 @@ Find customers who haven't made a purchase in 90 days
 
 ## Authenticate with remote MCP servers
 
-Many cloud-based MCP servers require authentication. Claude Code supports OAuth 2.0 for secure connections.
+To sign in to an HTTP or SSE server that uses OAuth 2.0, run `/mcp` [in an interactive session](#sign-in-to-an-mcp-server-from-a-session) or `claude mcp login <name>` [in your shell](#authenticate-from-the-command-line). For a `claude -p` or Agent SDK run, sign in on the same machine before you start the run. Some servers need [pre-configured credentials](#use-pre-configured-oauth-credentials) first, and you connect [some Anthropic-hosted connectors](#use-mcp-servers-from-claude-ai) on claude.ai instead.
 
 Claude Code marks a remote server as needing authentication when the server responds with `401 Unauthorized` or `403 Forbidden`. What Claude Code shows depends on the server:
 
 * For a server you haven't signed in to, either status code flags it in `/mcp` so you can complete the OAuth flow.
 * For a [claude.ai connector](#use-mcp-servers-from-claude-ai), a `401` caused by claude.ai rejecting your session token doesn't flag the connector, because re-authorizing the connector can't fix your login. Claude Code shows the [session-token-rejected state](https://code.claude.com/docs/en/errors.md#claude-ai-rejected-the-session-token) instead.
-* For a server whose `Authorization` header you configured, in `headers` or through a [`headersHelper`](#use-dynamic-headers-for-custom-authentication), a `401` or `403` while connecting doesn't flag the server, because the credential to fix is the one you configured. Claude Code reports the connection as failed instead. If you set that header from a `${VAR}` reference, check whether that variable is one Claude Code [reads as empty](#credential-variables-that-read-as-empty).
-* For a connector [delivered to a cloud session](#how-connectors-reach-claude-code), Claude Code doesn't run a sign-in flow, because the session's proxy authenticates to the connector with the authorization you granted in claude.ai. When a connector there needs authorizing again, reconnect it at [claude.ai/customize/connectors](https://claude.ai/customize/connectors) rather than from the session.
-
-When an OAuth server you already signed in to rejects your stored token with `401 Unauthorized`, Claude Code reconnects with or without a new token:
-
-* **Your stored login has a refresh token**: it refreshes the token, reconnects, and retries the request once. The server is flagged in `/mcp` only if that retry also fails.
-* **Your stored login has no refresh token**: it connects once without the token. If the server answers, its tools work while you're signed out, and the rejected token is deleted. If the server rejects that connection too, `/mcp` shows that the server needs authentication.
-
-To sign in again, run `/mcp`, select the server, and sign in from its menu.
-
-In a `claude -p` or Agent SDK run on macOS, a request that Claude Code sent while it couldn't read your stored token fails with a [stored-credentials error](https://code.claude.com/docs/en/errors.md#couldnt-read-the-stored-credentials-for-mcp-server).
-
-A custom server that returns a `WWW-Authenticate` header pointing to its authorization server gets the same automatic discovery as any other remote server.
+* For a server that rejects your configured `Authorization` header while connecting, you see a failed connection with no OAuth fallback. Try these fixes in your `headers` or [`headersHelper`](#use-dynamic-headers-for-custom-authentication) configuration:
+  * Check that the token is valid for the MCP endpoint
+  * If you set the header from a `${VAR}` reference, check whether Claude Code [reads that variable as empty](#credential-variables-that-read-as-empty)
+  * Remove the header to use the OAuth flow
+* For a connector [delivered to a cloud session](#how-connectors-reach-claude-code), reconnect it at [claude.ai/customize/connectors](https://claude.ai/customize/connectors) when it needs authorizing again. The session uses the authorization you granted in claude.ai.
 
 Claude Code also shows a startup notice when one or more configured servers need authentication, so you don't have to open `/mcp` to discover which servers need sign-in. The notice counts only servers you can sign in to from Claude Code. Before v2.1.218, it also counted [claude.ai connectors](#use-mcp-servers-from-claude-ai) that weren't connected in claude.ai, which you can connect only from claude.ai settings.
 
 The notice announces each server once and leaves it out of the count at later launches until that server has connected and needs sign-in again. `/mcp` still lists every server that needs sign-in.
 
-A `claude -p` or Agent SDK run has no `/mcp` panel, so Claude Code can't run the OAuth flow there. To use a server that needs authentication, complete the sign-in from an interactive session first: run `/mcp` in the session, or `claude mcp login <name>` in your shell. When a configured server needs authentication during a `claude -p` or Agent SDK run with [tool search](#scale-with-mcp-tool-search) enabled, Claude Code tells Claude that the server's tools are unavailable until you authorize it.
+### Sign in to an MCP server from a session
 
-If you configured `headers.Authorization` for the server and the server rejects that header, Claude Code reports the connection as failed instead of falling back to OAuth. Check that the token is valid for the MCP endpoint, or remove the header to use the OAuth flow.
+To add Sentry's MCP server and sign in to it with OAuth, follow these steps:
 
 **1. Add the server that requires authentication**
 
-If you already added the `sentry` server in the [MCP quickstart](https://code.claude.com/docs/en/mcp-quickstart.md#connect-a-server-that-requires-sign-in), skip this step: running `claude mcp add` again with the same server name at the same scope fails with `MCP server sentry already exists in local config`. Otherwise, run:
+If you already added the `sentry` server in the [MCP quickstart](https://code.claude.com/docs/en/mcp-quickstart.md#connect-a-server-that-requires-sign-in), skip this step. Adding the same name at the same scope again fails with `MCP server sentry already exists in local config`.
+
+In your shell, add the server:
 
 ```bash theme={null}
 claude mcp add --transport http sentry https://mcp.sentry.dev/mcp
 ```
 
-**2. Use the /mcp command within Claude Code**
+**2. Sign in from the /mcp menu**
 
-In Claude Code, use the command:
+At the Claude Code prompt, open your list of servers:
 
 ```text wrap theme={null}
 /mcp
@@ -1132,10 +1126,8 @@ Then follow the steps in your browser to log in.
 > Tips:
 >
 > * Authentication tokens are stored securely and refreshed automatically
-> * Use "Clear authentication" in the `/mcp` menu to revoke access
 > * If your browser doesn't open automatically, copy the provided URL and open it manually
 > * If the browser redirect fails with a connection error after authenticating, paste the full callback URL from your browser's address bar into the URL prompt that appears in Claude Code
-> * OAuth authentication works with HTTP servers
 
 ### Authenticate from the command line
 
@@ -1152,6 +1144,23 @@ To clear stored credentials later, run `claude mcp logout <name>`.
 ```bash theme={null}
 claude mcp login sentry --no-browser
 ```
+
+### Sign in again after a server rejects your token
+
+To sign in again to an OAuth server, run `/mcp`, select the server, and sign in from its menu.
+
+When a server rejects your stored token with `401 Unauthorized`, Claude Code tries once more:
+
+* **Your stored login has a refresh token**: Claude Code refreshes the token, reconnects, and retries the request once.
+* **Your stored login has no refresh token**: Claude Code connects once without the token. If the server answers, its tools work while you're signed out, and the rejected token is deleted.
+
+If the server rejects that attempt too, `/mcp` shows that the server needs authentication.
+
+### Sign out of an MCP server
+
+To sign out of a server, select it in `/mcp`, then select the **Clear authentication** option. Claude Code deletes the server's stored tokens. If the authorization server supports revocation, Claude Code also asks it to revoke them. If the service you signed in to lists the apps connected to your account, remove Claude Code there too.
+
+To sign out of a claude.ai connector, disconnect it at [claude.ai/customize/connectors](https://claude.ai/customize/connectors).
 
 ### Use a fixed OAuth callback port
 
@@ -1259,6 +1268,8 @@ Set `authServerMetadataUrl` in the `oauth` object of your server's config in `.m
 ```
 
 The URL must use `https://`. The metadata URL's `scopes_supported` overrides the scopes the upstream server advertises.
+
+A custom server that returns a `WWW-Authenticate` header pointing to its authorization server gets the same automatic discovery as any other remote server.
 
 ### Restrict OAuth scopes
 

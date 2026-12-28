@@ -1270,7 +1270,7 @@ Before v2.1.211, waking the machine from sleep could cause two sessions to renew
 
 On macOS, Claude Code saves credentials to the login Keychain. When the Keychain rejects the write, such as when it's locked in an SSH session or its password is out of sync with your account password, Claude Code saves your login to the plaintext `~/.claude/.credentials.json` file instead. A Console login that creates an API key fails until the Keychain is writable again.
 
-To make the Keychain writable again and move your login back into the encrypted Keychain:
+To make the Keychain writable again and move your login back into the encrypted Keychain, follow these steps:
 
 **1. Check Keychain access**
 
@@ -1281,6 +1281,8 @@ In the shell you run Claude Code from, run `claude doctor` and look for a warnin
 * **A warning with another fix**: go on to the next step
 
 **2. Unlock the Keychain**
+
+Run this command to unlock the login Keychain:
 
 ```bash theme={null}
 security unlock-keychain ~/Library/Keychains/login.keychain-db
@@ -1294,7 +1296,11 @@ Open Keychain Access, select the `login` keychain, and choose **Edit > Change Pa
 
 **4. Log out and back in**
 
-Once the Keychain is writable again, Claude Code moves the credentials back the next time it writes a credential. To force it now, run `/logout` and then `/login`. Logging out removes all stored credentials, including the plaintext file's contents, saved MCP server logins, and plugin sensitive values, so expect to re-authorize MCP servers and re-enter plugin secrets afterwards. Logging in again stores your login in the Keychain.
+> [!WARNING]
+>
+> When you log out, Claude Code removes credentials such as your login, saved MCP server logins, and plugin secrets from both the Keychain and the plaintext file.
+
+Once the Keychain is writable again, run `/logout`, then run `claude` and log in again to store your login in the Keychain. Afterward, re-authorize your MCP servers and re-enter plugin secrets.
 
 #### Login fails on a network home directory
 

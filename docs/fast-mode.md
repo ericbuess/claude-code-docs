@@ -61,7 +61,13 @@ When you disable fast mode with `/fast` again, you remain on your current model.
 
 ### Toggle fast mode while Claude is working
 
-You can run `/fast` while Claude is working, and the speed change takes effect from your next turn. If turning fast mode on also switches your model, Claude Code uses the new model from its next request in the running turn.
+You can turn fast mode off or on with `/fast` while Claude is working:
+
+* **Off**: the running turn and any running [subagents](https://code.claude.com/docs/en/sub-agents.md) or [in-process teammates](https://code.claude.com/docs/en/agent-teams.md#choose-a-display-mode) use standard speed from their next request to the model. Before v2.1.354, the running turn and its subagents could finish in fast mode.
+* **On**: if the running turn started at standard speed, fast mode takes effect from your next turn.
+* **Back on**: when you turn fast mode back on during a turn that started in fast mode, that turn returns to fast mode from its next request.
+
+If Claude Code also [switches your model](#toggle-fast-mode) when you turn fast mode on, it uses the new model from its next request in the running turn.
 
 ### Switch models while fast mode is on
 
