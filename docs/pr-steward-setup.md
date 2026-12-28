@@ -260,11 +260,14 @@ To see a repository's estimated spend on PR Steward, open its **Edit** dialog. F
 
 ### Set PR Steward's spend limits
 
-Change the monthly limit in [**Organization settings > Usage**](https://claude.ai/admin-settings/usage), under **Services**, in the **PR Steward** row. The row appears after you first turn on PR Steward. Change the spend cap in the repository's **Edit** dialog. When PR Steward reaches a limit, look for its comment on the pull request:
+Change the monthly limit in [**Organization settings > Usage**](https://claude.ai/admin-settings/usage), under **Services**, in the **PR Steward** row. The row appears after you first turn on PR Steward. Change a repository's spend cap or its [monthly spend limit](https://code.claude.com/docs/en/code-review-costs.md#set-a-monthly-spend-limit-for-a-repository) in the repository's **Edit** dialog. When PR Steward reaches a limit, look for its comment on the pull request:
 
 * **Its monthly limit, or your organization's usage-credit limit**: PR Steward pauses. It picks up again at the next push or comment once usage credits can pay again
+* **A repository's monthly spend limit**: PR Steward pauses on each pull request after a quiet period there. Until then it keeps working, including on new pushes and comments. In a [self-hosted environment](#run-pr-steward-in-a-self-hosted-environment), PR Steward stops instead, and a person with write access has to start it again. In both cases, spend can pass the limit first
 * **The spend cap**: PR Steward stops on that pull request. Spend can pass the cap before it stops. A person with write access can start it again, with the full cap. When PR Steward works on a pull request for more than about a week, it can start a new [cloud session](https://code.claude.com/docs/en/claude-code-on-the-web.md), and the full cap then applies again
 * **The limit for a bot's pull request**: see [Spending limit for pull requests from bots](#spending-limit-for-pull-requests-from-bots)
+
+At a repository's monthly spend limit, PR Steward doesn't start on more pull requests there. After you raise the limit or the month's spend resets, a paused PR Steward picks up again at the next push or comment. Work that [promotional credits](https://code.claude.com/docs/en/claude-ship.md#how-each-claude-ship-agent-is-billed) cover continues past that limit.
 
 With no usage credits left to spend, PR Steward doesn't start, and the **Claude Ship** page shows **Steward cannot start on pull requests**. Add usage credits or raise the limit on the **Usage** page.
 

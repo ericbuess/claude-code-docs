@@ -115,7 +115,7 @@ To resume a worktree session in the VS Code extension, [reopen the conversation]
 
 ### Transcript location
 
-When Claude enters or exits a worktree that Claude Code created with git, the transcript follows. Claude Code records the session under the session's new working directory, the same way [`/cd`](https://code.claude.com/docs/en/commands) does, so `/desktop` and `--resume` find it there. Exiting moves it back the same way.
+When Claude enters or exits a worktree that Claude Code created with git, the transcript follows. Claude Code records the session under the session's new working directory, the same way [`/cd`](https://code.claude.com/docs/en/permissions#move-the-session-to-another-directory) does, so `/desktop` and `--resume` find it there. Exiting moves it back the same way.
 
 ## How Claude Code enforces isolation
 
@@ -191,7 +191,7 @@ Claude Code's defaults for creating worktrees cover most sessions: it creates th
 
 ### Choose the base branch
 
-New worktrees branch from the repository's default branch. Set `worktree.baseRef` in [settings](https://code.claude.com/docs/en/settings-reference.md#worktree) to branch from your local `HEAD` instead. The setting accepts two values:
+New worktrees branch from the repository's default branch. Set `worktree.baseRef` in [settings](https://code.claude.com/docs/en/settings-reference.md#worktree-baseref) to branch from your local `HEAD` instead. The setting accepts two values:
 
 * `"fresh"` (default): branch from the repository's default branch on the remote, usually `main`, so the worktree starts from a clean tree matching the remote.
 * `"head"`: branch from your current local `HEAD`, so the worktree carries your unpushed commits. Inside a worktree, `"head"` resolves to that worktree's `HEAD`.

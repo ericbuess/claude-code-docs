@@ -557,7 +557,7 @@ The following alpha functions require Agent SDK v0.3.354 or later:
 | `copyTranscriptForFork()` | Copies a session's transcript for a [fork](https://code.claude.com/docs/en/agent-sdk/sessions.md#fork-to-explore-alternatives) into a writable stream that your application passes in. Use it in place of [`forkSession()`](#forksession) to keep each message's UUID |
 | `copySubagentsForFork()` | Copies subagent transcripts from a session to its fork |
 | `loadRemoteControlHost()` | Returns functions for serving local folders over [Remote Control](https://code.claude.com/docs/en/remote-control.md) from your application |
-| `readUsageStats()` | Counts sessions, messages, and tokens from local transcripts the way the [`/stats`](https://code.claude.com/docs/en/commands) command does |
+| `readUsageStats()` | Counts sessions, messages, and tokens from local transcripts the way the [`/stats`](https://code.claude.com/docs/en/commands#all-commands) command does |
 
 ## Types
 

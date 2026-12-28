@@ -53,7 +53,7 @@ You can't give your marketplace any of the following names:
 * **Plugin directory names**: `anthropic-plugin-directory` and `claude-plugin-directory`. Reserved under the same rule as the official names.
 * **Names that impersonate an official marketplace**: names such as `official-claude-plugins` or `claude-plugins-v2`, and any name containing a non-ASCII character. The error is `Marketplace name impersonates an official Anthropic/Claude marketplace`. A control or bidirectional-formatting character in a name also reports `Marketplace name cannot contain control or bidirectional-formatting characters`. A marketplace already registered under such a name stops loading, along with its plugins.
 * **Another spelling of a reserved name**: a name that differs from a reserved name only by a trailing dot, or by a symbol other than an underscore in place of a hyphen, so `claude.code.plugins` counts as `claude-code-plugins`. Adding the marketplace fails with [`is another spelling of "<reserved>", a reserved marketplace name`](https://code.claude.com/docs/en/errors#marketplace-name-is-another-spelling-of-a-reserved-name), and a marketplace already registered under one stops loading. This check requires Claude Code v2.1.280 or later.
-* **Names Claude Code uses for plugins that don't come from a marketplace**: `inline` for plugins loaded with [`--plugin-dir`](https://code.claude.com/docs/en/cli-reference), `builtin` for built-in plugins, `skills-dir` for plugins auto-loaded from [`.claude/skills/`](https://code.claude.com/docs/en/skills), and `synced` for plugins synced from your claude.ai account. `claude-plugin-test` is also reserved. `skills-dir` also appears as `{"source": "skills-dir"}` in `strictKnownMarketplaces` and `blockedMarketplaces`, described under [Source values valid only in policy lists](#source-values-valid-only-in-policy-lists).
+* **Names Claude Code uses for plugins that don't come from a marketplace**: `inline` for plugins loaded with [`--plugin-dir`](https://code.claude.com/docs/en/plugins/cli-reference#flags-that-load-a-plugin-for-one-session), `builtin` for built-in plugins, `skills-dir` for plugins auto-loaded from [`.claude/skills/`](https://code.claude.com/docs/en/skills), and `synced` for plugins synced from your claude.ai account. `claude-plugin-test` is also reserved. `skills-dir` also appears as `{"source": "skills-dir"}` in `strictKnownMarketplaces` and `blockedMarketplaces`, described under [Source values valid only in policy lists](#source-values-valid-only-in-policy-lists).
 * **Member names that every JavaScript object has**: `constructor`, `hasOwnProperty`, `isPrototypeOf`, `propertyIsEnumerable`, `toLocaleString`, `toString`, and `valueOf`. `claude plugin marketplace add` refuses a marketplace that uses one with [`Claude Code reserves this name and cannot register a marketplace under it`](https://code.claude.com/docs/en/plugins/troubleshooting#claude-code-reserves-this-name). This check requires Claude Code v2.1.296 or later.
 * **Names starting with `claudeai-`**: reserved for marketplaces hosted on claude.ai. `claude plugin marketplace add` refuses any other marketplace that uses one with `Cannot add marketplace "<name>": names starting with "claudeai-" are reserved for marketplaces hosted on claude.ai`.
 * **The download folder of a registered GitHub marketplace, `<owner>-<repo>`**: Claude Code downloads a marketplace added from a `github` source such as `acme/x-tools` through a folder named `acme-x-tools`, whatever that marketplace's own `name` is. While that marketplace is registered under a name other than `acme-x-tools`, `claude plugin marketplace add` refuses a different marketplace named `acme-x-tools` after downloading it, and reports `Can't use the marketplace name "acme-x-tools"`. This check requires Claude Code v2.1.290 or later.
@@ -76,9 +76,9 @@ The table lists every key Claude Code reads from `marketplace.json`. `name`, `ow
 | `version` | string | Marketplace manifest version |
 | `metadata.description`, `metadata.version` | string | Alternate location for `description` and `version` |
 | `metadata.pluginRoot` | string | Directory that bare plugin source names resolve under. See [Relative path plugin source](#relative-path-plugin-source) |
-| `forceRemoveDeletedPlugins` | boolean | When `true`, a plugin you remove from `plugins` is uninstalled on users' machines, with exceptions. See [Host and maintain a marketplace](https://code.claude.com/docs/en/plugins/host-marketplace.md) |
+| `forceRemoveDeletedPlugins` | boolean | When `true`, a plugin you remove from `plugins` is uninstalled on users' machines, with exceptions. See [Host and maintain a marketplace](https://code.claude.com/docs/en/plugins/host-marketplace.md#rename-or-remove-a-plugin) |
 | `allowCrossMarketplaceDependenciesOn` | array of strings | Marketplace names whose plugins may be installed as dependencies. See [Depend on a plugin from another marketplace](https://code.claude.com/docs/en/plugins/dependencies.md#depend-on-a-plugin-from-another-marketplace) |
-| `renames` | object | Map from a former plugin `name` to its current name, or to `null` for a plugin you removed. See [Host and maintain a marketplace](https://code.claude.com/docs/en/plugins/host-marketplace.md) |
+| `renames` | object | Map from a former plugin `name` to its current name, or to `null` for a plugin you removed. See [Host and maintain a marketplace](https://code.claude.com/docs/en/plugins/host-marketplace.md#migrate-users-with-a-renames-map) |
 
 ## Plugin entries
 
@@ -438,7 +438,7 @@ Update Claude Code on every machine first, because versions before v2.1.324 can'
 * **`skills-dir`**: not a source. If you set `strictKnownMarketplaces` without a `{"source": "skills-dir"}` entry, [skills-directory plugins](https://code.claude.com/docs/en/plugins/org.md#keep-skills-directory-plugins-loading) stop loading. If you lock any customization type with [`strictPluginOnlyCustomization`](https://code.claude.com/docs/en/settings-reference#strictpluginonlycustomization), they stop loading whether or not the entry is present.
 * **`owner/*`**: as a `github` `repo` value, matches every repository under exactly that GitHub owner. Requires Claude Code v2.1.223 or later.
 
-For match order, exact-`ref` semantics, and recipes, see [Manage plugins for your organization](https://code.claude.com/docs/en/plugins/org.md).
+For match order, exact-`ref` semantics, and recipes, see [Manage plugins for your organization](https://code.claude.com/docs/en/plugins/org.md#restrict-what-users-can-install).
 
 ### Source objects in settings
 
@@ -535,7 +535,7 @@ A relative path that doesn't start with `./`, other than `"."` or a [bare name u
 
 After `claude plugin validate` passes, you can still see errors when you install or load a plugin, such as a failure to fetch its `source`.
 
-[`claude plugin list`](https://code.claude.com/docs/en/plugins/cli-reference) shows a plugin that failed to load with its error, and [Troubleshoot plugins](https://code.claude.com/docs/en/plugins/troubleshooting.md) covers the load-time strings.
+[`claude plugin list`](https://code.claude.com/docs/en/plugins/cli-reference#plugin-list) shows a plugin that failed to load with its error, and [Troubleshoot plugins](https://code.claude.com/docs/en/plugins/troubleshooting.md) covers the load-time strings.
 
 ## Next steps
 

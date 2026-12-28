@@ -258,5 +258,5 @@ Session-scoped scheduling has inherent constraints:
 For cron-driven automation that needs to run unattended:
 
 * [Cloud scheduled tasks](https://code.claude.com/docs/en/routines.md): run in the cloud on a schedule, via API call, or on GitHub events
-* [GitHub Actions](https://code.claude.com/docs/en/github-actions.md): use a `schedule` trigger in CI
+* [GitHub Actions](https://code.claude.com/docs/en/github-actions.md#run-on-a-schedule): use a `schedule` trigger in CI
 * [Desktop scheduled tasks](https://code.claude.com/docs/en/desktop-scheduled-tasks.md): run locally on your machine

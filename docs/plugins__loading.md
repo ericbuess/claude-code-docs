@@ -83,13 +83,13 @@ An Anthropic-hosted cloud session doesn't add the marketplaces a repository list
 
 A project-scope plugin is checked into the repository and reaches every collaborator who clones it. Because that content comes from the repository rather than from you, it loads only after the same trust check that applies to project allow rules in `.claude/settings.json`. Trusting a parent folder or running with `-p` isn't enough. Components that run code are restricted further:
 
-* MCP servers it declares go through the [same per-server approval](https://code.claude.com/docs/en/mcp.md) as a project `.mcp.json`
+* MCP servers it declares go through the [same per-server approval](https://code.claude.com/docs/en/mcp.md#project-scope) as a project `.mcp.json`
 * MCP servers it declares as an [MCP bundle](https://code.claude.com/docs/en/plugins/manifest-reference.md#mcpservers), a `.mcpb` or `.dxt` file, or from a file outside the plugin directory are skipped. Declare them inline or in a `.mcp.json` inside the plugin directory
 * [Background monitors](https://code.claude.com/docs/en/plugins/components.md#monitors) do not load
 
 Neither the trust check nor these component limits apply to a plugin under your own `~/.claude/skills/`.
 
-For how to write `--plugin-dir` and skills-directory plugins, see [Create plugins](https://code.claude.com/docs/en/plugins/create.md).
+For how to write `--plugin-dir` and skills-directory plugins, see [Create plugins](https://code.claude.com/docs/en/plugins/create.md#develop-without-a-marketplace).
 
 #### Check why a repository plugin didn't load
 

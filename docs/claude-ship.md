@@ -54,7 +54,7 @@ Steward is designed not to approve or merge pull requests. Use branch protection
 
 > [!WARNING]
 >
-> If you use GitHub auto-merge or a merge queue with a policy that doesn't require a person's approval, a change can merge without anyone acting. See [Merges without human review](https://code.claude.com/docs/en/approvals-github-rules.md#merges-without-human-review).
+> If you use GitHub auto-merge or a merge queue with a policy that doesn't require a person's approval, a change can merge without anyone acting. See [Auto-merge and merge queues](https://code.claude.com/docs/en/approvals-github-rules.md#auto-merge-and-merge-queues).
 
 ## Set up Claude Ship
 

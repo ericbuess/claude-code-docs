@@ -20,7 +20,7 @@ agent:
 >
 > On Team and Enterprise plans, one scheduled tasks toggle at [**Organization settings > Capabilities > Remote sessions**](https://claude.ai/admin-settings/capabilities) must be on for either kind of task. An Owner can't use it to allow the generally available kind and block the preview kind.
 
-A cloud scheduled task, formerly a routine, is a saved Claude Code configuration: a prompt, one or more repositories, and a set of [connectors](https://code.claude.com/docs/en/mcp.md), packaged once and run automatically. Scheduled tasks execute on Anthropic-managed cloud infrastructure, or on your organization's [self-hosted environment](https://code.claude.com/docs/en/self-hosted-environments) when routed there, so they keep working when your laptop is closed.
+A cloud scheduled task, formerly a routine, is a saved Claude Code configuration: a prompt, one or more repositories, and a set of [connectors](https://code.claude.com/docs/en/mcp.md#use-mcp-servers-from-claude-ai), packaged once and run automatically. Scheduled tasks execute on Anthropic-managed cloud infrastructure, or on your organization's [self-hosted environment](https://code.claude.com/docs/en/self-hosted-environments) when routed there, so they keep working when your laptop is closed.
 
 Each scheduled task can have one or more triggers attached to it:
 

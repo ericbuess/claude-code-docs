@@ -57,6 +57,7 @@ When your organization's budget can't cover a review, Code Review skips the revi
 The comment's wording tells you why the review was skipped:
 
 * **"has reached its monthly code review spending cap"**: the [monthly spend limit for Code Review](https://code.claude.com/docs/en/code-review-costs.md#limit-your-spend) was reached. Reviews resume at the start of the next billing period. To get them sooner, ask an Owner to raise the limit.
+* **"monthly spend limit for this repository is used up"**: the [repository's monthly spend limit](https://code.claude.com/docs/en/code-review-costs.md#set-a-monthly-spend-limit-for-a-repository) has too little left for another review. Ask an Owner to raise it, or wait for spend to reset on the first of the month (UTC).
 * **"has no extra usage available to pay for this review"**: your organization's [usage credits](https://support.claude.com/en/articles/12429409-extra-usage-for-paid-claude-plans) balance is empty, or its overall monthly spend limit was reached. Ask an Owner to [add usage credits or raise that limit](https://code.claude.com/docs/en/code-review-costs.md#limit-your-spend).
 * **"is too low to start another review"**: what's left of the budget or balance is less than the expected cost of one review. Ask an Owner to [raise the limit or add usage credits](https://code.claude.com/docs/en/code-review-costs.md#limit-your-spend).
 

@@ -569,7 +569,7 @@ Use the `mcpServers` field to give a subagent access to [MCP](https://code.claud
 > * As a subagent, spawned through the Agent tool or an @-mention
 > * As the main session, launched with [`--agent`](#invoke-subagents-explicitly) or the `agent` setting
 >
-> When the agent is the main session, inline server definitions connect at startup alongside servers from [`.mcp.json`](https://code.claude.com/docs/en/mcp) and settings files, under the same [trust rule for the agent file's folder](#inline-server-trust). In `/mcp`, a remote (HTTP or SSE) server you've used before can show the [`cached` status](https://code.claude.com/docs/en/mcp#managing-your-servers) instead.
+> When the agent is the main session, inline server definitions connect at startup alongside servers from [`.mcp.json`](https://code.claude.com/docs/en/mcp#project-scope) and settings files, under the same [trust rule for the agent file's folder](#inline-server-trust). In `/mcp`, a remote (HTTP or SSE) server you've used before can show the [`cached` status](https://code.claude.com/docs/en/mcp#managing-your-servers) instead.
 
 Each entry in the list is either an inline server definition or a string referencing an MCP server already configured in your session:
 
@@ -596,7 +596,7 @@ To keep an MCP server out of the main conversation entirely and avoid its tool d
 
 The MCP restrictions that apply to the main session also cover servers declared in subagent frontmatter:
 
-* [`--strict-mcp-config`](https://code.claude.com/docs/en/cli-reference) and [`--bare`](https://code.claude.com/docs/en/cli-reference)
+* [`--strict-mcp-config`](https://code.claude.com/docs/en/cli-reference#cli-flags) and [`--bare`](https://code.claude.com/docs/en/cli-reference#cli-flags)
 * [Enterprise managed MCP configuration](https://code.claude.com/docs/en/managed-mcp.md)
 * [`allowedMcpServers` and `deniedMcpServers` policies](https://code.claude.com/docs/en/managed-mcp#policy-based-control-with-allowlists-and-denylists)
 
@@ -625,7 +625,7 @@ The main conversation's permission mode decides whether Claude Code uses the val
 
 * When the main conversation is in `bypassPermissions`, `acceptEdits`, or [auto mode](https://code.claude.com/docs/en/permission-modes.md#eliminate-prompts-with-auto-mode), your subagent runs in that same mode and Claude Code ignores the `permissionMode` you set.
 
-  Under auto mode, the classifier evaluates your subagent's tool calls with the main conversation's block and allow rules. When a subagent that Claude started with the Agent tool finishes, the classifier also reviews its work and its final report before the report is delivered. This review runs for a subagent other than an [agent team](https://code.claude.com/docs/en/agent-teams.md) teammate. See [How auto mode handles subagents](https://code.claude.com/docs/en/permission-modes.md#eliminate-prompts-with-auto-mode).
+  Under auto mode, the classifier evaluates your subagent's tool calls with the main conversation's block and allow rules. When a subagent that Claude started with the Agent tool finishes, the classifier also reviews its work and its final report before the report is delivered. This review runs for a subagent other than an [agent team](https://code.claude.com/docs/en/agent-teams.md) teammate. See [How auto mode handles subagents](https://code.claude.com/docs/en/permission-modes.md#how-auto-mode-evaluates-actions).
 
   If a subagent asks for permission while the main conversation is in `bypassPermissions`, check whether its tool call is one of the [actions no mode auto-approves](https://code.claude.com/docs/en/permission-modes.md#actions-no-mode-auto-approves).
 * When the main conversation is in `plan` mode, the subagent stays in plan mode whichever `permissionMode` you set, unless it runs as an [agent team teammate](#subagent-names) under the [agent teams rules](https://code.claude.com/docs/en/agent-teams.md#have-teammates-plan-before-implementing). If you set `dontAsk`, the subagent also doesn't prompt you: an action that plan mode would ask you to approve is denied instead.

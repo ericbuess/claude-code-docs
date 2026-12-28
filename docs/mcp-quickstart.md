@@ -135,7 +135,7 @@ The `claude mcp add` command writes the server to one of three scopes, stored ac
 
 On Windows, `~/.claude.json` resolves to `%USERPROFILE%\.claude.json`, typically `C:\Users\YourName\.claude.json`. If you've set [`CLAUDE_CONFIG_DIR`](https://code.claude.com/docs/en/env-vars), Claude Code reads `.claude.json` from inside that directory instead.
 
-Run `claude mcp get claude-code-docs` to see which scope holds a server's definition. For how the scopes interact when the same server is defined in more than one, see [MCP installation scopes](https://code.claude.com/docs/en/mcp.md#mcp-installation-scopes).
+Run `claude mcp get claude-code-docs` to see which scope contains a server's definition. For how the scopes interact when the same server is defined in more than one, see [Scope hierarchy and precedence](https://code.claude.com/docs/en/mcp.md#scope-hierarchy-and-precedence).
 
 ## Change server scope
 

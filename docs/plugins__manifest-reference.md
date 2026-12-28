@@ -31,7 +31,7 @@ Start at the section that matches what you're looking up:
 * A `userConfig` option or a `channels` entry: the [User configuration](#user-configuration) and [Channels](#channels) schemas
 * `${CLAUDE_PLUGIN_ROOT}` or another variable a plugin can reference: [Environment variables](#environment-variables)
 * Where each component's files go: [Standard layout](#standard-layout)
-* A message from the `claude plugin validate` command: [Troubleshoot plugins](https://code.claude.com/docs/en/plugins/troubleshooting.md)
+* A message from the `claude plugin validate` command: [Troubleshoot plugins](https://code.claude.com/docs/en/plugins/troubleshooting.md#claude-plugin-validate-reports-errors)
 
 ## Manifest file
 

@@ -122,7 +122,7 @@ When the checks in [Check when the prompt appears](#check-when-the-prompt-appear
 
 The dialog names the first word of the shell command Claude ran, so users can spot a mismatch. Each answer has one effect:
 
-* **Yes, install**: installs the plugin at [user scope](https://code.claude.com/docs/en/plugins/install.md)
+* **Yes, install**: installs the plugin at [user scope](https://code.claude.com/docs/en/plugins/install.md#choose-an-install-scope)
 * **No, and don't show plugin installation hints again**: turns off future hint prompts for that user
 * **No answer for 30 seconds**: counts as **No**
 

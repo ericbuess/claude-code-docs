@@ -91,7 +91,7 @@ Most plugins install without a prompt. For a plugin whose marketplace entry [run
 | Flag | Description |
 | :- | :- |
 | `-s, --scope <scope>` | Installation scope: `user`, `project`, or `local`. Defaults to `user` |
-| `--config <key=value>` | Set a [`userConfig`](https://code.claude.com/docs/en/plugins/manifest-reference) option the plugin's manifest declares. Repeat the flag for each option. A key written `<server>.<key>` sets a setting that a [bundled MCP server](https://code.claude.com/docs/en/plugins/components.md#include-a-packaged-mcpb-server) declares in its own `user_config` instead, for a bundle file shipped inside the plugin. The `<server>.<key>` form requires Claude Code v2.1.285 or later |
+| `--config <key=value>` | Set a [`userConfig`](https://code.claude.com/docs/en/plugins/manifest-reference#user-configuration) option the plugin's manifest declares. Repeat the flag for each option. A key written `<server>.<key>` sets a setting that a [bundled MCP server](https://code.claude.com/docs/en/plugins/components.md#include-a-packaged-mcpb-server) declares in its own `user_config` instead, for a bundle file shipped inside the plugin. The `<server>.<key>` form requires Claude Code v2.1.285 or later |
 | `-y, --yes` | Accept the displayed install command without the `Run this command now?` prompt. Ignored when the command runs inside a Claude Code session, such as from the Bash tool or a hook |
 | `--accept-command <sha256>` | Accept the displayed install command whose `sha256` a previous [`--json` run](#plugin-json-result) reported in `shownCommand`, in place of `-y`. Can't be combined with `-y`. See [Accept a displayed install command](#accept-a-displayed-install-command). Requires Claude Code v2.1.271 or later |
 | `--json` | Print the result as one JSON object on the last line of stdout instead of the human-readable message, for use in scripts. See [JSON result format](#plugin-json-result). Requires Claude Code v2.1.268 or later |
@@ -219,7 +219,7 @@ Without `--scope`, the command checks your settings files in the order local, pr
 
 If you pass a `--scope` where the plugin isn't declared, the command either writes an override or fails:
 
-* **A scope that [takes precedence](https://code.claude.com/docs/en/plugins/loading.md) over the declaring one**: Claude Code writes an override at the scope you passed. For example, `claude plugin disable formatter --scope local` turns off a project-enabled plugin for you alone
+* **A scope that [takes precedence](https://code.claude.com/docs/en/plugins/loading.md#find-where-a-plugin-is-enabled) over the declaring one**: Claude Code writes an override at the scope you passed. For example, `claude plugin disable formatter --scope local` turns off a project-enabled plugin for you alone
 * **Any other scope**: the command fails with `Plugin "formatter" is installed at project scope, not user. Use --scope project or omit --scope to auto-detect.`
 
 If the plugin is already enabled at the resolved scope, the command prints `Plugin "formatter" is already enabled` and exits `1`. With `--json`, the result has `"failureCode": "already_in_goal_state"` and `"alreadyInGoalState": true`, so a script can treat that case as success.
@@ -366,7 +366,7 @@ With `--json --available`, Claude Code prints one object instead of an array. Th
 | `pluginId` | string | `name@marketplace` |
 | `name` | string | The plugin's name in the marketplace |
 | `marketplaceName` | string | The marketplace that offers it |
-| `source` | string or object | The marketplace entry's [source](https://code.claude.com/docs/en/plugins/marketplace-reference.md): a string for a relative path, an object otherwise |
+| `source` | string or object | The marketplace entry's [source](https://code.claude.com/docs/en/plugins/marketplace-reference.md#plugin-sources): a string for a relative path, an object otherwise |
 | `description` | string | The entry's description, when it has one |
 | `version` | string | The entry's version, when it declares one |
 | `installCount` | number | Install count, when Claude Code has one for the plugin |
@@ -398,7 +398,7 @@ Claude Code prints the plugin's name, version, description, and source, then the
 * **`Projected token cost`**: the always-on tokens the plugin adds to every session
 * **`Per-component (rounded)`**: always-on and on-invoke estimates for each skill, agent, and command. Omitted when the plugin has none
 
-For what the two cost figures mean, see [Measure plugin cost and usage](https://code.claude.com/docs/en/plugins/measure.md).
+For what the two cost figures mean, see [Measure plugin cost and usage](https://code.claude.com/docs/en/plugins/measure.md#measure-what-a-plugin-costs).
 
 For a plugin that isn't loaded, Claude Code prints this message and exits `1`:
 
@@ -572,7 +572,7 @@ The command accepts these options:
 
 Create an annotated git tag named `<name>--v<version>` for a plugin release. Before tagging, the command checks that the plugin's `plugin.json` and any marketplace entry that lists it agree on the version.
 
-For when to tag a release, see [Publish a plugin](https://code.claude.com/docs/en/plugins/publish.md).
+For when to tag a release, see [Publish a plugin](https://code.claude.com/docs/en/plugins/publish.md#tag-a-release).
 
 ```bash theme={null}
 claude plugin tag [path] [options]
@@ -773,9 +773,9 @@ claude plugin marketplace add <source> [options]
 | `--scope <scope>` | Settings file to declare the marketplace in: `user`, `project`, or `local`. Defaults to `user` |
 | `--sparse <paths...>` | Limit the git checkout to these directories, for monorepos. `github` and `git` sources only |
 | `--claudeai` | Read the argument as the name of a [marketplace hosted on claude.ai](https://code.claude.com/docs/en/plugins/install.md#add-from-claude-ai) instead of a source. Requires Claude Code v2.1.273 or later |
-| `--json` | Print whether the command succeeded, and its message, as one JSON object on the last line of stdout, in the [JSON result format](#plugin-json-result). Has no effect with `--claudeai`. Requires Claude Code v2.1.287 or later |
+| `--json` | Print whether the command succeeded, and its message, as one JSON object on the last line of stdout, in the [JSON result format](#json-result-for-marketplace-commands). Has no effect with `--claudeai`. Requires Claude Code v2.1.287 or later |
 
-`<source>` takes any of the forms in the table below, and its form decides the source type and how Claude Code fetches the marketplace. For the resulting source object, see the [marketplace reference](https://code.claude.com/docs/en/plugins/marketplace-reference.md).
+`<source>` takes any of the forms in the table below, and its form decides the source type and how Claude Code fetches the marketplace. For the resulting source object, see the [marketplace reference](https://code.claude.com/docs/en/plugins/marketplace-reference.md#marketplace-sources).
 
 | You type | Source type | How Claude Code fetches it |
 | :- | :- | :- |
@@ -864,7 +864,7 @@ The `<name>` is the marketplace name that `plugin marketplace list` shows, not t
 | Flag | Description |
 | :- | :- |
 | `--scope <scope>` | Remove the declaration from one settings scope: `user`, `project`, or `local`. Without it, Claude Code removes the declaration from every scope |
-| `--json` | Print whether the command succeeded, and its message, as one JSON object on the last line of stdout, in the [JSON result format](#plugin-json-result). Requires Claude Code v2.1.287 or later |
+| `--json` | Print whether the command succeeded, and its message, as one JSON object on the last line of stdout, in the [JSON result format](#json-result-for-marketplace-commands). Requires Claude Code v2.1.287 or later |
 
 Remove a marketplace from every scope:
 
@@ -886,7 +886,7 @@ claude plugin marketplace update [name] [options]
 
 | Flag | Description |
 | :- | :- |
-| `--json` | Print whether the command succeeded, and its message, as one JSON object on the last line of stdout, in the [JSON result format](#plugin-json-result). Without a name, the command refuses `--json` and exits `1`. Requires Claude Code v2.1.287 or later |
+| `--json` | Print whether the command succeeded, and its message, as one JSON object on the last line of stdout, in the [JSON result format](#json-result-for-marketplace-commands). Without a name, the command refuses `--json` and exits `1`. Requires Claude Code v2.1.287 or later |
 
 Refresh one marketplace:
 
@@ -923,7 +923,7 @@ This table lists the `/plugin` commands for an interactive terminal session. For
 | `/plugin enable <plugin>` | | Opens the plugin on the **Installed** or **Built-in** tab and enables it |
 | `/plugin disable <plugin>` | | Opens the plugin on the **Installed** or **Built-in** tab and disables it |
 | `/plugin uninstall <plugin>` | | Opens the **Installed** tab at the plugin and uninstalls it |
-| `/plugin configure <plugin>` | `config` | Opens the plugin's [`userConfig`](https://code.claude.com/docs/en/plugins/manifest-reference) dialog, or reports that the plugin declares none |
+| `/plugin configure <plugin>` | `config` | Opens the plugin's [`userConfig`](https://code.claude.com/docs/en/plugins/manifest-reference#user-configuration) dialog, or reports that the plugin declares none |
 | `/plugin validate <path>` | | Prints the validation result inline |
 | `/plugin tag [path] [--push] [--dry-run] [--force]` | | Creates the release tag as `claude plugin tag` does. Accepts `--push`, `--dry-run`, and `--force` or `-f`; with any other flag or an extra argument, Claude Code prints usage instead |
 | `/plugin marketplace` | `market` | Does nothing visible. Pass `add`, `list`, `update`, or `remove` |
@@ -983,7 +983,7 @@ Plugin authors use them to test a plugin before publishing. For the load-edit-re
 
 A plugin that either flag loads is a session-only plugin. [`claude plugin list`](#plugin-list) shows it only when the same flag precedes the subcommand, as in `claude --plugin-dir ./my-plugin plugin list`. The plugin appears as `<name>@inline` under a heading that begins `Session-only plugins`, and `--json` reports its `scope` as `session`.
 
-When a session-only plugin shares a name with an installed plugin, Claude Code loads the session-only copy for that session and skips the installed one. The installed copy loads instead if you disabled the session-only copy with `claude plugin disable <name>@inline`, or if managed settings lock that plugin name. For the precedence, see [Plugin loading reference](https://code.claude.com/docs/en/plugins/loading.md).
+When a session-only plugin shares a name with an installed plugin, Claude Code loads the session-only copy for that session and skips the installed one. The installed copy loads instead if you disabled the session-only copy with `claude plugin disable <name>@inline`, or if managed settings lock that plugin name. For the precedence, see [Plugin loading reference](https://code.claude.com/docs/en/plugins/loading.md#name-conflicts).
 
 An administrator can reject both flags, and folders named in the [`CLAUDE_CODE_PLUGIN_DIRS`](https://code.claude.com/docs/en/env-vars#variables) variable, with the managed [`disableSideloadFlags`](https://code.claude.com/docs/en/settings-reference#disablesideloadflags) setting. Claude Code then prints that the flag is disabled by your organization's managed settings and exits `1` without starting.
 

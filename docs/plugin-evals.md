@@ -537,7 +537,7 @@ Some parts of the plugin and suite run only when you pass their flag for that ru
 * A case's [`scaffold_script`](#add-setup-or-history-with-case-yaml) with `--scaffold`
 * [Tools beyond the read-only set](#grant-tools) with `--allow-tools`
 
-A case's `allowed_tools` field and a skill's own `allowed-tools` frontmatter can't widen either one. A [mod](https://code.claude.com/docs/en/plugins/mods/overview.md) in the plugin can still [allow a call that goes beyond a grant](#grant-tools), unless Claude Code's [built-in guard](https://code.claude.com/docs/en/plugins/mods/admin.md#know-what-happens-by-default) blocks it.
+A case's `allowed_tools` field and a skill's own `allowed-tools` frontmatter can't widen either one. A [mod](https://code.claude.com/docs/en/plugins/mods/overview.md) in the plugin can still [allow a call that goes beyond a grant](#plugin-hook-approvals), unless Claude Code's [built-in guard](https://code.claude.com/docs/en/plugins/mods/admin.md#know-what-happens-by-default) blocks it.
 
 ### How runs are isolated
 

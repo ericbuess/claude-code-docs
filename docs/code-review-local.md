@@ -189,7 +189,7 @@ To find out which of your repository's past bugs `/code-review` catches, or to t
 
 * **Replace the command**: write a project or personal skill named `code-review` to replace `/code-review`. See [Resolve skills that share a name](https://code.claude.com/docs/en/skills.md#resolve-skills-that-share-a-name).
 * **Build your own reviewer**: write a reviewer [subagent](https://code.claude.com/docs/en/sub-agents.md) or a review [skill](https://code.claude.com/docs/en/skills.md)
-* **Use a neighboring command**: [`/simplify`](https://code.claude.com/docs/en/commands) reviews for cleanup only and applies its fixes, and [`/verify`](https://code.claude.com/docs/en/commands) runs your app to confirm a change works
+* **Use a neighboring command**: [`/simplify`](https://code.claude.com/docs/en/commands#all-commands) reviews for cleanup only and applies its fixes, and [`/verify`](https://code.claude.com/docs/en/skills#run-and-verify-your-app) runs your app to confirm a change works
 
 ## Related resources
 

@@ -201,7 +201,7 @@ Claude Code accepts a directory that contains `.claude-plugin/marketplace.json`,
 
 Claude Code cloned or downloaded the marketplace but found no `marketplace.json` at the expected path inside it. The add command reports it as `Failed to add marketplace: Marketplace file not found at ...`.
 
-The default location is `.claude-plugin/marketplace.json` at the repository root, and the [marketplace reference](https://code.claude.com/docs/en/plugins/marketplace-reference.md) lists the accepted locations.
+The default location is `.claude-plugin/marketplace.json` at the repository root, and the [marketplace reference](https://code.claude.com/docs/en/plugins/marketplace-reference.md#fields-by-type) lists the accepted locations.
 
 The fix differs for the owner and for everyone else:
 
@@ -415,7 +415,7 @@ The message names the way out:
 
 You installed a plugin whose marketplace entry uses a source type this version of Claude Code can't fetch, and Claude Code stopped with this message and `Update Claude Code and try again.`
 
-Update Claude Code, then retry the install. Source types are on the [marketplace reference](https://code.claude.com/docs/en/plugins/marketplace-reference.md).
+Update Claude Code, then retry the install. Source types are on the [marketplace reference](https://code.claude.com/docs/en/plugins/marketplace-reference.md#plugin-sources).
 
 ### `Plugin archive integrity check failed`
 
@@ -687,7 +687,7 @@ If a plugin you installed from a marketplace stays at an old version in the desk
 3. In each terminal whose list shows the plugin, update it once for each scope, as in `claude plugin update formatter@my-marketplace --scope project`
 4. Start a new session in the desktop app to load the new version
 
-For automatic updates in [local sessions](https://code.claude.com/docs/en/desktop.md#environment-configuration), check [which marketplaces and plugins auto-update](https://code.claude.com/docs/en/plugins/loading.md#which-marketplaces-and-plugins-auto-update). Settings errors stop auto-update in those sessions, so run [`claude doctor`](https://code.claude.com/docs/en/debug-your-config) in a terminal in the session's folder to find them. After changing auto-update or settings, quit and reopen the desktop app.
+For automatic updates in [local sessions](https://code.claude.com/docs/en/desktop.md#environment-configuration), check [which marketplaces and plugins auto-update](https://code.claude.com/docs/en/plugins/loading.md#which-marketplaces-and-plugins-auto-update). Settings errors stop auto-update in those sessions, so run [`claude doctor`](https://code.claude.com/docs/en/debug-your-config#check-resolved-settings) in a terminal in the session's folder to find them. After changing auto-update or settings, quit and reopen the desktop app.
 
 ### `The packages it lists are not installed` or `were not installed, because ...`
 

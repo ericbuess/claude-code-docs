@@ -2130,7 +2130,7 @@ To restrict the connector's skills and unconfigured tools together, change **Def
 
 [Per-tool controls](#organization-controls-on-connector-tools) don't apply to skills.
 
-On devices you manage, developers can also sign in with a personal plan, an API key, or a long-lived token, where your organization's defaults don't apply. To turn skills off on those devices, set these keys to `true` in a [managed settings file or MDM policy](https://code.claude.com/docs/en/server-managed-settings.md#platform-availability):
+On devices you manage, developers can also sign in with a personal plan, an API key, or a long-lived token, where your organization's defaults don't apply. To turn skills off on those devices, set these keys to `true` in a [managed settings file or MDM policy](https://code.claude.com/docs/en/managed-settings.md#choose-a-delivery-mechanism):
 
 * **`disableDirectMcpSkills`**: turns off skills from servers other than connectors
 * **[`disableClaudeAiConnectors`](#disable-claude-ai-connectors)**: turns off the connectors Claude Code fetches, including their skills and tools

@@ -75,7 +75,7 @@ When you resume a session, interactively or with `claude -p`, the mods already i
 
 A mod Claude writes doesn't load in these cases, and Claude Code doesn't ask to load it:
 
-* **Nobody is there to approve**: the session is in [`dontAsk` mode](https://code.claude.com/docs/en/permission-modes), or it's the `claude -p` run that writes the mod, in a mode that asks first
+* **Nobody is there to approve**: the session is in [`dontAsk` mode](https://code.claude.com/docs/en/permission-modes#allow-only-pre-approved-tools-with-dontask-mode), or it's the `claude -p` run that writes the mod, in a mode that asks first
 * **An interactive session where the workspace isn't trusted**: you haven't accepted the trust prompt for the directory
 * **Mods are disabled**: you started with `--safe-mode` or `--bare`, you set `disableAllHooks`, or your organization's [managed settings block it](https://code.claude.com/docs/en/plugins/mods/admin.md#choose-how-much-to-allow)
 

@@ -36,7 +36,7 @@ The packages you need for Bash sandboxing depend on your operating system.
 
 > [tab] Windows
 >
-> On Windows, run Claude Code in [WSL2](https://code.claude.com/docs/en/setup.md) to use Bash sandboxing, and install what the Linux and WSL2 tab lists.
+> On Windows, run Claude Code in [WSL2](https://code.claude.com/docs/en/setup.md#set-up-on-windows) to use Bash sandboxing, and install what the Linux and WSL2 tab lists.
 
 ## Turn on Bash sandboxing
 

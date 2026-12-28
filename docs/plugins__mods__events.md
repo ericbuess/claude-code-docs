@@ -119,16 +119,19 @@ Handle these events to see or change a tool call, a prompt, a turn, or a setting
 
 A `tool.call` hook sees each tool Claude is about to use, so it can refuse the call, change its arguments, or let it through. `tool.call` fires when Claude Code is about to run a tool, including calls a subagent makes and calls to MCP tools. `e.tool` is the tool's name and the tool's arguments are fields of `e`, such as `e.command` for Bash. When you call `next(e)`, Claude Code runs the permission check and then the tool.
 
-This hook refuses a Bash command that force-pushes, and tells Claude why:
+To block a shell command, list both the Bash tool and the [Monitor tool](https://code.claude.com/docs/en/tools-reference.md#monitor-tool) in your hook's [matcher](#filter-which-events-a-hook-handles), because Claude can run shell commands with either one. If anyone runs your mod on Windows or with the [PowerShell tool](https://code.claude.com/docs/en/tools-reference.md#powershell-tool) turned on, add `'PowerShell'` to the matcher too.
+
+This hook refuses a Bash or Monitor call that runs `git push --force`, but it misses other spellings such as `git push -f`:
 
 ```javascript theme={null}
-// The matcher limits the hook to Bash calls, so e.command is the shell command
-on('tool.call', { tool: 'Bash' }, async ($, e, next) => {
-  if (/git push .*--force/.test(e.command)) {
+// The matcher limits the hook to Bash and Monitor calls
+on('tool.call', { tool: ['Bash', 'Monitor'] }, async ($, e, next) => {
+  // e.command is the shell command. A Monitor call that watches a WebSocket has none, so fall back to ''
+  if (/git push .*--force/.test(e.command ?? '')) {
     // Returning without calling next answers the event, so the command never runs
     return { deny: 'Force pushes are not allowed in this repository. Push to a new branch instead.' }
   }
-  // Every other command goes on to the permission check and then to Bash
+  // Every other call goes on to the permission check and then to the tool
   return next(e)
 })
 ```
@@ -166,15 +169,21 @@ Hooks in [managed settings](https://code.claude.com/docs/en/server-managed-setti
 
 To ask the user a question before a tool runs, call the `$.ui.ask` method in a `tool.call` hook and wait for the answer.
 
-The `RISKY` pattern in this example matches `rm -r`, `rm -rf`, `git reset --hard`, and `git push` with `--force`, and it misses other spellings such as `git push -f`. This module asks before it runs a Bash command that matches the pattern:
+The hook in this example asks the user before Claude runs one of these commands with the [Bash or Monitor tool](#guard-or-change-a-tool-call):
+
+* `rm -r` and `rm -rf`
+* `git reset --hard`
+* `git push` with `--force`
+
+The hook finds these commands with the `RISKY` pattern, which misses other spellings such as `git push -f`:
 
 ```javascript theme={null}
 const RISKY = /\brm\s+-rf?\b|\bgit\s+reset\s+--hard\b|\bgit\s+push\b.*--force/
 
 export function register(on) {
-  on('tool.call', { tool: 'Bash' }, async ($, e, next) => {
+  on('tool.call', { tool: ['Bash', 'Monitor'] }, async ($, e, next) => {
     // Let every other command through without a question
-    if (!RISKY.test(e.command)) return next(e)
+    if (!RISKY.test(e.command ?? '')) return next(e)
     // Start from the safe answer, so a question nobody answers refuses the command
     let answer = 'Refuse'
     try {
@@ -214,13 +223,13 @@ For a fixed command or path, use a [permission rule](https://code.claude.com/doc
 * **Arguments**: `e.input` holds the tool's arguments, such as `command` for Bash
 * **When `tool.check` fires**: after the [`PreToolUse` hooks](https://code.claude.com/docs/en/hooks#pretooluse) run, and before the permission prompt, [auto mode](https://code.claude.com/docs/en/permission-modes.md#eliminate-prompts-with-auto-mode)'s classifier, or a [`PermissionRequest`](https://code.claude.com/docs/en/hooks#permissionrequest) hook
 
-This hook refuses `git push` while the current branch is `main`:
+This hook refuses a [Bash or Monitor](#guard-or-change-a-tool-call) call that runs `git push` while the current branch is `main`:
 
 ```javascript theme={null}
-on('tool.check', { tool: 'Bash' }, async ($, e, next) => {
+on('tool.check', { tool: ['Bash', 'Monitor'] }, async ($, e, next) => {
   // Claude Code's own decision
   const decided = await next(e)
-  if (!e.input.command.includes('git push')) return decided
+  if (!e.input.command?.includes('git push')) return decided
   const branch = await $.process.run(['git', 'branch', '--show-current'])
   if (branch.stdout.trim() !== 'main') return decided
   return { decision: 'deny', reason: 'Push from a branch other than main' }
@@ -477,7 +486,7 @@ To make a hook that blocks calls fail closed, add a `.catch` error handler that 
 
 ```javascript theme={null}
 // on returns a registration, and .catch attaches a handler to that one hook
-on('tool.call', { tool: 'Bash' }, guard).catch(async ($, e, next) => {
+on('tool.call', { tool: ['Bash', 'Monitor'] }, guard).catch(async ($, e, next) => {
   // guard had already called next, so return what came back
   if (next.called) return next(e)
   // next.error.kind says why the handler was asked, such as 'throw' or 'timeout'
@@ -485,7 +494,7 @@ on('tool.call', { tool: 'Bash' }, guard).catch(async ($, e, next) => {
 })
 ```
 
-When `guard` throws or times out on a Bash call, Claude Code calls the handler with the same event:
+When `guard` throws or times out on a [Bash or Monitor](#guard-or-change-a-tool-call) call, Claude Code calls the handler with the same event:
 
 * **`guard` failed before it called `next`**: the command doesn't run, and Claude reads the `deny` text with the kind at the end
 * **`guard` failed after it called `next`**: the handler's `next(e)` resolves to the result that `guard`'s call produced without running the command again, and Claude reads that result

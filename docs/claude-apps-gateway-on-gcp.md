@@ -139,7 +139,7 @@ The Cloud Run or GKE runtime must be on, or routed into, this VPC.
 
 **5. Write gateway.yaml**
 
-The `upstreams` block points at Google Cloud's Agent Platform with `auth: {}`, so the gateway authenticates via Application Default Credentials from the runtime service account. Set the upstream's `region` field to `global`, or to a region that offers each model your developers use. See the [configuration reference](https://code.claude.com/docs/en/claude-apps-gateway-config.md) for field details.
+The `upstreams` block points at Google Cloud's Agent Platform with `auth: {}`, so the gateway authenticates via Application Default Credentials from the runtime service account. Set the upstream's `region` field to `global`, or to a region that offers each model your developers use. See the [configuration reference](https://code.claude.com/docs/en/claude-apps-gateway-config.md#google-cloud-agent-platform) for field details.
 
 Two `listen` fields describe what fronts the gateway:
 
