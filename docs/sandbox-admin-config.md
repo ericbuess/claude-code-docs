@@ -98,7 +98,7 @@ Keep the `allowedDomains` list to the hosts your developers need, because sandbo
 
 ### Keep iOS Simulator tools on in the desktop app
 
-The example policy also turns off Claude's tools for the iOS Simulator pane on Claude Desktop v5.1231.0 or later. If your developers need them, set [`allowMobileSimulatorToolsOutsideSandbox`](https://code.claude.com/docs/en/desktop-ios-simulator#keep-simulator-tools-on-with-a-required-sandbox). Builds and apps that Claude starts with these tools run outside the sandbox.
+The [example policy](#enforce-sandboxing-with-managed-settings) can also turn off Claude's iOS Simulator tools on Claude Desktop v5.1231.0 or later, depending on [where you deploy it](https://code.claude.com/docs/en/desktop-ios-simulator.md#keep-simulator-tools-on-with-a-required-sandbox). If your developers need the tools, set [`allowMobileSimulatorToolsOutsideSandbox`](https://code.claude.com/docs/en/desktop-ios-simulator#keep-simulator-tools-on-with-a-required-sandbox) to `true`. Builds and apps that Claude starts with these tools run outside the sandbox.
 
 ### Send sandboxed traffic through a corporate proxy
 
