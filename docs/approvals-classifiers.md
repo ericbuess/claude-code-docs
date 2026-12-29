@@ -60,7 +60,7 @@ Each key in the example does one job:
 | :- | :- |
 | `version` | The format's version, `1` |
 | `description` | One line that says what the classifier asks |
-| `model` | The Claude model that answers, here the newest Opus model |
+| `model` | The Claude model that answers, here an Opus model |
 | `prompt` | The question. It says what each rating means, and which one to pick when two fit |
 | `outputs` | The answers that the model picks from. This classifier has one output, `risk`, and its `values` run from least to most |
 
@@ -174,7 +174,7 @@ You can write these keys in `def.yml`:
 | [`tools`](#tools) | No | A list |
 | [`budget`](#budget) | No | `{ time, cost }` |
 
-If you name a model family, the classifier uses that family's newest model, so cost and answers can change with no pull request. If you name an exact ID, the classifier stops loading when that model is retired. Your organization's list of allowed models applies to these runs.
+If you name a model family, the classifier's model, cost, and answers can change with no pull request. If you name an exact ID, the classifier stops loading when that model is retired. Your organization's list of allowed models applies to these runs.
 
 ### `outputs`
 

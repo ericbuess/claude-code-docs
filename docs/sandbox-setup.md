@@ -83,7 +83,7 @@ The check mark shows the sandbox mode in use.
 
 Claude Code prints a line such as `✓ Sandbox enabled with regular bash permissions`.
 
-![The /sandbox command in the conversation, followed by the line: Sandbox enabled with regular bash permissions.](https://mintcdn.com/claude-code/sOlfBQ4GetwJV4mg/images/sandbox-enabled-light.png?fit=max\&auto=format\&n=sOlfBQ4GetwJV4mg\&q=85\&s=ca7f8786be04a66946d0bd3b8baf67e1)
+![The /sandbox command in the conversation, followed by the line: Sandbox enabled with regular bash permissions.](https://mintcdn.com/claude-code/DEDiQLmRznKLGtmF/images/sandbox-enabled-light.png?fit=max\&auto=format\&n=DEDiQLmRznKLGtmF\&q=85\&s=ffdd9279ad6513890402006703058c42)
 
 #### If `/sandbox` shows only the Dependencies tab
 
@@ -91,7 +91,7 @@ When a program that the sandbox needs is missing, the `/sandbox` panel shows onl
 
 In this picture from Linux, bubblewrap is missing.
 
-![The Sandbox panel with a single tab, Dependencies. It lists ripgrep as found, bubblewrap as not installed with the hint apt install bubblewrap, and socat and the seccomp filter as installed.](https://mintcdn.com/claude-code/sOlfBQ4GetwJV4mg/images/sandbox-dependencies-tab-light.png?fit=max\&auto=format\&n=sOlfBQ4GetwJV4mg\&q=85\&s=ecbfc9c4dba32df93e5897d88574ee45)
+![The Sandbox panel with a single tab, Dependencies. It lists ripgrep as found, bubblewrap as not installed with the hint apt install bubblewrap, and socat and the seccomp filter as installed.](https://mintcdn.com/claude-code/DEDiQLmRznKLGtmF/images/sandbox-dependencies-tab-light.png?fit=max\&auto=format\&n=DEDiQLmRznKLGtmF\&q=85\&s=a04c35d2f6a949b04e34afd0d32ed42e)
 
 ### Turn on sandboxing across projects
 

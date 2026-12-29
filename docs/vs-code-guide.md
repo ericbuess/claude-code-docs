@@ -20,9 +20,7 @@ Once you [install the VS Code extension](https://code.claude.com/docs/en/vs-code
 
 The VS Code extension adds a chat panel where you talk with Claude, a list of your sessions, and icons that open them.
 
-**Hover over a numbered part to see what it does.**
-
-![VS Code window with seven numbered parts: Activity Bar Claude icon, sessions list, editor Claude icon, chat panel, Session history button, prompt box, and Status Bar entry](https://mintcdn.com/claude-code/ixJJjRL6jU0loJl0/images/vs-code-window-parts.png?fit=max\&auto=format\&n=ixJJjRL6jU0loJl0\&q=85\&s=9beb86c5392ce34b9ecf911a98bbcc81)
+![VS Code window with seven numbered parts: Activity Bar Claude icon, sessions list, editor Claude icon, chat panel, Session history button, prompt box, and Status Bar entry](https://mintcdn.com/claude-code/hNjiHY9k1nEaBylM/images/vs-code-window-parts.png?fit=max\&auto=format\&n=hNjiHY9k1nEaBylM\&q=85\&s=c6a1618d76297e4cd1947d3bef552a21)
 
 The following table describes each numbered part:
 
@@ -52,9 +50,9 @@ The prompt box is where you write to Claude and control the conversation. Find i
 
 This close-up numbers the controls in the prompt box:
 
-![Prompt box with six numbered controls: 1 plus, 2 slash, 3 model name, 4 X beside the selected line count, 5 mode name, and 6 send arrow](https://mintcdn.com/claude-code/ixJJjRL6jU0loJl0/images/vs-code-prompt-box.png?fit=max\&auto=format\&n=ixJJjRL6jU0loJl0\&q=85\&s=5c3a168e3fc650b56d32482304b65a00)
+![Prompt box with six numbered controls: 1 plus, 2 slash, 3 model name, 4 X beside the selected line count, 5 mode name, and 6 send arrow](https://mintcdn.com/claude-code/hNjiHY9k1nEaBylM/images/vs-code-prompt-box.png?fit=max\&auto=format\&n=hNjiHY9k1nEaBylM\&q=85\&s=ab5bc3230ca5f0e0244cc57a9e435ca5)
 
-The following table describes each numbered control:
+This table describes each numbered control:
 
 | Number | Control | Click it to |
 | :- | :- | :- |
@@ -76,18 +74,18 @@ By default, Claude sees which file you have open and the text you select. You ca
 * **Terminal output**: type `@terminal:` and the terminal's title in the prompt box, with underscores in place of spaces
 * **An attachment**: paste an image into the prompt box, or click its **+** button and select **Attach file**
 
-When you select text in the editor, Claude [can see it](#keep-your-selection-and-open-file-out-of-your-messages), and the prompt box shows how many lines you selected.
+This screenshot shows a question about two selected lines in a Python file:
 
-For example, this screenshot shows two lines selected in a Python file:
-
-![VS Code editor with lines 2-3 selected in a Python file, and the chat panel showing a question about those lines with an @-mention reference](https://mintcdn.com/claude-code/ixJJjRL6jU0loJl0/images/vs-code-send-prompt.png?fit=max\&auto=format\&n=ixJJjRL6jU0loJl0\&q=85\&s=e5d82a9dea9aa87eacbad25420356940)
+![VS Code editor with lines 2-3 selected in a Python file, and the chat panel showing a question about those lines with an @-mention reference](https://mintcdn.com/claude-code/hNjiHY9k1nEaBylM/images/vs-code-send-prompt.png?fit=max\&auto=format\&n=hNjiHY9k1nEaBylM\&q=85\&s=307b457c2cd9e1a75826386b37f41070)
 
 #### Keep your selection and open file out of your messages
 
+To drop one selection from your message, click the **X** beside the [selected line count](#use-the-prompt-box) in the prompt box. The count returns when you select different text.
+
 To stop sending your selection or the open file's path automatically, turn off the matching VS Code setting:
 
-* **Selected text**: turn off the [Attach Selection setting](vscode://settings/claudeCode.attachSelection). Requires Claude Code v2.1.300 or later. To drop one selection, click the **X** beside the line count in the prompt box. The count returns when you select different text.
-* **Open file**: turn off the [Attach Open File setting](vscode://settings/claudeCode.attachOpenFile). Requires Claude Code v2.1.271 or later. The file stays out unless your message includes text you selected in it.
+* **Selected text**: turn off the [Attach Selection setting](vscode://settings/claudeCode.attachSelection). Requires Claude Code v2.1.300 or later.
+* **Open file**: turn off the [Attach Open File setting](vscode://settings/claudeCode.attachOpenFile). The file stays out unless your message includes text you selected in it.
 
 Both settings also apply when you run the [Claude Code CLI](https://code.claude.com/docs/en/vs-code-settings.md#run-cli-in-vs-code) in VS Code's integrated terminal. Only the chat panel [withholds text you select in some excluded or ignored files](https://code.claude.com/docs/en/vs-code-settings.md#selected-text-from-excluded-or-ignored-files).
 
@@ -106,7 +104,7 @@ Unless you [add a rule](#control-access-to-your-terminal-and-tabs), your [permis
 
 #### Have Claude ask first, or turn off terminal and tab access
 
-The VS Code extension picks up [permission rules](https://code.claude.com/docs/en/permissions.md#mcp) from the same places as the Claude Code CLI: your user, project, and local [settings files](https://code.claude.com/docs/en/settings.md#settings-files-and-who-they-affect) and your organization's [managed settings](https://code.claude.com/docs/en/managed-settings.md). To have Claude ask before it reads your terminal or lists your tabs, add an `ask` rule for the tool it uses. To turn a tool off, add a `deny` rule.
+To have Claude ask before it reads your terminal or lists your tabs, add an `ask` [permission rule](https://code.claude.com/docs/en/permissions.md#mcp) for the tool it uses. To turn a tool off, add a `deny` rule.
 
 Use these tool names in your rules:
 
@@ -117,7 +115,9 @@ Use these tool names in your rules:
 
 To add a rule, type `/` in the [prompt box](#use-the-prompt-box) and select **Permissions**, or edit `~/.claude/settings.json`.
 
-With the following rules in that file, Claude asks before it reads your terminal and can't list your tabs:
+The VS Code extension picks up rules from the same places as the Claude Code CLI: your user, project, and local [settings files](https://code.claude.com/docs/en/settings.md#settings-files-and-who-they-affect) and your organization's [managed settings](https://code.claude.com/docs/en/managed-settings.md).
+
+With the following rules in `~/.claude/settings.json`, Claude asks before it reads your terminal and can't list your tabs:
 
 ```json theme={null}
 {
@@ -196,11 +196,15 @@ The finished plan opens in the editor as a Markdown document. To give feedback b
 
 ### Review a proposed edit
 
-When Claude asks permission to edit a text file, as it does in [Manual mode](#switch-permission-modes), a diff opens in the editor. Leave the diff open and unsaved until you click **Yes** or **No** in the chat panel. If you save the diff, you can accept the edit by accident. If you close it, you might lose your adjustments or reject the edit.
+When Claude asks permission to edit a text file, as it does in [Manual mode](#switch-permission-modes), a diff opens in the editor.
 
 For example, this screenshot shows a proposed edit to a Python file and the permission prompt:
 
-![VS Code showing a diff of Claude's proposed changes with a permission prompt asking whether to make the edit](https://mintcdn.com/claude-code/ixJJjRL6jU0loJl0/images/vs-code-edits.png?fit=max\&auto=format\&n=ixJJjRL6jU0loJl0\&q=85\&s=62a7d2e74725ba3803b5dcd022d55524)
+![VS Code showing a diff of Claude's proposed changes with a permission prompt asking whether to make the edit](https://mintcdn.com/claude-code/hNjiHY9k1nEaBylM/images/vs-code-edits.png?fit=max\&auto=format\&n=hNjiHY9k1nEaBylM\&q=85\&s=2b8d45dbd3fd991d1528d2823a150b4e)
+
+> [!WARNING]
+>
+> Leave the diff open and unsaved until you click **Yes** or **No** in the chat panel. If you save the diff, you can accept the edit by accident. If you close it, you might lose your adjustments or reject the edit.
 
 You can adjust the edit in these ways:
 
@@ -237,7 +241,7 @@ Click the **Session history** button at the top of the chat panel to access your
 
 For example, this screenshot shows the **Session history** button and four past sessions:
 
-![Chat panel with the Session history button outlined at the top right and the list of past sessions outlined below it](https://mintcdn.com/claude-code/ixJJjRL6jU0loJl0/images/vs-code-session-history.png?fit=max\&auto=format\&n=ixJJjRL6jU0loJl0\&q=85\&s=71d8d63a74656b2cceccfddc03e82e66)
+![Chat panel with the Session history button outlined at the top right and the list of past sessions outlined below it](https://mintcdn.com/claude-code/hNjiHY9k1nEaBylM/images/vs-code-session-history.png?fit=max\&auto=format\&n=hNjiHY9k1nEaBylM\&q=85\&s=81de9422111ca814a50aa14f5c3c1bec)
 
 ### Find a missing session
 
@@ -268,9 +272,7 @@ To know when to go back to a conversation's tab, check the color of the dot on i
 
 ### Check on subagents and background tasks
 
-To see a session's [subagents](https://code.claude.com/docs/en/sub-agents.md) and [background tasks](https://code.claude.com/docs/en/tools-reference.md#background-commands), such as a dev server, type `/tasks` in the prompt box to open the agent map, which lists them. To read a subagent's or task's activity or stop it, click its row to open its card.
-
-With Claude Code v2.1.286 or later, background subagents keep running when you stop Claude's turn.
+To see a session's [subagents](https://code.claude.com/docs/en/sub-agents.md) and [background tasks](https://code.claude.com/docs/en/tools-reference.md#background-commands), such as a dev server, type `/tasks` in the prompt box. The agent map opens and lists them. To read a subagent's or task's activity or stop it, click its row to open its card.
 
 ### Move a running command or subagent to the background
 
@@ -278,11 +280,12 @@ If a command or subagent keeps Claude waiting, click **Run in background** below
 
 ### Rename, archive, or delete a session
 
-You can rename, archive, or delete a session from the [sessions list](#resume-past-conversations):
+You can rename, archive, restore, or delete a session from the [sessions list](#resume-past-conversations):
 
-* **Rename**: hover over the session and click the rename icon.
-* **Archive**: hover over the session and click the archive icon. To restore it, turn off any [filters](#filter-the-sessions-list), expand **Archived sessions**, hover over the session, and click **Unarchive session**.
-* **Delete**: requires the [**New Look** setting](https://code.claude.com/docs/en/vs-code-settings.md#turn-the-new-look-on-or-off) and Claude Code v2.1.339 or later. You can't undo a delete, and files that Claude changed stay as they are. Right-click a session that isn't open in a chat and select **Delete...**.
+* **Rename**: hover over the session and click the rename icon
+* **Archive**: hover over the session and click the archive icon
+* **Restore**: turn off any [filters](#filter-the-sessions-list), expand **Archived sessions**, hover over the session, and click **Unarchive session**
+* **Delete**: right-click a session that isn't open in a chat and select **Delete...**. You can't undo a delete. Requires the [**New Look** setting](https://code.claude.com/docs/en/vs-code-settings.md#turn-the-new-look-on-or-off) and Claude Code v2.1.339 or later.
 
 Sessions are archived automatically after 14 days without activity unless they're open, unread, or in a [group](#organize-sessions-into-groups). To change the number of days or turn off automatic archiving, use the [`archiveInactiveSessions` setting](https://code.claude.com/docs/en/vs-code-settings#extension-settings). [Automatic cleanup](https://code.claude.com/docs/en/claude-directory.md#cleaned-up-automatically) still deletes archived sessions.
 
@@ -303,14 +306,12 @@ When the **Active** filter is on and you check other entries in the **Filter by 
 
 ### Continue conversations after a reload
 
-After you reload the window or restart VS Code, whether a conversation reopens depends on where you had it:
+After you reload the window or restart VS Code, your conversation can come back where you had it:
 
 * **In an editor tab**: the conversation comes back with its tab
 * **In the sidebar**: the conversation comes back if you sent a message or Claude finished responding within the last 10 minutes. To reopen it yourself, [resume it](#resume-past-conversations)
 
 If the reload interrupted Claude within the last hour, Claude continues the interrupted step by default. Claude waits for you in some cases, such as when another Claude Code process has the session open. To have Claude wait for you after a reload, uncheck the [`continueAfterReload` setting](https://code.claude.com/docs/en/vs-code-settings#extension-settings).
-
-If you see a notice that [plan mode](#review-a-plan) is now off, Claude didn't continue. To keep planning, [switch the permission mode](#switch-permission-modes) to **Plan** before you send your next message.
 
 > [!NOTE]
 >
@@ -324,17 +325,11 @@ You can connect Claude to other services with [Model Context Protocol (MCP)](htt
 
 To give Claude access to external tools, databases, and APIs, add an [MCP server](https://code.claude.com/docs/en/mcp.md) with these steps:
 
-**1. Open the MCP dialog**
-
-Type `/mcp` in the [prompt box](#use-the-prompt-box).
-
-**2. Add the server**
-
-In the dialog, click **Add server**, enter a name, and select the transport: stdio for a local command, or HTTP for a URL. Enter the command or URL, select a [scope](https://code.claude.com/docs/en/mcp.md#mcp-installation-scopes), and click **Add server** at the bottom of the form.
-
-**3. Check the connection**
-
-Start a new conversation, type `/mcp` again, and check that the server shows **Connected**. A server that can't connect shows **Failed**.
+1. Type `/mcp` in the [prompt box](#use-the-prompt-box).
+2. In the dialog, click **Add server** and enter a name.
+3. For a local command, select the stdio transport and enter the command. For a URL, select the HTTP transport and enter the URL.
+4. Select a [scope](https://code.claude.com/docs/en/mcp.md#mcp-installation-scopes), then click **Add server** at the bottom of the form.
+5. Start a new conversation, type `/mcp` again, and check that the server shows **Connected**.
 
 From the `/mcp` dialog, you can sign in to a server, reconnect it, or turn it off. You can also remove a server saved at local, user, or project scope.
 

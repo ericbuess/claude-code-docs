@@ -536,6 +536,15 @@ While the [**Allow self-hosted environments** setting](https://code.claude.com/d
 * Confirm you are signed in to the same account that owns the session
 * If you see `Remote Control may not be available for this organization`, an Owner has not enabled cloud sessions for your organization
 
+### `Sign in again to load this session` in a cloud session
+
+A cloud session can ask you to sign in again after you [connect your computer](#connect-a-session-to-your-computer) to it, even if the **Require trusted devices** setting is off.
+
+To stop the sign-in prompts, move your work to a new cloud session:
+
+1. If the session [can push to a repository](#limitations), sign in and ask Claude to commit and push your work.
+2. Start a new cloud session [from the pushed branch](https://code.claude.com/docs/en/web-quickstart.md#start-a-task) without connecting your computer.
+
 ### Errors when sending to a cloud session
 
 These errors come from running `claude` with [`--cloud <session-id>`](#send-follow-ups-from-the-cli), with or without `-p`. The CLI prefixes errors with `Error: `. A failed delivery is wrapped as `failed to send message to cloud session <id>: <reason>`.

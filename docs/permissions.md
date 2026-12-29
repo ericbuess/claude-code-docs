@@ -30,7 +30,7 @@ Claude Code uses a tiered permission system to balance power and safety. The tab
 
 A permission prompt shows what Claude is about to do, followed by your options. This example is the prompt for a Bash command, from a session in Manual mode:
 
-![A Claude Code permission prompt titled Bash command. It shows the description 'Run the test suite' and the command npm test, then asks 'Do you want to proceed?' with four options: Yes; Yes, and don't ask again for: npm test \*; Yes, and switch to auto mode; and No. The footer shows the keys to amend and cancel.](https://mintcdn.com/claude-code/h0dn5eMdlA7RD-he/images/permission-prompt-bash-light.png?fit=max\&auto=format\&n=h0dn5eMdlA7RD-he\&q=85\&s=46e1c20ab454411e4e0577bf3102fa90)
+![A Claude Code permission prompt titled Bash command. It shows the description 'Run the test suite' and the command npm test, then asks 'Do you want to proceed?' with four options: Yes; Yes, and don't ask again for: npm test \*; Yes, and switch to auto mode; and No. The footer shows the keys to amend and cancel.](https://mintcdn.com/claude-code/DEDiQLmRznKLGtmF/images/permission-prompt-bash-light.png?fit=max\&auto=format\&n=DEDiQLmRznKLGtmF\&q=85\&s=794c20c00a532a1b95e9d82cf066cf12)
 
 The third option, **Yes, and switch to auto mode**, [doesn't appear on every prompt](https://code.claude.com/docs/en/permission-modes.md#switch-permission-modes).
 

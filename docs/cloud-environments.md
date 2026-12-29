@@ -89,7 +89,7 @@ For example, this prompt asks for access to a package registry:
 The build can't reach our package registry. Update this environment so it can.
 ```
 
-Claude shows its proposal on a card. When you accept the card, you save its settings to the environment, so check them first. [Setup scripts](#setup-scripts) run as root. Decline the card if it contains a key, token, or password you don't want [Claude's commands to read](#set-environment-variables).
+Claude shows its proposal on a card. When you accept the card, you save its settings to the environment. Check them first, including any [setup script](#setup-scripts), which runs as root. Decline the card if it contains a key, token, or password you don't want [Claude's commands to read](#set-environment-variables).
 
 If Claude asks for a key, enter it at claude.ai/code in the form Claude shows, which saves it as a [network secret](#add-network-secrets). Don't paste it into a message.
 
@@ -110,12 +110,12 @@ A session reads the environment's values into ordinary environment variables tha
 * **`OTEL_*` variables**: Claude Code keeps these for its own [telemetry export](https://code.claude.com/docs/en/monitoring-usage.md#telemetry-from-cloud-sessions-and-claude-tag)
 * **Model provider credentials**: an Anthropic-hosted environment keeps variables such as `ANTHROPIC_API_KEY` from commands
 
-In an Anthropic-hosted environment, a session reads the environment's values when you create it and again each time Claude Code starts in the session's VM afterward, which happens in two cases:
+After you edit, add, or remove a variable, an existing session in an Anthropic-hosted environment keeps the values it last read until its VM is restored or rebuilt:
 
-* **The VM is restored after being idle**: after a few minutes without activity, a session's VM pauses with its files saved. Your next message restores the same VM and starts Claude Code again.
-* **The VM was reclaimed and is rebuilt**: if the paused VM has since been [reclaimed](https://code.claude.com/docs/en/claude-code-on-the-web.md#environment-expired), reopening the session provisions a fresh VM.
+* **Restored**: you send a message after the VM [paused while idle](#time-limits)
+* **Rebuilt**: you reopen the session after the paused VM was [reclaimed](https://code.claude.com/docs/en/claude-code-on-the-web.md#environment-expired)
 
-After you edit, add, or remove a variable, an existing session in an Anthropic-hosted environment keeps the values it last read until its VM is next restored or rebuilt, and uses your change from then on. Its VM pauses on its own once the session is idle, and you can't pause it yourself. To use a new value right away, ask Claude to set it on the command it runs, for example `LOG_LEVEL=trace npm test`, or start a new session.
+To use a new value right away, start a new session or ask Claude to set it on the command it runs, such as `LOG_LEVEL=trace npm test`.
 
 A cloud session also sets some variables itself when it starts. For [`CLAUDE_AUTOCOMPACT_PCT_OVERRIDE`](https://code.claude.com/docs/en/env-vars), the value the session sets overrides one you add here, so adding that key here has no effect.
 
@@ -125,7 +125,7 @@ Anyone who uses the environment can read the values. In an Anthropic-hosted envi
 
 A network secret is an API key or token you store on a cloud environment so Claude can call that API. The key is stored outside the session's VM, and Anthropic's agent proxy adds it to requests for the hosts you list, after each request leaves the VM. Sessions can use the key, and read it if the API repeats it in a response, so save a narrowly scoped key.
 
-Network secrets are available on Pro, Max, Ultra, Team, and Enterprise plans. To check whether you can add one yourself, see [Requirements](#requirements).
+Network secrets are available on Pro, Max, Ultra, Team, and Enterprise plans.
 
 #### Requirements
 
@@ -167,10 +167,16 @@ If the secrets list marks a secret **Not sent**, the note under it says why and 
 
 #### Add a secret with the Admin or User role
 
-If you have the [Admin or User role](#requirements) on a Team or Enterprise plan, the **Add secret** form takes one secret for one host. Select your environment's [**Network secrets** row](#add-a-credential) and then **Add secret**. Fill in these fields and select the form's **Add secret** button:
+If you have the [Admin or User role](#requirements) on a Team or Enterprise plan, the **Add secret** form takes one secret for one host.
 
-* **Host**: the one host that gets the secret, such as `api.example.com`. The form doesn't accept a `*.` wildcard
-* **Secret type**: **Token** for a key that travels in a request header, or **Username and password**. For a token, paste the key in the **Token** field. For a header other than `Authorization`, such as `X-Api-Key`, change **Header** to its name
+To add a secret, follow these steps:
+
+1. Select your environment's [**Network secrets** row](#add-a-credential)
+2. Select the **Add secret** button
+3. Fill in these fields:
+   * **Host**: the one host that gets the secret, such as `api.example.com`. The form doesn't accept a `*.` wildcard
+   * **Secret type**: **Token** for a key that travels in a request header, or **Username and password**. For a token, paste the key in the **Token** field. For a header other than `Authorization`, such as `X-Api-Key`, change **Header** to its name
+4. Select the form's **Add secret** button to save
 
 #### Which requests get the secret
 
@@ -188,7 +194,7 @@ The agent proxy never attaches a secret you add to these requests:
 
 * **GitHub**: the [GitHub proxy](#github-proxy) authenticates requests to GitHub instead, so you don't need a network secret for it
 * **The Anthropic API and public package registries**: `api.anthropic.com`, `registry.npmjs.org`, `jsr.io`, `npm.jsr.io`, `pypi.org`, `files.pythonhosted.org`, `index.crates.io`, and `proxy.golang.org`. If your program calls the Claude API with a Console API key, see [Fix blocked Claude API calls](#call-the-claude-api)
-* **Claude Code's telemetry export**: Claude Code sends its [telemetry export](https://code.claude.com/docs/en/monitoring-usage.md#telemetry-from-cloud-sessions-and-claude-tag) itself rather than through a command it runs, and that request doesn't go through the agent proxy
+* **Claude Code's telemetry export**: if your OpenTelemetry collector requires a credential, see [Telemetry from cloud sessions and Claude Tag](https://code.claude.com/docs/en/monitoring-usage.md#telemetry-from-cloud-sessions-and-claude-tag)
 
 ### Select an environment from the CLI
 
@@ -374,7 +380,9 @@ After the Owner saves, the developer starts a new session in the shared environm
 
 ### Fix blocked Claude API calls
 
-Starting the week of December 14, 2026, some Claude API calls your code makes with another organization's credential fail in Anthropic-hosted sessions with **None** or **Limited** [network access](#access-levels). Your Claude Console API keys count as another organization's, because sessions run in your claude.ai organization. Blocked calls include Messages, Files, and [Managed Agents](https://platform.claude.com/docs/en/managed-agents/overview) requests, and [scheduled task triggers](https://code.claude.com/docs/en/routines.md#trigger-a-scheduled-task).
+Starting the week of December 14, 2026, some Claude API calls your code makes with another organization's credential fail in Anthropic-hosted sessions with **None** or **Limited** [network access](#access-levels). Your Claude Console API keys count as another organization's, because sessions run in your claude.ai organization.
+
+Blocked calls include Messages, Files, and [Managed Agents](https://platform.claude.com/docs/en/managed-agents/overview) requests, and [scheduled task triggers](https://code.claude.com/docs/en/routines.md#trigger-a-scheduled-task).
 
 With an API key, most blocked calls return HTTP 403 with this message:
 
@@ -384,7 +392,9 @@ Access restricted by network policy. Contact IT Administrator.
 
 File uploads and downloads return HTTP 404. Some Managed Agents errors start with `Requests sent from a sandbox with restricted network access` or `The organization that sent this request is not allowed from this sandbox`.
 
-If your program has to run in the session, see [Allow API keys from other organizations](#allow-keys-from-other-organizations). Otherwise, to keep using a Console API key, run your program on your machine, in CI, or on your servers. Then remove the key from these places so sessions stop using it:
+To keep using a Console API key, run your program on your machine, in CI, or on your servers. If it has to run in the session, see [Allow API keys from other organizations](#allow-keys-from-other-organizations) instead.
+
+After you move the program, remove the key from these places so sessions stop using it:
 
 * The environment's [variables](#set-environment-variables) and [setup script](#setup-scripts). For a [shared environment](#organization-shared-environments), ask an Owner.
 * The prompts of your [cloud scheduled tasks](https://code.claude.com/docs/en/routines.md)
@@ -410,9 +420,28 @@ Turn on the setting from your plan's **Capabilities** page:
 * **Free, Pro, Max, and Ultra**: go to [**Settings > Capabilities**](https://claude.ai/settings/capabilities)
 * **Team and Enterprise**: ask an Owner to turn it on at [**Organization settings > Capabilities**](https://claude.ai/admin-settings/capabilities)
 
-Wait about 15 minutes for the setting to take effect, then start a new session. Turning the setting off takes about as long, and sessions that start or resume before then can keep using other organizations' keys until they [stop](https://code.claude.com/docs/en/claude-code-on-the-web.md#environment-expired).
+Wait about 15 minutes for the setting to take effect, then start a new session. If you can't turn on the setting, or the calls still fail, run the program outside the session.
 
-If you can't turn on the setting, or the calls still fail, run the program outside the session.
+Turning the setting off also takes about 15 minutes. Sessions that start or resume before then can keep using other organizations' keys until they [stop](https://code.claude.com/docs/en/claude-code-on-the-web.md#environment-expired).
+
+### Fix a Go module that fails to download
+
+If your Anthropic-hosted environment has **Limited** network access, `go get` can fail for a module on a less common host, such as `go.example.com/mylib`. You might see errors such as:
+
+* `unrecognized import path`
+* `The egress proxy does not look this Go module up`
+
+To fix these errors, add the module's host to the [**Allowed domains** field](#allow-specific-domains) and to Go's `GOPRIVATE` variable. Go skips `sum.golang.org` verification for hosts in `GOPRIVATE`, so add only hosts you trust.
+
+To set `GOPRIVATE`, add this line with the module's host to the [setup script](#setup-scripts), above any line that downloads modules:
+
+```bash theme={null}
+go env -w GOPRIVATE=go.example.com
+```
+
+Separate multiple hosts with commas. If you set `GOPRIVATE` in your [environment variables](#set-environment-variables), add the hosts there too.
+
+Start a new session to run the updated script, then retry the download.
 
 ### GitHub proxy
 
@@ -547,11 +576,11 @@ echo "https://claude.ai/code/${CLAUDE_CODE_REMOTE_SESSION_ID/#cse_/session_}"
 
 ### Run tests, start services, and add packages
 
-You don't get a shell into the session VM. Claude runs every command for you, so phrase the tasks in this section as requests in your prompt.
+Ask Claude to run tests or start services in the session's VM.
 
 #### Run tests
 
-Claude runs tests as part of working on a task. Ask for it in your prompt, like "fix the failing tests in `tests/`" or "run pytest after each change." Test runners that come with the [pre-installed toolchains](#installed-tools), like pytest and cargo test, work without additional setup. A runner your project declares as a dependency, like jest, installs with your dependencies.
+To run tests, ask Claude in your prompt, like "fix the failing tests in `tests/`" or "run pytest after each change." Test runners that come with the [pre-installed toolchains](#installed-tools), like pytest and cargo test, work without additional setup.
 
 #### Start services
 
@@ -571,7 +600,7 @@ If your images are large or slow to pull, add `docker compose pull` or `docker c
 
 #### Add packages
 
-To add packages that aren't pre-installed, use a [setup script](#setup-scripts). The [environment cache](#environment-caching) keeps what the script installs. You can also ask Claude to install packages mid-session, but those installs don't carry over to other sessions.
+To add packages that aren't pre-installed, use a [setup script](#setup-scripts). You can also ask Claude to install packages mid-session, but those installs don't carry over to other sessions.
 
 ### Resource limits
 
@@ -755,7 +784,7 @@ To customize the base image, use a setup script to install what you need on top 
 
 If your organization has the unified HIPAA configuration applied, see [Network access with the unified HIPAA configuration](#network-access-with-the-unified-hipaa-configuration) for the domains that sessions can reach.
 
-When **Allow package managers** is checked under **Limited** network access, as it is in a new environment, sessions can reach the following domains. Domains marked with `*` indicate wildcard subdomain matching, so `*.gcr.io` allows any subdomain of `gcr.io`.
+When the **Allow package managers** checkbox is checked under **Limited** network access, as it is in a new environment, sessions can reach the following domains.
 
 > [accordion] Anthropic services
 >
@@ -895,6 +924,8 @@ When **Allow package managers** is checked under **Limited** network access, as 
 > * [www.golang.org](http://www.golang.org)
 > * goproxy.io
 > * pkg.go.dev
+>
+> If `go get` fails for a module even though these hosts are allowed, see [Fix a Go module that fails to download](#fix-a-go-module-that-fails-to-download).
 
 > [accordion] JVM package managers
 >
