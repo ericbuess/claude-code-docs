@@ -288,7 +288,7 @@ Every span carries the [standard attributes](#standard-attributes) plus a `span.
 | `user_prompt` | Prompt text. Value is `<REDACTED>` unless the gate is set | `OTEL_LOG_USER_PROMPTS` |
 | `user_prompt_length` | Prompt length in characters | |
 | `interaction.sequence` | 1-based counter of interactions, counted per Claude Code process rather than per session, as described for [`event.sequence`](#event-correlation-attributes) | |
-| `parent.source` | How the span got its trace parent: `env` when it parented under an inbound `TRACEPARENT`, `none` when it started its own trace. Requires Claude Code v2.1.268 or later | |
+| `parent.source` | How the span got its trace parent: `env` when it parented under an inbound `TRACEPARENT`, `none` when it started its own trace | |
 | `interaction.duration_ms` | Wall-clock duration of the turn | |
 
 **`claude_code.llm_request`**
@@ -299,7 +299,7 @@ Every span carries the [standard attributes](#standard-attributes) plus a `span.
 | `gen_ai.system` | Always `anthropic`. OpenTelemetry GenAI semantic convention | |
 | `gen_ai.request.model` | Same value as `model`. OpenTelemetry GenAI semantic convention | |
 | `query_source` | Subsystem that issued the request, such as `repl_main_thread` or a subagent name | `ENABLE_BETA_TRACING_DETAILED` |
-| `query_source_safe` | Bounded form of `query_source`, emitted whether or not detailed beta tracing is active, with values such as `repl_main_thread` or `agent.builtin.general-purpose`. `:` becomes `.` and user-named agents appear as `agent.custom`. Requires Claude Code v2.1.268 or later | |
+| `query_source_safe` | Bounded form of `query_source`, emitted whether or not detailed beta tracing is active, with values such as `repl_main_thread` or `agent.builtin.general-purpose`. `:` becomes `.` and user-named agents appear as `agent.custom` | |
 | `agent_id` | Identifier of the subagent or teammate that issued the request. Absent on the main session | |
 | `parent_agent_id` | Identifier of the agent that spawned this one. Absent for the main session and for agents spawned directly from it | |
 | `workflow.run_id` | Run identifier of the [Workflow](https://code.claude.com/docs/en/workflows.md) tool run that spawned this agent, prefixed `wf_`. Absent for agents not spawned by a workflow | |
@@ -779,7 +779,7 @@ Incremented when creating git commits via Claude Code.
 
 Incremented after API requests. If you use credentials such as an API key, [cloud account](https://code.claude.com/docs/en/third-party-integrations.md), or Enterprise `/login` sign-in, the counter includes [Claude Code's own auto mode classifier requests](https://code.claude.com/docs/en/auto-mode-classifier-billing.md#find-classifier-requests-in-your-usage-data) on v2.1.326 and later. In that case, your totals can step up after you upgrade.
 
-The `agent.name`, `skill.name`, `plugin.name`, `mcp_server.name`, and `mcp_tool.name` attributes can replace a name with a `"custom"` or `"third-party"` placeholder. If you set `OTEL_LOG_TOOL_DETAILS=1`, they carry the real names instead. Before v2.1.273, the cost and token counters and the `api_request`, `api_error`, and `api_refusal` events carried the redacted values even with `OTEL_LOG_TOOL_DETAILS=1` set.
+The `agent.name`, `skill.name`, `plugin.name`, `mcp_server.name`, and `mcp_tool.name` attributes can replace a name with a `"custom"` or `"third-party"` placeholder. If you set `OTEL_LOG_TOOL_DETAILS=1`, they carry the real names instead.
 
 **Attributes**:
 

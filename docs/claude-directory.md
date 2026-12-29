@@ -349,12 +349,7 @@ Session files in `sessions/`, auto memory, and Claude Desktop and Cowork transcr
   Claude Code can't tell from these files whether a session on another machine or in another container is running. If you share `~/.claude` between several machines or containers, a running session can be missing from [`claude agents --json`](https://code.claude.com/docs/en/agent-view#list-sessions-as-json).
 * **`seed-admin/`**: scratch git directories Claude Code makes while packaging your repository for an [ultrareview](https://code.claude.com/docs/en/ultrareview.md) or a [cloud session upload](https://code.claude.com/docs/en/claude-code-on-the-web.md#send-local-repositories-without-github). When an upload ends, or in a later session if it was interrupted, Claude Code removes that upload's directory and leaves `seed-admin/` in place.
 * **Auto memory**: the sweep doesn't delete the memory files in a project's [auto memory](https://code.claude.com/docs/en/memory.md#auto-memory) directory, `projects/<project>/memory/`. Claude Code removes that directory only if it has been empty for the whole retention period. Before v2.1.228, the sweep treated folders inside the memory directory as session data and could delete old files beneath it.
-* **Claude Desktop and Cowork transcripts**: Claude Code keeps the transcript of a session you started or most recently continued in Claude Desktop or Cowork at any age. To give these transcripts an age limit, set [`desktopSessionCleanupPeriodDays`](https://code.claude.com/docs/en/settings-reference#desktopsessioncleanupperioddays). Requires Claude Code v2.1.248 or later; earlier versions delete them after `cleanupPeriodDays`.
-
-  Claude Code deletes these transcripts after `cleanupPeriodDays` instead in cases such as these:
-
-  * [Managed settings](https://code.claude.com/docs/en/managed-settings.md) set `cleanupPeriodDays`
-  * The [HIPAA configuration applies to your sessions](https://code.claude.com/docs/en/hipaa-setup.md#check-how-developers-sign-in-and-connect)
+* **Claude Desktop and Cowork transcripts**: see [Code tab transcript retention](#code-tab-transcript-retention) and [Cowork transcript retention](#cowork-transcript-retention).
 
 Claude Code skips the age-based sweep in these cases:
 
@@ -364,6 +359,19 @@ Claude Code skips the age-based sweep in these cases:
 When [managed settings](https://code.claude.com/docs/en/managed-settings.md) provide `cleanupPeriodDays`, Claude Code runs the sweep at the managed value even when a lower-priority settings file has errors.
 
 To check that the machines in your organization run the sweep with the retention period you set, see [Check the retention sweep](https://code.claude.com/docs/en/monitoring-usage.md#check-the-retention-sweep).
+
+#### Code tab transcript retention
+
+By default, Claude Code keeps transcripts of sessions you started or last continued in Claude Desktop's [Code tab](https://code.claude.com/docs/en/desktop.md) at any age. To set a limit, see the [`desktopSessionCleanupPeriodDays`](https://code.claude.com/docs/en/settings-reference#desktopsessioncleanupperioddays) setting and its version requirement.
+
+Claude Code ignores any limit and deletes these transcripts after `cleanupPeriodDays` when your organization's configuration requires it, for example:
+
+* `cleanupPeriodDays` from [managed settings](https://code.claude.com/docs/en/managed-settings.md#where-each-mechanism-stores-the-policy) is in effect
+* The [HIPAA configuration applies to your sessions](https://code.claude.com/docs/en/hipaa-setup.md#check-how-developers-sign-in-and-connect)
+
+#### Cowork transcript retention
+
+Claude Code doesn't delete the transcripts of a closed local Cowork session, however old they are. Claude Desktop can delete them, for example under the [HIPAA configuration](https://claude.com/docs/cowork/hipaa-setup#when-claude-desktop-deletes-cowork-tasks). While a session is open, Claude Code can delete transcripts that the session no longer uses, such as when `cleanupPeriodDays` from [managed settings](https://code.claude.com/docs/en/managed-settings.md#where-and-when-a-policy-applies) is in effect in the session.
 
 ### Session scratchpad directory
 
@@ -411,7 +419,7 @@ Depending on which features you use, `~/.claude/` also holds files that the tabl
 Transcripts and history are not encrypted at rest. OS file permissions are the only protection. If a tool reads a `.env` file or a command prints a credential, that value is written to `projects/<project>/<session>.jsonl`. You can reduce exposure in the following ways:
 
 * Lower `cleanupPeriodDays` to shorten how long Claude Code keeps transcripts
-* Set [`desktopSessionCleanupPeriodDays`](https://code.claude.com/docs/en/settings-reference#desktopsessioncleanupperioddays) to give Claude Desktop and Cowork transcripts an age limit too
+* To give transcripts from Claude Desktop's Code tab an age limit too, see the [`desktopSessionCleanupPeriodDays`](https://code.claude.com/docs/en/settings-reference#desktopsessioncleanupperioddays) setting and its version requirement
 * Skip writing transcripts with one of these options. With any of them, some session files are still saved to disk, such as [debug logs](#cleaned-up-automatically) while debug logging is on.
   * **Interactive, `-p`, or Agent SDK session**: set the [`CLAUDE_CODE_SKIP_PROMPT_HISTORY`](https://code.claude.com/docs/en/env-vars) environment variable, which also skips prompt history
   * **`-p` session**: pass the `--no-session-persistence` flag

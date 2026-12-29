@@ -29,27 +29,20 @@ On first run the plugin creates a virtual environment under `~/.claude/security/
 
 ## Install the plugin
 
-In a terminal Claude Code session, install from the [official Anthropic marketplace](https://code.claude.com/docs/en/plugins/anthropic-marketplaces.md):
+To install the plugin from the [official Anthropic marketplace](https://code.claude.com/docs/en/plugins/anthropic-marketplaces.md), run `claude` in your terminal, then paste this command at the Claude Code prompt:
 
 ```text theme={null}
 /plugin install security-guidance@claude-plugins-official
 ```
 
-`/plugin` opens an interactive panel in the terminal CLI. Outside the terminal, install another way:
+In the panel that opens, select **Install for you (user scope)** so the plugin loads in every new local session you start on this machine. The install is done when you see `Plugin is now active.` To fix an install error, search for its message in [Troubleshoot plugins](https://code.claude.com/docs/en/plugins/troubleshooting.md).
+
+Installing works differently in the desktop app, the VS Code extension, and cloud sessions:
 
 * **Claude desktop app, local session**: use the **Desktop app** tab under [Install a plugin](https://code.claude.com/docs/en/plugins/install.md#install-a-plugin)
 * **Claude desktop app, SSH session**: [install the plugin on the remote machine](https://code.claude.com/docs/en/desktop-ssh-troubleshooting.md#install-a-plugin-on-the-remote-machine), where the [prerequisites](#prerequisites) apply. A copy on your computer isn't always enough: the plugin's reviews are hooks, and Desktop [doesn't always send a plugin's hooks](https://code.claude.com/docs/en/desktop-ssh-troubleshooting.md#plugin-hooks-that-dont-run-in-an-ssh-session) to the remote machine. After the install, start a new session. To check that the plugin's reviews run there, see [Troubleshooting](#troubleshooting): the log that it names is on the remote machine.
 * **VS Code extension**: install from the [**Manage plugins** dialog](https://code.claude.com/docs/en/vs-code-guide.md#manage-plugins)
 * **Cloud sessions**: a cloud session doesn't load plugins from your user settings, as [What carries over from your setup](https://code.claude.com/docs/en/cloud-environments.md#what-carries-over-from-your-setup) explains. For plugins your organization distributes through managed settings, see [Manage plugins for your organization](https://code.claude.com/docs/en/plugins/org.md)
-
-If you're asked for a [scope](https://code.claude.com/docs/en/plugins/install.md#choose-an-install-scope), choose user scope so the plugin loads in every new local session you start on this machine.
-
-If the install fails, match the message Claude Code reports:
-
-* `Marketplace "claude-plugins-official" not found`: add the marketplace with `/plugin marketplace add anthropics/claude-plugins-official`, then retry the install.
-* `Plugin "<name>" not found in marketplace "claude-plugins-official"`: your local copy of the marketplace catalog may be out of date. Refresh it with `/plugin marketplace update claude-plugins-official`, then retry the install. If the retry prints the same message, see [Plugin not found in marketplace](https://code.claude.com/docs/en/plugins/troubleshooting.md#plugin-not-found-in-marketplace).
-
-Check the install summary. If it reports `Run /reload-plugins to apply.`, see [Apply plugin changes without restarting](https://code.claude.com/docs/en/plugins/cli-reference.md#reload-plugins) to activate the plugin in your current session.
 
 ### Enable for your team in local sessions
 

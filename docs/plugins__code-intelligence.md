@@ -58,13 +58,17 @@ After you install the binary, confirm it's on the `PATH` of the shell you start 
 
 **2. Install the plugin**
 
-In the VS Code extension or the desktop app, follow [Install a plugin](https://code.claude.com/docs/en/plugins/install.md#install-a-plugin) instead of this step. In a terminal, start Claude Code by running `claude`, then enter this at its prompt, replacing `typescript-lsp` with the plugin the step 1 table lists for your language:
+To install the plugin in VS Code or the desktop app, follow [Install a plugin](https://code.claude.com/docs/en/plugins/install.md#install-a-plugin).
+
+In a terminal, run `claude`. Paste this command at its prompt and replace `typescript-lsp` with your language's plugin:
 
 ```
 /plugin install typescript-lsp@claude-plugins-official
 ```
 
-If the install fails with `Marketplace "claude-plugins-official" not found`, see the [troubleshooting entry for that error](https://code.claude.com/docs/en/plugins/troubleshooting.md#marketplace-claude-plugins-official-not-found). To control where the plugin is installed, or to run the install from your shell instead of inside Claude Code, see [Install plugins](https://code.claude.com/docs/en/plugins/install.md).
+In the panel that opens, select **Install for you (user scope)**. The install is done when you see `Plugin is now active.`
+
+To fix an install error, search for its message in [Troubleshoot plugins](https://code.claude.com/docs/en/plugins/troubleshooting.md).
 
 **3. Confirm the server starts**
 

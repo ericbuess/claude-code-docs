@@ -882,6 +882,7 @@ class ClaudeAgentOptions:
     session_store_flush: SessionStoreFlushMode = "batched"
     load_timeout_ms: int = 60_000
     task_budget: TaskBudget | None = None
+    client_app: str | None = None
     ask_when_auto_mode_cannot_check: bool = False
 ```
 
@@ -937,6 +938,7 @@ class ClaudeAgentOptions:
 | `session_store_flush` | `Literal["batched", "eager"]` | `"batched"` | When to flush mirrored transcript entries to `session_store`. `"batched"` flushes once per turn or when the buffer fills; `"eager"` triggers a background flush after every frame. Ignored when `session_store` is `None` |
 | `load_timeout_ms` | `int` | `60000` | Per-call timeout for `session_store.load()` and `list_subkeys()` during resume materialization, in milliseconds |
 | `task_budget` | `TaskBudget \| None` | `None` | API-side token budget. Sent as `output_config.task_budget` with the `task-budgets-2026-03-13` beta header. Pass `{"total": <int>}`. |
+| `client_app` | `str \| None` | `None` | Your app's identifier in the User-Agent header, such as `"my-app/1.0.0"`. Requires Python Agent SDK 0.2.181 or later |
 
 #### Handle slow or stalled API responses
 
@@ -2226,6 +2228,8 @@ class BaseHookInput(TypedDict):
     transcript_path: str
     cwd: str
     permission_mode: NotRequired[str]
+    prompt_id: NotRequired[str]
+    effort: NotRequired[HookEffort]
 ```
 
 | Field | Type | Description |
@@ -2234,6 +2238,8 @@ class BaseHookInput(TypedDict):
 | `transcript_path` | `str` | Path to the session transcript file |
 | `cwd` | `str` | Current working directory |
 | `permission_mode` | `str` (optional) | Current permission mode |
+| `prompt_id` | `str` (optional) | UUID of the user prompt being processed |
+| `effort` | `HookEffort` (optional) | [Effort level](https://code.claude.com/docs/en/hooks.md#common-input-fields) when the hook runs, such as `{"level": "high"}` |
 
 ### `PreToolUseHookInput`
 
@@ -2269,6 +2275,7 @@ class PostToolUseHookInput(BaseHookInput):
     tool_input: dict[str, Any]
     tool_response: Any
     tool_use_id: str
+    duration_ms: NotRequired[int]
     agent_id: NotRequired[str]
     agent_type: NotRequired[str]
 ```
@@ -2280,6 +2287,7 @@ class PostToolUseHookInput(BaseHookInput):
 | `tool_input` | `dict[str, Any]` | Input parameters that were used |
 | `tool_response` | `Any` | Response from the tool execution |
 | `tool_use_id` | `str` | Unique identifier for this tool use |
+| `duration_ms` | `int` (optional) | Tool execution time in milliseconds |
 | `agent_id` | `str` (optional) | Subagent identifier, present when the hook fires inside a subagent |
 | `agent_type` | `str` (optional) | Subagent type, present when the hook fires inside a subagent |
 
@@ -2295,6 +2303,7 @@ class PostToolUseFailureHookInput(BaseHookInput):
     tool_use_id: str
     error: str
     is_interrupt: NotRequired[bool]
+    duration_ms: NotRequired[int]
     agent_id: NotRequired[str]
     agent_type: NotRequired[str]
 ```
@@ -2307,6 +2316,7 @@ class PostToolUseFailureHookInput(BaseHookInput):
 | `tool_use_id` | `str` | Unique identifier for this tool use |
 | `error` | `str` | Error message from the failed execution |
 | `is_interrupt` | `bool` (optional) | True when the failure reached Claude Code as an abort rather than as an error the tool reported. Cancelling a running tool with `interrupt()` does not fire this hook; the tool result carries the interruption message instead |
+| `duration_ms` | `int` (optional) | Tool execution time in milliseconds |
 | `agent_id` | `str` (optional) | Subagent identifier, present when the hook fires inside a subagent |
 | `agent_type` | `str` (optional) | Subagent type, present when the hook fires inside a subagent |
 
@@ -2333,12 +2343,18 @@ Input data for `Stop` hook events.
 class StopHookInput(BaseHookInput):
     hook_event_name: Literal["Stop"]
     stop_hook_active: bool
+    last_assistant_message: NotRequired[str]
+    background_tasks: NotRequired[list[BackgroundTaskSummary]]
+    session_crons: NotRequired[list[SessionCronSummary]]
 ```
 
 | Field | Type | Description |
 | :- | :- | :- |
 | `hook_event_name` | `Literal["Stop"]` | Always "Stop" |
 | `stop_hook_active` | `bool` | `True` when Claude is already continuing because of a stop hook |
+| `last_assistant_message` | `str` (optional) | Text of Claude's last message |
+| `background_tasks` | `list[BackgroundTaskSummary]` (optional) | [In-flight background work](https://code.claude.com/docs/en/hooks.md#stop-input) in this session |
+| `session_crons` | `list[SessionCronSummary]` (optional) | [Session-scoped scheduled tasks](https://code.claude.com/docs/en/hooks.md#stop-input) |
 
 ### `SubagentStopHookInput`
 
@@ -2351,6 +2367,9 @@ class SubagentStopHookInput(BaseHookInput):
     agent_id: str
     agent_transcript_path: str
     agent_type: str
+    last_assistant_message: NotRequired[str]
+    background_tasks: NotRequired[list[BackgroundTaskSummary]]
+    session_crons: NotRequired[list[SessionCronSummary]]
 ```
 
 | Field | Type | Description |
@@ -2360,6 +2379,9 @@ class SubagentStopHookInput(BaseHookInput):
 | `agent_id` | `str` | Unique identifier for the subagent |
 | `agent_transcript_path` | `str` | Path to the subagent's transcript file |
 | `agent_type` | `str` | Type of the subagent |
+| `last_assistant_message` | `str` (optional) | Text of the subagent's last message |
+| `background_tasks` | `list[BackgroundTaskSummary]` (optional) | [In-flight background work](https://code.claude.com/docs/en/hooks.md#stop-input) in the parent session |
+| `session_crons` | `list[SessionCronSummary]` (optional) | [Session-scoped scheduled tasks](https://code.claude.com/docs/en/hooks.md#stop-input) in the parent session |
 
 ### `PreCompactHookInput`
 
@@ -2497,6 +2519,8 @@ class PostToolUseFailureHookSpecificOutput(TypedDict):
 class UserPromptSubmitHookSpecificOutput(TypedDict):
     hookEventName: Literal["UserPromptSubmit"]
     additionalContext: NotRequired[str]
+    sessionTitle: NotRequired[str]
+    suppressOriginalPrompt: NotRequired[bool]
 
 
 class NotificationHookSpecificOutput(TypedDict):
@@ -2514,6 +2538,16 @@ class PermissionRequestHookSpecificOutput(TypedDict):
     decision: dict[str, Any]
 
 
+class StopHookSpecificOutput(TypedDict):
+    hookEventName: Literal["Stop"]
+    additionalContext: NotRequired[str]
+
+
+class SubagentStopHookSpecificOutput(TypedDict):
+    hookEventName: Literal["SubagentStop"]
+    additionalContext: NotRequired[str]
+
+
 HookSpecificOutput = (
     PreToolUseHookSpecificOutput
     | PostToolUseHookSpecificOutput
@@ -2522,6 +2556,9 @@ HookSpecificOutput = (
     | NotificationHookSpecificOutput
     | SubagentStartHookSpecificOutput
     | PermissionRequestHookSpecificOutput
+    | StopHookSpecificOutput
+    | SubagentStopHookSpecificOutput
+    # Types for other events omitted
 )
 ```
 
@@ -3726,7 +3763,6 @@ import asyncio
 from claude_agent_sdk import (
     query,
     ClaudeAgentOptions,
-    HookMatcher,
     PermissionResultAllow,
     PermissionResultDeny,
     ToolPermissionContext,
@@ -3755,11 +3791,6 @@ async def can_use_tool(
     return PermissionResultAllow()
 
 
-# Required: dummy hook keeps the stream open for can_use_tool
-async def dummy_hook(input_data, tool_use_id, context):
-    return {"continue_": True}
-
-
 async def prompt_stream():
     yield {
         "type": "user",
@@ -3776,8 +3807,9 @@ async def main():
                 "allowUnsandboxedCommands": True,  # Model can request unsandboxed execution
             },
             permission_mode="default",
+            # Before SDK 0.2.140, also register a PreToolUse hook that returns
+            # {"continue_": True} to keep the input stream open for can_use_tool
             can_use_tool=can_use_tool,
-            hooks={"PreToolUse": [HookMatcher(matcher=None, hooks=[dummy_hook])]},
         ),
     ):
         print(message)

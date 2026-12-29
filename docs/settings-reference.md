@@ -85,7 +85,7 @@ Every key below links to its entry. Scope lists the [files](https://code.claude.
 | [`deniedMcpServers`](#deniedmcpservers) | Block specific [MCP servers](https://code.claude.com/docs/en/mcp.md) by URL, command, or name | MCP | Any file |
 | [`deniedModels`](#deniedmodels) | [Block specific models](https://code.claude.com/docs/en/model-config.md#block-specific-models-or-versions), even ones `availableModels` permits | Model and responses | Managed |
 | [`desktopMcpServersListScope`](#desktopmcpserverslistscope) | Choose where the managed [MCP](https://code.claude.com/docs/en/mcp.md) lists apply to servers added in the [desktop app](https://code.claude.com/docs/en/desktop.md) | MCP | Managed |
-| [`desktopSessionCleanupPeriodDays`](#desktopsessioncleanupperioddays) | Set an age limit in days for [Claude Desktop and Cowork transcripts](https://code.claude.com/docs/en/claude-directory.md#cleaned-up-automatically) | Privacy and telemetry | User or managed |
+| [`desktopSessionCleanupPeriodDays`](#desktopsessioncleanupperioddays) | Set an age limit in days for transcripts from Claude Desktop's Code tab | Privacy and telemetry | User or managed |
 | [`dialogExpiry`](#dialogexpiry) | Set how long Claude Code waits for [Remote Control](https://code.claude.com/docs/en/remote-control.md) or an SDK host to answer a forwarded dialog before it cancels the dialog | Interface and terminal | User or managed |
 | [`diffTool`](#difftool) | Choose whether Claude's proposed file changes open in the [VS Code](https://code.claude.com/docs/en/vs-code.md) or [JetBrains](https://code.claude.com/docs/en/jetbrains.md#features) diff viewer or stay in the terminal | Global config settings | Global config |
 | [`disableAgentView`](#disableagentview) | Turn off background agents and [agent view](https://code.claude.com/docs/en/agent-view.md) | Agents, sessions, and worktrees | Any file |
@@ -6066,7 +6066,7 @@ To stop developers from choosing a different Project with their settings files o
 
 Set how many days Claude Code keeps [session transcripts and other application data](https://code.claude.com/docs/en/claude-directory.md#cleaned-up-automatically) before deleting them. Claude Code runs the deletion as a background sweep after a session starts, as long as it can safely determine the retention period. The sweep deletes transcripts without showing a message, so a session you haven't used for longer than the retention period no longer appears in the [`/resume`](https://code.claude.com/docs/en/sessions#resume-a-session) picker.
 
-By default, Claude Code keeps transcripts of sessions you started or most recently continued in Claude Desktop or Cowork past this period, even if you set this key yourself. This period [still applies to them in some cases](https://code.claude.com/docs/en/claude-directory.md#cleaned-up-automatically), such as under the HIPAA configuration. Before v2.1.248, Claude Code deleted them after this period.
+By default, Claude Code keeps transcripts of sessions you started or last continued in Claude Desktop or Cowork past this period, whatever you set for this key outside managed settings. This period [still applies to them in some cases](https://code.claude.com/docs/en/claude-directory.md#cleaned-up-automatically), such as under the HIPAA configuration.
 
 * **Scope**: [`Any file`](#scopes)
 * **Type**: number of days, a whole number, minimum `1`
@@ -6082,9 +6082,9 @@ Setting `0` fails validation, so pick a large value such as `3650` for long rete
 
 ### `desktopSessionCleanupPeriodDays`
 
-Set an age limit in days for the transcripts of sessions you started or most recently continued in Claude Desktop or Cowork. Without this key, Claude Code [keeps those transcripts at any age](https://code.claude.com/docs/en/claude-directory.md#cleaned-up-automatically), except in cases such as a session you deleted in Claude Desktop. Requires Claude Code v2.1.248 or later.
+Set an age limit in days for the transcripts of sessions you started or last continued in Claude Desktop's Code tab. By default, Claude Code [keeps those transcripts at any age](https://code.claude.com/docs/en/claude-directory.md#code-tab-transcript-retention), except in cases such as when you delete a session in Claude Desktop. For the limit to cover sessions that the Code tab still lists, you need Claude Desktop v4.16336.0 or later.
 
-Claude Code deletes each transcript once it's older than both this limit and [`cleanupPeriodDays`](#cleanupperioddays), so with `cleanupPeriodDays` at its default of 30, a value of `7` still keeps them 30 days. [Cleaned up automatically](https://code.claude.com/docs/en/claude-directory.md#cleaned-up-automatically) lists cases where `cleanupPeriodDays` applies instead and Claude Code ignores this key.
+Claude Code deletes each transcript once its modification time is older than both this limit and [`cleanupPeriodDays`](#cleanupperioddays). With `cleanupPeriodDays` at its default of 30, a value of `7` still keeps transcripts for 30 days. For the cases where the `cleanupPeriodDays` setting applies instead, see [Code tab transcript retention](https://code.claude.com/docs/en/claude-directory.md#code-tab-transcript-retention). For Cowork, see [Cowork transcript retention](https://code.claude.com/docs/en/claude-directory.md#cowork-transcript-retention).
 
 * **Scope**: [`User or managed`](#scopes). Claude Code also reads the key from a file you pass with `--settings`, and ignores it in project and local settings.
 * **Type**: number of days, a whole number, minimum `0`
@@ -6095,6 +6095,8 @@ Claude Code deletes each transcript once it's older than both this limit and [`c
   "desktopSessionCleanupPeriodDays": 90
 }
 ```
+
+From the day the limit takes effect, transcripts of old sessions that the Code tab already lists can stay for up to that limit or `cleanupPeriodDays`, whichever is longer.
 
 ### `feedbackDrafts`
 

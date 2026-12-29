@@ -14,11 +14,11 @@ agent:
 
 > Reference for the Claude Approvals policy file, `.claude/approvals.yml`: its keys, how rules combine, how approvals count, and an example policy.
 
-A policy file, `.claude/approvals.yml`, tells [Claude Approvals](https://code.claude.com/docs/en/approvals.md) who has to approve a pull request and when Claude may approve it. Look up its keys here, how its rules combine, and how approvals are counted.
+A policy file, `.claude/approvals.yml`, tells [Claude Approvals](https://code.claude.com/docs/en/approvals.md) who has to approve a pull request and when Claude may approve it.
 
-> [!TIP]
+> [!NOTE]
 >
-> To set up Approvals and require the **Claude Approvals** check, see [Set up Claude Approvals](https://code.claude.com/docs/en/approvals-setup.md). To find out what a check's title means, see [Work with Claude Approvals on a pull request](https://code.claude.com/docs/en/approvals-pull-requests.md). For a file that the check refuses, see [Fix a policy file that Approvals refuses](https://code.claude.com/docs/en/approvals-troubleshooting.md#fix-a-policy-file-that-approvals-refuses). To define a `repo/<name>` classifier, see [Claude Approvals classifiers](https://code.claude.com/docs/en/approvals-classifiers.md).
+> To find out what the title of the **Claude Approvals** check on your pull request means, see [Work with Claude Approvals on a pull request](https://code.claude.com/docs/en/approvals-pull-requests.md).
 
 ## How a policy file works
 
@@ -64,7 +64,7 @@ A file under `.claude/` matches both rules. Approvals [takes the strictest of th
 
 Save the policy file as `.claude/approvals.yml` in your repository's root, and merge it into the default branch. Approvals reads policy files from the default branch, so the file's rules apply once it's merged.
 
-You can also name the file `.claude/approvals.yaml`, which Approvals reads where the `.yml` file is absent. To give a directory rules of its own, add [a policy file there](#policy-files-in-subdirectories).
+You can also name the file `.claude/approvals.yaml`, which Approvals reads where the `.yml` file is absent.
 
 ### When a change to a policy file takes effect
 
@@ -84,14 +84,14 @@ For each changed file, Approvals walks up from that file's directory. The decidi
 * **Each policy file has its own `mode`**: while the root policy file observes, none of its rules count under a directory's enforcing policy file, the `nested: inherit` rules included
 * **Some custom classifiers go only under `advisory`**: that's a classifier whose [`tools`](https://code.claude.com/docs/en/approvals-classifiers#tools) list `reviewers` or `labels`, or that has an [input](https://code.claude.com/docs/en/approvals-classifiers.md#inputs) with no `merge`. List it in an enforced rule with no `if`. If a rule reads its result, the check on pull requests under a directory's policy file can read **Cannot evaluate: classifier outside advisory**
 
-## Rules for the whole file
+## Policy file syntax
 
-Follow these rules in every part of the file:
+Follow this syntax in every part of a policy file:
 
 * **Keys and fixed values**: write keys, and fixed values such as `observe` and `approves`, in lower case. Approvals refuses a file that has an unknown key
 * **Purposes, patterns, and conditions**: put double quotes around every purpose, `paths` pattern, and condition
-* **`!` items**: put double quotes around each `"!"` item outside a condition. Inside a condition, a `!` item takes single quotes. Approvals refuses a file that has an unquoted `!` item
-* **YAML**: keep the file to one YAML document, or Approvals refuses the file. Indent with spaces. Anchors, aliases, and `!!` tags draw at least a warning
+* **`!` items**: put double quotes around each `"!"` item outside a condition, and single quotes around one inside a condition. Approvals refuses a file that has an unquoted `!` item
+* **YAML**: keep the file to one YAML document, or Approvals refuses the file. Anchors, aliases, and `!!` tags get at least a warning
 
 ## Top-level keys
 
@@ -120,7 +120,7 @@ You can write these keys on a rule:
 | [`if`](#if) | Condition | `true` | The rule applies only while the condition is true |
 | [`override`](#override) | List | | Other verdicts, each under a condition |
 | [`advisory`](#advisory) | List of classifiers | | Classifiers that run and decide nothing |
-| [`reuse`](#reuse) | Condition or map | Keep nothing | What still counts after a push that changes the diff |
+| [`reuse`](#reuse) | Condition or map | | Which earlier [approvals](#earlier-approvals-after-a-new-push) and [classifier answers](https://code.claude.com/docs/en/approvals-classifiers.md#when-a-classifier-runs) still count after a push that changes the diff |
 | [`findings`](#findings) | Map | No list | Who may close a classifier's finding |
 | [`use`](#locals-and-use) | List of `"@name"` | | Locals whose keys are copied into the rule |
 | `mode` | `enforce`, `observe` | The file's | Only an enforced rule [applies to or covers](#how-rules-combine-into-one-verdict) a file |
@@ -240,11 +240,16 @@ In a rule's own `if`, a comparison with no answer fails the check, whoever appro
 
 ### `advisory`
 
-Under `advisory`, list classifier names or calls, such as `[claude/code_review, repo/change_risk]`. A `repo/` classifier listed here [can run](https://code.claude.com/docs/en/approvals-classifiers.md#when-a-classifier-runs), and each run is billed. If you list `claude/code_review`, you can be [billed for a review at each push](https://code.claude.com/docs/en/approvals-setup.md#what-approvals-costs), even where Code Review is off or [set to review less often](https://code.claude.com/docs/en/code-review-setup.md#set-when-reviews-run).
-
-To let Approvals reuse a classifier's earlier review or answer after a push, write a condition for that classifier under [`reuse`](#reuse) in an enforced rule. Some pushes can still get a new, billed review.
+To run classifiers without making a rule depend on their answers, list their names or calls under `advisory`, such as `[claude/code_review, repo/change_risk]`.
 
 To keep Code Review's automatic reviews, list `claude/code_review` under `advisory`, or read it in an `if`, in a rule that matches the files you want reviewed. If a rule that names a classifier has an `if` or is in observe mode, give the rule a `verdict`.
+
+You can be billed for the classifiers that you list under `advisory`:
+
+* **A `repo/` classifier**: each [run](https://code.claude.com/docs/en/approvals-classifiers.md#when-a-classifier-runs) is billed
+* **`claude/code_review`**: you can be [billed for a review at each push](https://code.claude.com/docs/en/approvals-setup.md#what-approvals-costs), even where Code Review is off or [set to review less often](https://code.claude.com/docs/en/code-review-setup.md#set-when-reviews-run)
+
+To let Approvals reuse a classifier's earlier review or answer after a push, write a condition for that classifier under [`reuse`](#reuse) in an enforced rule. Some pushes can still get a new, billed review.
 
 ### `reuse`
 
@@ -264,8 +269,10 @@ Write `reuse` in one of these forms:
 | :- | :- |
 | `seats: <condition>` | People's approvals |
 | `<classifier>: <condition>` | That classifier's earlier answer |
-| `reuse: <condition>` | Both: the seats and the classifiers that the rule reads |
-| `false` | Nothing, once a push changes one of the rule's files. `unset`, in an override, removes the rule's value |
+| `reuse: <condition>` | People's approvals, and earlier answers from the classifiers that the rule reads or lists under `advisory` |
+| `false` | Nothing, once a push changes one of the rule's files, except [what can still count after a push](#what-can-still-count-after-a-push) |
+
+To remove the rule's `reuse` value in an override, write `reuse: unset`.
 
 Before you rely on `reuse`, check these cases:
 
@@ -273,8 +280,15 @@ Before you rely on `reuse`, check these cases:
 * **When `claude/diff` gives no answer**: a condition that reads it keeps nothing
 * **After a dismissal or a force-push**: if the rules on the changed files use the example, an approval stops counting when GitHub dismisses it at a push. It also stops counting after a force-push that changes the diff and replaces the approved commit, as a rebase, amend, or squash does. You can keep those approvals with a `seats` condition whose only classifier is `claude/diff`, such as `"claude/diff <= same_intent"`.
 * **Protected files**: if your `reuse` key keeps approvals, a pull request's author can get an approval, then edit a [protected file](#protected-files) and merge that edit without human review. To stop the earlier approval from counting, [add a rule for that file](#stop-reusing-approvals-after-a-protected-file-changes).
-* **Earlier authors count too**: if your `reuse` key keeps approvals, people who [counted without approving](#whether-a-pull-request’s-author-counts) at an earlier commit can continue to count. Two such authors can meet `seats: 2` without anyone approving. To prevent that, exclude authors in the rule's verdict and overrides, as in `seats: [{ count: 2, from: [humans, "!pr/authors"] }]`.
-* **Pushes to other files**: once a policy file has a `reuse` key, a person's approval can still count after a push that changes only files where it couldn't count. Files that no rule covers are one example.
+* **Earlier authors count too**: if your `reuse` key keeps approvals, authors who [counted without approving](#whether-a-pull-request’s-author-counts) at an earlier commit can continue to count. Two such authors can meet `seats: 2` without anyone approving. To prevent that, exclude authors in the rule's verdict and overrides, as in `seats: [{ count: 2, from: [humans, "!pr/authors"] }]`.
+* **Pushes to other files**: once a policy file has a `reuse` key, a person's approval can still count after a push that changes only files where it couldn't count. Files whose rules name only other approvers are one example.
+
+#### What can still count after a push
+
+Even if your policy file omits the `reuse` key or sets it to `false`, some approvals and answers can still count after a push, including:
+
+* Earlier approvals and answers, if the push changes only files that no rule [matches](#how-rules-combine-into-one-verdict)
+* An [approval](#earlier-approvals-after-a-new-push), a Code Review pass, or a `repo/` or `org/` classifier's answer, if the diff returns to the version that it was given on
 
 ### `findings`
 
@@ -334,8 +348,14 @@ rules:
 Check what a local can hold and where you can use it:
 
 * **What a local holds**: text, a number, `true` or `false`, a list, or one map
-* **Where `"@name"` can stand**: for the whole of `paths`, a people list, `seats`, `verdict`, or `override`, and for one item of `paths`, a people list, or `seats`. Inside a condition, write it unquoted, as in `"pr/files_changed > @many"`.
-* **What the `use` key copies**: the `verdict`, `override`, `if`, `paths`, `reuse`, `advisory`, and `findings` keys. Values you set on the rule replace the copied ones: key by key inside `verdict`, `findings`, and a `reuse` map, and as a whole for any other key.
+* **As a whole value**: write `"@name"` as the value of `paths`, a people list, `seats`, `verdict`, or `override`
+* **As a list item**: write `"@name"` as one item of `paths`, a people list, or `seats`
+* **Inside a condition**: write the name unquoted, as in `"pr/files_changed > @many"`
+
+The `use` key follows these rules:
+
+* **Keys it copies**: `verdict`, `override`, `if`, `paths`, `reuse`, `advisory`, and `findings`
+* **Values you set on the rule**: replace the copied ones key by key inside `verdict`, `findings`, and a `reuse` map, and as a whole for any other key
 
 ## How rules combine into one verdict
 
@@ -383,14 +403,14 @@ On a pull request that a person with write access opened, the author can fill on
 
 After a push, an earlier approval counts or stops counting by what the push changed:
 
-* **The diff's text stays identical**: an earlier approval that GitHub hasn't dismissed can count.
+* **The diff's text matches the approved version**: an earlier approval that GitHub hasn't dismissed can count
 * **The diff's text changes**: earlier approvals normally stop counting. Where the policy writes [`reuse`](#reuse), some can continue to count
 
 Approvals normally [asks GitHub to dismiss](https://code.claude.com/docs/en/approvals-github-rules.md#required-reviews-and-codeowners) Claude's own approval when it evaluates the push, and Claude approves the new commit only if the **Claude Approvals** check passes again.
 
 ## Protected files
 
-A protected file is Approvals' term for a file that controls how pull requests are reviewed, such as the policy file itself. An edit to one can weaken the review of later pull requests. For example, an edit to the policy file can lower the number of people that they need.
+A protected file is Approvals' term for a file that controls how pull requests are reviewed, such as the policy file itself. An edit to one can weaken the review of later pull requests.
 
 Where a rule covers a changed file, Approvals normally [asks for a person](#who-has-to-approve-a-change-to-a-protected-file) on a change to a protected file. The list of protected files is built in:
 
