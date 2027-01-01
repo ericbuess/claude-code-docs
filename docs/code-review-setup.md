@@ -104,7 +104,7 @@ Manual is useful for high-traffic repositories where you want to opt specific pu
 
 To change the setting on the [**Claude Ship**](https://claude.ai/admin-settings/claude-ship#code-review) page, click **Edit** on the repository's row in the **Repositories** table and select a **Review runs** option:
 
-![A repository's Edit dialog with the Review runs menu open, listing Once after PR creation, After every push, which is selected, and Manual (@claude review).](https://mintcdn.com/claude-code/dPifexZooABIGKLL/images/code-review-setup-review-runs-light.png?fit=max\&auto=format\&n=dPifexZooABIGKLL\&q=85\&s=fddd9984bd21a77039ed3e213d93d1f7)
+![A repository's Edit dialog with the Review runs menu open, listing Once after PR creation, After every push, which is selected, and Manual (@claude review).](https://mintcdn.com/claude-code/UCPg5ZI_NTwXUI09/images/code-review-setup-review-runs-light.png?fit=max\&auto=format\&n=UCPg5ZI_NTwXUI09\&q=85\&s=3c9f992b3342f07279d9d4c7c10cb027)
 
 Your choice saves as soon as you select it. The **Repositories** table's **Code review** column shows it shortened to Once per PR, Every push, or Manual.
 

@@ -179,7 +179,6 @@ You can prefill the prompt, repositories, and environment for a new session by a
 | Parameter | Description |
 | :- | :- |
 | `prompt` | Prompt text to prefill in the input box. The alias `q` is also accepted. |
-| `prompt_url` | URL to fetch the prompt text from, for prompts too long to embed in a query string. The URL must allow cross-origin requests. Ignored when `prompt` is also set. |
 | `repositories` | Comma-separated list of `owner/repo` slugs to preselect. The alias `repo` is also accepted. |
 | `environment` | Name or ID of the [environment](#connect-github) to preselect. |
 

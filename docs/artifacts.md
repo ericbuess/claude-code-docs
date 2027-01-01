@@ -20,7 +20,7 @@ agent:
 
 An [artifact](https://claude.com/features/artifacts) is a live, interactive web page that Claude Code publishes from your session to a private URL on claude.ai. You open it in a browser, and it updates in place as the session continues. Share it from the page header when you want someone else to see it too.
 
-![An artifact titled Deploy failures by service, with a Share button at the right of the page header. The page is a dashboard of sample data with metric cards, failures by service and cause, a chart of deploys per day, and recent failures.](https://mintcdn.com/claude-code/dPifexZooABIGKLL/images/artifacts-viewer-light.png?fit=max\&auto=format\&n=dPifexZooABIGKLL\&q=85\&s=b73618902d26390f576fd7a40cff691e)
+![An artifact titled Deploy failures by service, with a Share button at the right of the page header. The page is a dashboard of sample data with metric cards, failures by service and cause, a chart of deploys per day, and recent failures.](https://mintcdn.com/claude-code/UCPg5ZI_NTwXUI09/images/artifacts-viewer-light.png?fit=max\&auto=format\&n=UCPg5ZI_NTwXUI09\&q=85\&s=7944147b3367ba3aeb8be7a5cf2f71b6)
 
 ## When to use an artifact
 

@@ -285,8 +285,8 @@
     "artifacts.md": {
       "original_url": "https://code.claude.com/docs/en/artifacts",
       "original_md_url": "https://code.claude.com/docs/en/artifacts.md",
-      "hash": "f1809e28a4777639072c76f138bcab54ff33dd31fa99514edbcafab105a2c678",
-      "last_updated": "2026-12-28T21:46:37.881113"
+      "hash": "ac83e6e93f49a1d36832f1117d72db3126c7d465f44168a12b783912c85ea8f5",
+      "last_updated": "2027-01-01T19:11:26.309956"
     },
     "authentication.md": {
       "original_url": "https://code.claude.com/docs/en/authentication",
@@ -472,8 +472,8 @@
     "code-review-setup.md": {
       "original_url": "https://code.claude.com/docs/en/code-review-setup",
       "original_md_url": "https://code.claude.com/docs/en/code-review-setup.md",
-      "hash": "871a2cdc8f80ed2cc283b26b0db312fa699f9f0cd2cdeb78f98ca2dfb62fe619",
-      "last_updated": "2026-12-18T17:01:41.154483"
+      "hash": "bb1a4d4c60507fdc96fa702c686d8d091a238c00593d446e9dbd0887bb295e05",
+      "last_updated": "2027-01-01T19:11:43.223756"
     },
     "code-review-troubleshooting.md": {
       "original_url": "https://code.claude.com/docs/en/code-review-troubleshooting",
@@ -610,8 +610,8 @@
     "errors.md": {
       "original_url": "https://code.claude.com/docs/en/errors",
       "original_md_url": "https://code.claude.com/docs/en/errors.md",
-      "hash": "e85700eb558414205a416345046b48d1b6fdc56dca02d68ec5544a8f9ca000f8",
-      "last_updated": "2026-12-28T21:47:06.908887"
+      "hash": "137c712bef8af309ee5ec1d5961a4be73340feeec9141e2ad96c78117d3e4606",
+      "last_updated": "2027-01-01T19:11:55.507881"
     },
     "eval-builder.md": {
       "original_url": "https://code.claude.com/docs/en/eval-builder",
@@ -1060,8 +1060,8 @@
     "pr-steward-pull-requests.md": {
       "original_url": "https://code.claude.com/docs/en/pr-steward-pull-requests",
       "original_md_url": "https://code.claude.com/docs/en/pr-steward-pull-requests.md",
-      "hash": "e4cbb2067e00a56a37c8e3626b80778784afc68c96079af93bb6de77ffd598f2",
-      "last_updated": "2026-12-23T18:22:00.615568"
+      "hash": "dde87d93a7ae5aae89c3973a3381663a62ddcc3f85d09eb9650c783a9f1e020a",
+      "last_updated": "2027-01-01T19:12:35.676089"
     },
     "pr-steward-security.md": {
       "original_url": "https://code.claude.com/docs/en/pr-steward-security",
@@ -1258,8 +1258,8 @@
     "server-managed-settings.md": {
       "original_url": "https://code.claude.com/docs/en/server-managed-settings",
       "original_md_url": "https://code.claude.com/docs/en/server-managed-settings.md",
-      "hash": "f72d748d9453f8321c33418c9e3bacb53fe4a2929e96139e0fa09ac3cacaf52d",
-      "last_updated": "2026-12-26T09:14:02.030055"
+      "hash": "39f7df7986d20947b7d158fecb5ae5034ce1799f6d17f3e2736735f36c3ae3c5",
+      "last_updated": "2027-01-01T19:12:53.345569"
     },
     "sessions.md": {
       "original_url": "https://code.claude.com/docs/en/sessions",
@@ -1396,8 +1396,8 @@
     "web-quickstart.md": {
       "original_url": "https://code.claude.com/docs/en/web-quickstart",
       "original_md_url": "https://code.claude.com/docs/en/web-quickstart.md",
-      "hash": "281d7c35a2ec04b79a62de6239b4943a183f6a782be42e9a369c988d2befc0a8",
-      "last_updated": "2026-12-21T22:19:03.530746"
+      "hash": "bdf68fd52a54ab57030bab9819d0d05a96407c8f7226a1956a5ca998dc2c2edb",
+      "last_updated": "2027-01-01T19:13:05.647151"
     },
     "workflows.md": {
       "original_url": "https://code.claude.com/docs/en/workflows",
@@ -1419,8 +1419,8 @@
     }
   },
   "fetch_metadata": {
-    "last_fetch_completed": "2027-01-01T10:27:52.981069",
-    "fetch_duration_seconds": 125.629451,
+    "last_fetch_completed": "2027-01-01T19:13:07.281303",
+    "fetch_duration_seconds": 126.706134,
     "total_pages_discovered": 236,
     "pages_fetched_successfully": 237,
     "pages_failed": 0,
@@ -1430,7 +1430,7 @@
     "total_files": 236,
     "fetch_tool_version": "3.0"
   },
-  "last_updated": "2027-01-01T10:27:52.981092",
+  "last_updated": "2027-01-01T19:13:07.281324",
   "base_url": "https://raw.githubusercontent.com/ericbuess/claude-code-docs/main/docs/",
   "github_repository": "ericbuess/claude-code-docs",
   "github_ref": "main",
